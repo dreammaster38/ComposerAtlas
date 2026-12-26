@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Resources;
 using ComposerAtlas.Core;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -13,7 +12,6 @@ namespace ComposerAtlas.App;
 
 public sealed partial class MainWindow : Window
 {
-    private static readonly ResourceManager Strings = new("ComposerAtlas.App.Strings", typeof(MainWindow).Assembly);
     private readonly EditorViewModel viewModel = new(Text("Untitled"));
     private bool ready;
     private bool fileOperation;
@@ -27,6 +25,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         SetLabels();
+        Shell.RequestedTheme = ThemePreference.Load();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "ComposerAtlas.ico"));
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         // AppWindow uses physical pixels.
@@ -42,8 +41,8 @@ public sealed partial class MainWindow : Window
         };
     }
 
-    internal static string Text(string key) => Strings.GetString(key, CultureInfo.CurrentUICulture) ?? key;
-    internal static string Format(string key, params object?[] values) => string.Format(CultureInfo.CurrentCulture, Text(key), values);
+    internal static string Text(string key) => AppLanguage.Text(key);
+    internal static string Format(string key, params object?[] values) => AppLanguage.Format(key, values);
 
     private void SetLabels()
     {
@@ -64,10 +63,7 @@ public sealed partial class MainWindow : Window
         SetResourceLabels();
         UndoButton.Content = Text("Undo");
         RedoButton.Content = Text("Redo");
-        LightThemeItem.Content = Text("Light");
-        DarkThemeItem.Content = Text("Dark");
-        SystemThemeItem.Content = Text("ThemeSystem");
-        SetTheme(ThemePreference.Load());
+        SettingsMenuItem.Content = Text("Settings");
         ToolTipService.SetToolTip(OpenItem, $"{Text("Open")} (Ctrl+O)");
         ToolTipService.SetToolTip(SaveButton, $"{Text("Save")} (Ctrl+S)");
         ToolTipService.SetToolTip(UndoButton, $"{Text("Undo")} (Ctrl+Z)");
@@ -92,7 +88,7 @@ public sealed partial class MainWindow : Window
         PaletteLabel.Text = Text("Palette");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ColorPickerButton, Text("Palette"));
         ColorModeBox.Header = Text("ColorMode");
-        ColorModeBox.ItemsSource = Enum.GetNames<SettingMode>().Select(Text).ToArray();
+        SetItems(ColorModeBox, Enum.GetNames<SettingMode>().Select(Text).ToArray());
         UnlockButton.Content = Text("Unlock");
         ApplyButton.Content = Text("Apply");
     }
@@ -126,9 +122,7 @@ public sealed partial class MainWindow : Window
             case nameof(ResourcePreviewItem): ResourcePreviewClicked(sender, routed); break;
             case nameof(ResourceDeferItem): ResourceDeferClicked(sender, routed); break;
             case nameof(ResourceActivateItem): ResourceActivateClicked(sender, routed); break;
-            case nameof(LightThemeItem): ChooseTheme(ElementTheme.Light); break;
-            case nameof(DarkThemeItem): ChooseTheme(ElementTheme.Dark); break;
-            case nameof(SystemThemeItem): ChooseTheme(ElementTheme.Default); break;
+            case nameof(SettingsMenuItem): SettingsClicked(sender, routed); break;
         }
     }
 
@@ -171,7 +165,7 @@ public sealed partial class MainWindow : Window
         catch (Exception error) when (error is IOException or UnauthorizedAccessException
             or System.Text.Json.JsonException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException)
         {
-            Status.Text = Format("CatalogError", error.Message);
+            Status.Text = Format("CatalogError", ErrorText.Describe(error));
         }
     }
 
@@ -234,7 +228,7 @@ public sealed partial class MainWindow : Window
         catch (Exception error) when (error is IOException or UnauthorizedAccessException
             or InvalidDataException or Microsoft.Data.Sqlite.SqliteException)
         {
-            Status.Text = Format("CatalogError", error.Message);
+            Status.Text = Format("CatalogError", ErrorText.Describe(error));
         }
     }
 
@@ -330,8 +324,13 @@ public sealed partial class MainWindow : Window
         InstrumentLabel.Text = track.NativeSource?.PluginName ?? (track.Patch.Library == NucleusCatalog.Library ? "Kontakt 8 · Nucleus"
             : PluginAtlasInventory.IsDiscovered(track.Patch) ? track.Patch.RelativePath
             : track.Patch.Library == RetrologueCatalog.Library ? "Retrologue" : "Opus");
-        LoadSummary.Text = Text(track.Deferred ? "ResourceTrackDeferred" : "ResourceTrackActive");
         RenderProductionFields(track);
+        RenderTrackSummary(track);
+    }
+
+    private void RenderTrackSummary(InstrumentTrack track)
+    {
+        LoadSummary.Text = Text(track.Deferred ? "ResourceTrackDeferred" : "ResourceTrackActive");
         RenderRoutingFields(track);
     }
 
@@ -437,24 +436,6 @@ public sealed partial class MainWindow : Window
         return changed;
     }
 
-    private void ChooseTheme(ElementTheme theme)
-    {
-        SetTheme(theme);
-        ThemePreference.Save(theme);
-    }
-
-    private void SetTheme(ElementTheme theme)
-    {
-        // Default follows the Windows setting, including changes while the app is running.
-        Shell.RequestedTheme = theme;
-        ThemeItem.Content = Format("ThemeCurrent", Text(theme switch
-        {
-            ElementTheme.Light => "Light",
-            ElementTheme.Dark => "Dark",
-            _ => "ThemeSystem"
-        }));
-    }
-
     private async void NewClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
     {
         if (viewModel.IsDirty && !await ConfirmDiscardAsync())
@@ -500,7 +481,7 @@ public sealed partial class MainWindow : Window
         if (file is null)
             return;
         await viewModel.ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, file.Path, package,
-            CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de");
+            AppLanguage.IsGerman);
         Status.Text = Text(package ? "RoutingPackageSaved" : "CubaseExported");
         if (review.HasBlockedTracks)
             Status.Text += " " + Format("ExportReviewSkipped", review.RequestedTracks - review.ReadyTemplate.Tracks.Count);
@@ -560,7 +541,7 @@ public sealed partial class MainWindow : Window
             or System.Text.Json.JsonException or ArgumentException or System.Runtime.InteropServices.COMException
             or InvalidDataException or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException or System.Xml.XmlException)
         {
-            Status.Text = Format("FileError", error.Message);
+            Status.Text = Format("FileError", ErrorText.Describe(error));
         }
         finally { fileOperation = false; }
     }

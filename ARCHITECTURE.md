@@ -37,6 +37,8 @@ Für die Schnellauswahl und für Spuren ohne Instrumentzustand beim Cubase-Expor
 
 Die Hörvorschau lädt jeweils eine Instrumenteninstanz in einem getrennten Windows-Prozess. Der Editor übergibt den ausgewählten Patch und sendet einzelne Ereignisse aus den Bildschirmtasten oder dem ausgewählten MIDI-Eingang. Der Prozess gibt die bearbeiteten Audioblöcke über die Windows-Standardausgabe für Audio wieder. Beim Schließen der Vorschau endet die Instanz. Das Template und das geöffnete Cubase-Projekt werden bei der Vorschau nicht bearbeitet.
 
+Fachmodell, Scanner und VST3-Prozess melden Fehler auf Englisch. Die Oberfläche übersetzt sie erst bei der Anzeige anhand von `Errors.de.resx`. Der englische Text ist dort der Schlüssel, eingesetzte Werte stehen als `{0}`. Der automatisierte Test meldet fehlende oder veraltete Übersetzungen.
+
 ## Architekturentscheidungen
 
 - [Eigenständige Anwendung und optionaler Plugin-Atlas-Zugriff](docs/adr/0001-eigenstaendige-anwendung.md)

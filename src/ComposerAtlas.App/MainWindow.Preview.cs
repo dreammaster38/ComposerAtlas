@@ -15,9 +15,9 @@ public sealed partial class MainWindow
 {
     private void SetPreviewLabels()
     {
-        CatalogSource.ItemsSource = new[] { "EastWest · Hollywood Strings Diamond", "Steinberg · Retrologue", Text("NativePresetSource"),
-            "Audio Imperia · Nucleus", Text("AllInstruments"), "Plugin Atlas · VST3" };
-        CatalogSource.SelectedIndex = 0;
+        SetItems(CatalogSource, ["EastWest · Hollywood Strings Diamond", "Steinberg · Retrologue", Text("NativePresetSource"),
+            "Audio Imperia · Nucleus", Text("AllInstruments"), "Plugin Atlas · VST3"]);
+        CatalogSource.SelectedIndex = Math.Max(CatalogSource.SelectedIndex, 0);
         AutomationProperties.SetName(CatalogSource, Text("Library"));
         PreviewButton.Content = Text("Preview");
     }
@@ -167,14 +167,14 @@ public sealed partial class MainWindow
                 var error = await host.WaitForExitAsync(closing.Token);
                 SetPlayable(false);
                 if (!closing.IsCancellationRequested)
-                    status.Text = Format("PreviewFailed", error);
+                    status.Text = Format("PreviewFailed", ErrorText.Translate(error));
             }
             catch (OperationCanceledException) when (closing.IsCancellationRequested) { }
             catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException
                 or Win32Exception or InvalidDataException)
             {
                 if (!closing.IsCancellationRequested)
-                    status.Text = Format("PreviewFailed", error.Message);
+                    status.Text = Format("PreviewFailed", ErrorText.Describe(error));
             }
         };
 

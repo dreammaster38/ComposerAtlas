@@ -279,7 +279,7 @@ public sealed partial class QuickPickDialog : ContentDialog
 
     private Task CreateAsync() => RunAsync(direct: true, async prepared =>
     {
-        var export = await viewModel.ExportSelectionAsync(prepared, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de");
+        var export = await viewModel.ExportSelectionAsync(prepared, AppLanguage.IsGerman);
         exportedFile = export.Path;
         var skipped = export.Skipped.Count == 0 ? "" : " " + Format("QuickPickSkipped", string.Join(", ", export.Skipped));
         if (export.Path is not null && prepared.EmptyKontakt != 0)
@@ -344,7 +344,7 @@ public sealed partial class QuickPickDialog : ContentDialog
             or Microsoft.Data.Sqlite.SqliteException or System.Xml.XmlException)
         {
             exportedFile = null;
-            ShowResult(InfoBarSeverity.Error, Text("QuickPickNothing"), error.Message);
+            ShowResult(InfoBarSeverity.Error, Text("QuickPickNothing"), ErrorText.Describe(error));
         }
         finally
         {

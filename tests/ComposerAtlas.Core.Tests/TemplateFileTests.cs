@@ -10,6 +10,7 @@ internal static class TemplateFileTests
         await CheckTemplateFile();
         OpusCatalogTests.Run();
         TemplateEditorTests.Run();
+        TranslationTests.Run();
         CubaseArchiveTests.Run();
         await RoutingTests.RunAsync();
         InstrumentPickerTests.Run();

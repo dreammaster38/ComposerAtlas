@@ -14,7 +14,6 @@
   <data name="Light" xml:space="preserve"><value>Hell</value></data>
   <data name="Dark" xml:space="preserve"><value>Dunkel</value></data>
   <data name="ThemeSystem" xml:space="preserve"><value>Wie System</value></data>
-  <data name="ThemeCurrent" xml:space="preserve"><value>Design: {0}</value></data>
   <data name="Library" xml:space="preserve"><value>Patch-Bibliothek</value></data>
   <data name="Tracks" xml:space="preserve"><value>Template-Spuren</value></data>
   <data name="Properties" xml:space="preserve"><value>Spureigenschaften</value></data>
@@ -296,4 +295,14 @@
   <data name="QuickPickAdded" xml:space="preserve"><value>{0} Spuren hinzugefügt.</value></data>
   <data name="QuickPickShowFile" xml:space="preserve"><value>Im Explorer zeigen</value></data>
   <data name="QuickPickCopyPath" xml:space="preserve"><value>Pfad kopieren</value></data>
+  <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="SettingsLanguage" xml:space="preserve"><value>Sprache</value></data>
+  <data name="SettingsTheme" xml:space="preserve"><value>Design</value></data>
+  <data name="UnlockInclusion" xml:space="preserve"><value>Exporteinstellung entsperren</value></data>
+  <data name="ErrorNotFound" xml:space="preserve"><value>Die Datei oder der Ordner wurde nicht gefunden. {0}</value></data>
+  <data name="ErrorAccess" xml:space="preserve"><value>Der Zugriff wurde verweigert.</value></data>
+  <data name="ErrorInUse" xml:space="preserve"><value>Die Datei wird von einem anderen Programm verwendet.</value></data>
+  <data name="ErrorDiskFull" xml:space="preserve"><value>Auf dem Datenträger ist nicht genug Speicherplatz frei.</value></data>
+  <data name="ErrorFormat" xml:space="preserve"><value>Die Datei ist beschädigt oder hat ein unerwartetes Format.</value></data>
+  <data name="ErrorCatalog" xml:space="preserve"><value>Der lokale Katalog konnte nicht gelesen oder geschrieben werden.</value></data>
 </root>

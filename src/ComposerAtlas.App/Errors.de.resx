@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Default Windows audio output is unavailable." xml:space="preserve"><value>Die Windows-Standardausgabe für Audio ist nicht verfügbar.</value></data>
+  <data name="Windows audio buffer could not be prepared." xml:space="preserve"><value>Der Windows-Audiopuffer konnte nicht vorbereitet werden.</value></data>
+  <data name="Invalid preview state size." xml:space="preserve"><value>Die Größe des Vorschauzustands ist ungültig.</value></data>
+  <data name="Preview state could not be read." xml:space="preserve"><value>Der Vorschauzustand konnte nicht gelesen werden.</value></data>
+  <data name="Instrument state could not be written." xml:space="preserve"><value>Der Instrumentzustand konnte nicht geschrieben werden.</value></data>
+  <data name="The instrument has no usable editor." xml:space="preserve"><value>Das Instrument hat keinen nutzbaren Editor.</value></data>
+  <data name="The instrument editor could not be opened." xml:space="preserve"><value>Der Editor des Instruments konnte nicht geöffnet werden.</value></data>
+  <data name="The patch file could not be opened." xml:space="preserve"><value>Die Patch-Datei konnte nicht geöffnet werden.</value></data>
+  <data name="The instrument did not accept the patch file." xml:space="preserve"><value>Das Instrument hat die Patch-Datei nicht angenommen.</value></data>
+  <data name="The instrument did not load the patch file." xml:space="preserve"><value>Das Instrument hat die Patch-Datei nicht geladen.</value></data>
+  <data name="The instrument did not provide its state." xml:space="preserve"><value>Das Instrument hat seinen Zustand nicht übergeben.</value></data>
+  <data name="The instrument did not describe its audio buses." xml:space="preserve"><value>Das Instrument hat seine Audiobusse nicht beschrieben.</value></data>
+  <data name="The instrument did not describe its event buses." xml:space="preserve"><value>Das Instrument hat seine Eventbusse nicht beschrieben.</value></data>
+  <data name="Invalid preview command." xml:space="preserve"><value>Ungültiger Vorschaubefehl.</value></data>
+  <data name="Instrument class was not found in the VST3 module." xml:space="preserve"><value>Die Instrumentklasse wurde im VST3-Modul nicht gefunden.</value></data>
+  <data name="VST3 instrument initialization failed." xml:space="preserve"><value>Das VST3-Instrument konnte nicht initialisiert werden.</value></data>
+  <data name="The VST3 instrument has no usable audio or event bus." xml:space="preserve"><value>Das VST3-Instrument hat keinen nutzbaren Audio- oder Eventbus.</value></data>
+  <data name="The instrument did not accept the VST3 preset." xml:space="preserve"><value>Das Instrument hat das VST3-Preset nicht angenommen.</value></data>
+  <data name="The instrument did not accept the preview state." xml:space="preserve"><value>Das Instrument hat den Vorschauzustand nicht angenommen.</value></data>
+  <data name="Unknown preview state type." xml:space="preserve"><value>Unbekannte Art von Vorschauzustand.</value></data>
+  <data name="The preview requires a mono or stereo main output." xml:space="preserve"><value>Die Vorschau benötigt einen Hauptausgang in Mono oder Stereo.</value></data>
+  <data name="VST3 audio processing could not be configured." xml:space="preserve"><value>Die VST3-Audioverarbeitung konnte nicht eingerichtet werden.</value></data>
+  <data name="The VST3 instrument failed to process a preview block." xml:space="preserve"><value>Das VST3-Instrument konnte einen Vorschaublock nicht verarbeiten.</value></data>
+  <data name="No usable preview samples." xml:space="preserve"><value>Die Vorschau hat keine nutzbaren Audiodaten geliefert.</value></data>
+  <data name="Windows audio playback could not be primed." xml:space="preserve"><value>Die Windows-Audiowiedergabe konnte nicht vorbereitet werden.</value></data>
+  <data name="Windows audio playback failed." xml:space="preserve"><value>Die Windows-Audiowiedergabe ist fehlgeschlagen.</value></data>
+  <data name="Windows audio playback could not start." xml:space="preserve"><value>Die Windows-Audiowiedergabe konnte nicht gestartet werden.</value></data>
+  <data name="Plugin Atlas scanner or VST3 module was not found." xml:space="preserve"><value>Der Plugin-Atlas-Scanner oder das VST3-Modul wurde nicht gefunden.</value></data>
+  <data name="Plugin Atlas did not start." xml:space="preserve"><value>Plugin Atlas ist nicht gestartet.</value></data>
+  <data name="Plugin Atlas scan timed out." xml:space="preserve"><value>Der Plugin-Atlas-Scan hat zu lange gedauert.</value></data>
+  <data name="Plugin Atlas could not scan the VST3 module." xml:space="preserve"><value>Plugin Atlas konnte das VST3-Modul nicht scannen.</value></data>
+  <data name="Unexpected Plugin Atlas report." xml:space="preserve"><value>Unerwarteter Plugin-Atlas-Bericht.</value></data>
+  <data name="Plugin Atlas did not find the expected instrument class." xml:space="preserve"><value>Plugin Atlas hat die erwartete Instrumentklasse nicht gefunden.</value></data>
+  <data name="VST3 preview process could not start." xml:space="preserve"><value>Der Prozess für die VST3-Vorschau konnte nicht gestartet werden.</value></data>
+  <data name="VST3 preview timed out." xml:space="preserve"><value>Die VST3-Vorschau hat nicht rechtzeitig geantwortet.</value></data>
+  <data name="The VST3 host or instrument module was not found." xml:space="preserve"><value>Der VST3-Host oder das Instrumentmodul wurde nicht gefunden.</value></data>
+  <data name="The VST3 host did not start." xml:space="preserve"><value>Der VST3-Host ist nicht gestartet.</value></data>
+  <data name="The VST3 instrument did not respond in time." xml:space="preserve"><value>Das VST3-Instrument hat nicht rechtzeitig geantwortet.</value></data>
+  <data name="Invalid VST3 class identifier." xml:space="preserve"><value>Ungültige VST3-Klassenkennung.</value></data>
+  <data name="Add at least one instrument track before exporting." xml:space="preserve"><value>Füge vor dem Export mindestens eine Instrumentenspur hinzu.</value></data>
+  <data name="No tracks are included by the production profile and load settings." xml:space="preserve"><value>Produktionsprofil und Ladezustände schließen alle Spuren vom Export aus.</value></data>
+  <data name="Each track must have a matching Opus patch or a native Cubase VST3 reference." xml:space="preserve"><value>Jede Spur braucht einen passenden Opus-Patch oder eine native VST3-Referenz aus Cubase.</value></data>
+  <data name="The current Cubase export requires a separate plug-in instance per track." xml:space="preserve"><value>Der Cubase-Export benötigt eine eigene Plug-in-Instanz je Spur.</value></data>
+  <data name="The Opus library is missing." xml:space="preserve"><value>Die Opus-Bibliothek fehlt.</value></data>
+  <data name="Opus instrument folder not found: {0}" xml:space="preserve"><value>Der Opus-Instrumentenordner wurde nicht gefunden: {0}</value></data>
+  <data name="The Cubase Opus reference archive is missing." xml:space="preserve"><value>Das Cubase-Referenzarchiv für Opus fehlt.</value></data>
+  <data name="Invalid MIDI channel on track {0}." xml:space="preserve"><value>Ungültiger MIDI-Kanal auf Spur {0}.</value></data>
+  <data name="Invalid relative Opus patch path: {0}" xml:space="preserve"><value>Ungültiger relativer Opus-Patchpfad: {0}</value></data>
+  <data name="Opus patch is outside its instrument folder: {0}" xml:space="preserve"><value>Der Opus-Patch liegt außerhalb seines Instrumentenordners: {0}</value></data>
+  <data name="Opus patch is missing: {0}" xml:space="preserve"><value>Der Opus-Patch fehlt: {0}</value></data>
+  <data name="This file is not a supported Cubase XML track archive." xml:space="preserve"><value>Diese Datei ist kein unterstütztes Cubase-XML-Spurarchiv.</value></data>
+  <data name="No reusable VST3 instrument tracks were found. {0}" xml:space="preserve"><value>Es wurden keine wiederverwendbaren VST3-Instrumentenspuren gefunden. {0}</value></data>
+  <data name="Not an instrument track." xml:space="preserve"><value>Keine Instrumentenspur.</value></data>
+  <data name="Unsupported track MIDI channel." xml:space="preserve"><value>Der MIDI-Kanal der Spur wird nicht unterstützt.</value></data>
+  <data name="The Opus patch has no library-relative locator." xml:space="preserve"><value>Dem Opus-Patch fehlt ein Verweis relativ zur Bibliothek.</value></data>
+  <data name="The Opus library locator has no patch path." xml:space="preserve"><value>Dem Opus-Bibliotheksverweis fehlt der Patchpfad.</value></data>
+  <data name="The Opus patch library is outside the supported catalog." xml:space="preserve"><value>Die Bibliothek des Opus-Patches gehört nicht zum unterstützten Katalog.</value></data>
+  <data name="Invalid Opus patch locator." xml:space="preserve"><value>Ungültiger Verweis auf einen Opus-Patch.</value></data>
+  <data name="Cubase routing references are missing." xml:space="preserve"><value>Die Cubase-Routing-Referenzen fehlen.</value></data>
+  <data name="Cubase routing references are invalid." xml:space="preserve"><value>Die Cubase-Routing-Referenzen sind ungültig.</value></data>
+  <data name="Unknown REVerence program: {0}" xml:space="preserve"><value>Unbekanntes REVerence-Programm: {0}</value></data>
+  <data name="Invalid Retrologue instance on {0}." xml:space="preserve"><value>Ungültige Retrologue-Instanz auf {0}.</value></data>
+  <data name="Cubase Event Colors are missing or invalid." xml:space="preserve"><value>Die Cubase-Ereignisfarben fehlen oder sind ungültig.</value></data>
+  <data name="Cubase track attributes are missing." xml:space="preserve"><value>Die Cubase-Spurattribute fehlen.</value></data>
+  <data name="Cubase folder attributes are missing." xml:space="preserve"><value>Die Cubase-Ordnerattribute fehlen.</value></data>
+  <data name="Invalid track color: {0}" xml:space="preserve"><value>Ungültige Spurfarbe: {0}</value></data>
+  <data name="The instrument must contain its own VST3 state." xml:space="preserve"><value>Das Instrument muss seinen eigenen VST3-Zustand enthalten.</value></data>
+  <data name="Use an instrument track without MIDI or audio parts." xml:space="preserve"><value>Verwende eine Instrumentenspur ohne MIDI- oder Audio-Parts.</value></data>
+  <data name="The native VST3 identifier does not match the stored instrument." xml:space="preserve"><value>Die native VST3-Kennung passt nicht zum gespeicherten Instrument.</value></data>
+  <data name="The Cubase instrument track lacks a timeline reference." xml:space="preserve"><value>Der Cubase-Instrumentenspur fehlt der Zeitlinienbezug.</value></data>
+  <data name="The instrument track depends on other objects in its source archive." xml:space="preserve"><value>Die Instrumentenspur hängt von anderen Objekten in ihrem Quellarchiv ab.</value></data>
+  <data name="Expected a VST3 instrument track." xml:space="preserve"><value>Es wurde eine VST3-Instrumentenspur erwartet.</value></data>
+  <data name="Invalid Kontakt setup for {0}." xml:space="preserve"><value>Ungültiges Kontakt-Setup für {0}.</value></data>
+  <data name="The Opus reference editor state is missing." xml:space="preserve"><value>Der Opus-Referenzzustand des Editors fehlt.</value></data>
+  <data name="Opus does not contain a supported library patch." xml:space="preserve"><value>Opus enthält keinen unterstützten Bibliothekspatch.</value></data>
+  <data name="The Opus state must contain exactly one instrument zone." xml:space="preserve"><value>Der Opus-Zustand muss genau eine Instrumentzone enthalten.</value></data>
+  <data name="Unsupported Opus instrument state: {0}" xml:space="preserve"><value>Nicht unterstützter Opus-Instrumentzustand: {0}</value></data>
+  <data name="Unsupported Opus instrument state header." xml:space="preserve"><value>Nicht unterstützter Kopf des Opus-Instrumentzustands.</value></data>
+  <data name="Expected a JSON object in the Opus state." xml:space="preserve"><value>Im Opus-Zustand wurde ein JSON-Objekt erwartet.</value></data>
+  <data name="An expression map must be between 1 byte and 4 MB." xml:space="preserve"><value>Eine Expression Map muss zwischen 1 Byte und 4 MB groß sein.</value></data>
+  <data name="The file is not a supported Cubase .expressionmap file." xml:space="preserve"><value>Die Datei ist keine unterstützte Cubase-Datei vom Typ .expressionmap.</value></data>
+  <data name="This track has no imported VST3 preset." xml:space="preserve"><value>Diese Spur hat kein importiertes VST3-Preset.</value></data>
+  <data name="The selected catalog instrument and Cubase track must use the same VST3 class." xml:space="preserve"><value>Das gewählte Kataloginstrument und die Cubase-Spur müssen dieselbe VST3-Klasse verwenden.</value></data>
+  <data name="The selected saved VST3 preset is missing." xml:space="preserve"><value>Das gewählte gespeicherte VST3-Preset fehlt.</value></data>
+  <data name="Invalid relative Nucleus patch path." xml:space="preserve"><value>Ungültiger relativer Nucleus-Patchpfad.</value></data>
+  <data name="The Nucleus instrument library was not found." xml:space="preserve"><value>Die Nucleus-Instrumentenbibliothek wurde nicht gefunden.</value></data>
+  <data name="The Nucleus patch file was not found." xml:space="preserve"><value>Die Nucleus-Patch-Datei wurde nicht gefunden.</value></data>
+  <data name="Expected a Plugin Atlas scanner report with protocolVersion 1." xml:space="preserve"><value>Es wurde ein Plugin-Atlas-Scannerbericht mit protocolVersion 1 erwartet.</value></data>
+  <data name="Plugin Atlas scanner error: {0}" xml:space="preserve"><value>Fehler des Plugin-Atlas-Scanners: {0}</value></data>
+  <data name="The Plugin Atlas report does not identify an installed Opus VST3 module." xml:space="preserve"><value>Der Plugin-Atlas-Bericht enthält kein installiertes Opus-VST3-Modul.</value></data>
+  <data name="EastWest library configuration not found. Use --library-root." xml:space="preserve"><value>Die EastWest-Bibliothekskonfiguration wurde nicht gefunden. Verwende --library-root.</value></data>
+  <data name="No {0} Opus installation is listed in {1}. Use --library-root." xml:space="preserve"><value>In {1} ist keine Opus-Installation von {0} eingetragen. Verwende --library-root.</value></data>
+  <data name="Multiple {0} installations found. Select one with --library-root." xml:space="preserve"><value>Es wurden mehrere Installationen von {0} gefunden. Wähle eine mit --library-root aus.</value></data>
+  <data name="The selected path is already indexed as an installed patch." xml:space="preserve"><value>Der gewählte Pfad ist bereits als installierter Patch im Katalog.</value></data>
+  <data name="Patch not found: {0}" xml:space="preserve"><value>Patch nicht gefunden: {0}</value></data>
+  <data name="Expected a relative .oib path within the Opus instrument folder." xml:space="preserve"><value>Es wurde ein relativer .oib-Pfad innerhalb des Opus-Instrumentenordners erwartet.</value></data>
+  <data name="Unsupported Plugin Atlas instrument inventory." xml:space="preserve"><value>Das Plugin-Atlas-Instrumentenverzeichnis wird nicht unterstützt.</value></data>
+  <data name="Invalid Retrologue preset path." xml:space="preserve"><value>Ungültiger Retrologue-Presetpfad.</value></data>
+  <data name="Retrologue preset not found: {0}" xml:space="preserve"><value>Retrologue-Preset nicht gefunden: {0}</value></data>
+  <data name="Only Opus tracks can be saved as modules." xml:space="preserve"><value>Nur Opus-Spuren lassen sich als Module speichern.</value></data>
+  <data name="Select a track that was inserted from this module." xml:space="preserve"><value>Wähle eine Spur aus, die aus diesem Modul eingefügt wurde.</value></data>
+  <data name="This template already contains a newer version of the module." xml:space="preserve"><value>Dieses Template enthält bereits eine neuere Version des Moduls.</value></data>
+  <data name="The template changed. Open the module preview again." xml:space="preserve"><value>Das Template wurde geändert. Öffne die Modulvorschau erneut.</value></data>
+  <data name="This template has no saved variants." xml:space="preserve"><value>Dieses Template hat keine gespeicherten Varianten.</value></data>
+  <data name="An instrument instance differs between the two variants." xml:space="preserve"><value>Eine Instrumentinstanz unterscheidet sich zwischen den beiden Varianten.</value></data>
+  <data name="Unlock the settings on {0} before restoring this version." xml:space="preserve"><value>Entsperre die Einstellungen auf {0}, bevor du diesen Stand wiederherstellst.</value></data>
+  <data name="The template changed after the resource preview." xml:space="preserve"><value>Das Template wurde nach der Ressourcenvorschau geändert.</value></data>
+  <data name="The hall channel does not exist." xml:space="preserve"><value>Der Hallkanal existiert nicht.</value></data>
+  <data name="The stereo output has no hall of its own." xml:space="preserve"><value>Der Stereo-Ausgang hat keinen eigenen Hall.</value></data>
+  <data name="Unlock the routing settings before changing them." xml:space="preserve"><value>Entsperre die Routing-Einstellungen, bevor du sie änderst.</value></data>
+  <data name="{0} still receives sends." xml:space="preserve"><value>{0} empfängt noch Sends.</value></data>
+  <data name="Unlock the track color before changing it." xml:space="preserve"><value>Entsperre die Spurfarbe, bevor du sie änderst.</value></data>
+  <data name="Unlock the track inclusion before changing it." xml:space="preserve"><value>Entsperre die Exporteinstellung der Spur, bevor du sie änderst.</value></data>
+  <data name="The template must declare an integer formatVersion." xml:space="preserve"><value>Im Template muss formatVersion als ganze Zahl angegeben sein.</value></data>
+  <data name="Template format version {0} is not supported." xml:space="preserve"><value>Die Template-Formatversion {0} wird nicht unterstützt.</value></data>
+  <data name="This file is not a Composer Atlas module." xml:space="preserve"><value>Diese Datei ist kein Composer-Atlas-Modul.</value></data>
+  <data name="Module file format {0} is not supported." xml:space="preserve"><value>Das Moduldateiformat {0} wird nicht unterstützt.</value></data>
+  <data name="The module must have a name, version and uniquely identified tracks." xml:space="preserve"><value>Das Modul braucht einen Namen, eine Version und eindeutig gekennzeichnete Spuren.</value></data>
+  <data name="Invalid settings for module track {0}." xml:space="preserve"><value>Ungültige Einstellungen für Modulspur {0}.</value></data>
+  <data name="Channel names need 1 to {0} characters." xml:space="preserve"><value>Kanalnamen brauchen 1 bis {0} Zeichen.</value></data>
+  <data name="Invalid hall channel {0}." xml:space="preserve"><value>Ungültiger Hallkanal {0}.</value></data>
+  <data name="Hall channels need unique names." xml:space="preserve"><value>Hallkanäle brauchen eindeutige Namen.</value></data>
+</root>

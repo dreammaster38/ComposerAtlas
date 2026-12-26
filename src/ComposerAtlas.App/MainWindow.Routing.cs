@@ -183,7 +183,7 @@ public sealed partial class MainWindow
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
                 or System.Xml.XmlException or System.Runtime.InteropServices.COMException)
             {
-                info.Text = Format("FileError", error.Message);
+                info.Text = Format("FileError", ErrorText.Describe(error));
             }
             finally { choose.IsEnabled = true; }
         };
@@ -264,7 +264,7 @@ public sealed partial class MainWindow
             catch (InvalidDataException error)
             {
                 args.Cancel = true;
-                message.Message = error.Message;
+                message.Message = ErrorText.Describe(error);
                 message.IsOpen = true;
             }
         };

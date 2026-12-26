@@ -66,16 +66,12 @@
                         <NavigationViewItem x:Name="ResourceActivateItem" SelectsOnInvoked="False" IsEnabled="False" />
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
-                <NavigationViewItemSeparator />
-                <NavigationViewItem x:Name="ThemeItem" SelectsOnInvoked="False">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE793;" /></NavigationViewItem.Icon>
-                    <NavigationViewItem.MenuItems>
-                        <NavigationViewItem x:Name="LightThemeItem" SelectsOnInvoked="False" />
-                        <NavigationViewItem x:Name="DarkThemeItem" SelectsOnInvoked="False" />
-                        <NavigationViewItem x:Name="SystemThemeItem" SelectsOnInvoked="False" />
-                    </NavigationViewItem.MenuItems>
-                </NavigationViewItem>
             </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="SettingsMenuItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
             <Grid Padding="20" RowSpacing="14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

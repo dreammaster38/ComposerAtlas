@@ -16,11 +16,11 @@ public sealed partial class MainWindow
         CompareVariantsItem.Content = Text("ProductionCompareMenu");
         ShareTracksItem.Content = Text("ProductionShareMenu");
         ProductionRoleBox.Header = Text("ProductionFieldRole");
-        ProductionRoleBox.ItemsSource = Enum.GetNames<ProductionRole>().Select(name => Text($"ProductionRole{name}")).ToArray();
+        SetItems(ProductionRoleBox, Enum.GetNames<ProductionRole>().Select(name => Text($"ProductionRole{name}")).ToArray());
         ProductionInclusionModeBox.Header = Text("ProductionInclusionMode");
-        ProductionInclusionModeBox.ItemsSource = Enum.GetNames<SettingMode>().Select(Text).ToArray();
+        SetItems(ProductionInclusionModeBox, Enum.GetNames<SettingMode>().Select(Text).ToArray());
         ProductionInclusionBox.Content = Text("ProductionIncluded");
-        UnlockInclusionButton.Content = Text("Unlock");
+        UnlockInclusionButton.Content = Text("UnlockInclusion");
     }
 
     private void RenderProductionHeader(Template current, int activeInstruments)
