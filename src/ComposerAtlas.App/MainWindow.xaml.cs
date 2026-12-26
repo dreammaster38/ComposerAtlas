@@ -177,6 +177,8 @@ public sealed partial class MainWindow : Window
 
     private void PatchSelected(object sender, SelectionChangedEventArgs args)
     {
+        if (RemoveGroupsFromSelection(args))
+            return;
         var count = Patches.SelectedItems.Count;
         AddButton.IsEnabled = count > 0;
         AddButton.Content = count > 1 ? Format("AddSelectedPatches", count) : Text("Add");
@@ -185,11 +187,23 @@ public sealed partial class MainWindow : Window
         UpdateReferenceButton();
     }
     private void AddClicked(object sender, RoutedEventArgs args) => AddSelectedPatch();
-    private void PatchDoubleTapped(object sender, DoubleTappedRoutedEventArgs args) => AddSelectedPatch();
+    private void PatchDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)
+    {
+        if (args.OriginalSource is not FrameworkElement { DataContext: PatchGroup })
+            AddSelectedPatch();
+    }
 
     private void PatchKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key == Windows.System.VirtualKey.Enter && Patches.SelectedItems.Count > 0)
+        if ((args.OriginalSource as ListViewItem)?.Content is PatchGroup group)
+        {
+            var toggle = args.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space
+                || args.Key == (group.Expanded ? Windows.System.VirtualKey.Left : Windows.System.VirtualKey.Right);
+            if (toggle)
+                ToggleGroup(group);
+            args.Handled = toggle;
+        }
+        else if (args.Key == Windows.System.VirtualKey.Enter && Patches.SelectedItems.Count > 0)
         {
             AddSelectedPatch();
             args.Handled = true;
@@ -341,7 +355,7 @@ public sealed partial class MainWindow : Window
         RenderTracks(track.Id);
     }
 
-    private static bool TryParseColor(string hex, out Windows.UI.Color color)
+    internal static bool TryParseColor(string hex, out Windows.UI.Color color)
     {
         if (hex.Length == 7 && hex[0] == '#'
             && uint.TryParse(hex.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var rgb))

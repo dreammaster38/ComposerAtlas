@@ -26,6 +26,7 @@ public sealed partial class MainWindow
             CatalogSource.SelectedIndex = NativePresetSourceIndex;
         else
             Browse();
+        ExpandGroupOf(reference);
         if (Patches.Items.OfType<StoredPatch>().FirstOrDefault(patch => patch.Reference == reference) is { } saved)
         {
             Patches.SelectedItem = saved;

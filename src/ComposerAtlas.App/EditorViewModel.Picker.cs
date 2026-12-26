@@ -20,17 +20,14 @@ internal sealed partial class EditorViewModel
     {
         var plugins = Available(() => PluginAtlasInventory.Read());
         var vendors = InstrumentPicker.PluginVendors(plugins);
-        PickerEntry Entry(StoredPatch patch, PickerKind kind, string library) =>
-            PickerEntry.FromPatch(patch, kind, InstrumentPicker.VendorOf(patch, vendors), library);
         var hasRetrologue = vendors.ContainsKey(RetrologueCatalog.ClassId);
-        return Available(() => BrowsePluginAtlas("")).Select(patch => Entry(patch, PickerKind.Plugin, patch.Name))
-            .Concat(Available(() => Browse("", false, false)).Select(patch => Entry(patch, PickerKind.Opus, "Hollywood Strings Diamond")))
+        return Available(() => BrowsePluginAtlas(""))
+            .Concat(Available(() => Browse("", false, false)))
             .Concat(Available(() => RetrologueCatalog.Search(""))
-                .Where(patch => !hasRetrologue || patch.Reference.RelativePath != RetrologueCatalog.DefaultPreset)
-                .Select(patch => Entry(patch, PickerKind.Retrologue, "Retrologue")))
-            .Concat(Available(() => BrowseNativePresets("")).Select(patch => Entry(patch, PickerKind.SavedPreset, patch.NativePluginName ?? "")))
-            .Concat(Available(() => BrowseNucleus("", false)).Select(patch => Entry(patch, PickerKind.Nucleus, "Nucleus")))
-            .ToArray();
+                .Where(patch => !hasRetrologue || patch.Reference.RelativePath != RetrologueCatalog.DefaultPreset))
+            .Concat(Available(() => BrowseNativePresets("")))
+            .Concat(Available(() => BrowseNucleus("", false)))
+            .Select(patch => PickerEntry.FromPatch(patch, vendors)).ToArray();
     });
 
     public Dictionary<string, string> PluginVendors() => InstrumentPicker.PluginVendors(Available(() => PluginAtlasInventory.Read()));

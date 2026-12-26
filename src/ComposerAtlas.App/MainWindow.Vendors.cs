@@ -59,7 +59,7 @@ public sealed partial class MainWindow
         var selection = Patches.SelectedItems.OfType<StoredPatch>().Select(item => item.Reference).ToHashSet();
         var patches = vendor is null || !HasVendors ? browsed
             : browsed.Where(patch => VendorOf(patch).Equals(vendor, StringComparison.OrdinalIgnoreCase)).ToArray();
-        Patches.ItemsSource = patches;
+        RenderGroups(patches);
         foreach (var patch in patches.Where(patch => selection.Contains(patch.Reference)))
             Patches.SelectedItems.Add(patch);
         Status.Text = CatalogSource.SelectedIndex == PluginAtlasSourceIndex && !File.Exists(PluginAtlasInventory.DefaultPath)

@@ -22,6 +22,17 @@ public sealed record PickerEntry(StoredPatch Patch, PickerKind Kind, string Vend
     public static PickerEntry FromPatch(StoredPatch patch, PickerKind kind, string vendor, string library) =>
         new(patch, kind, vendor, library, FolderOf(patch, kind));
 
+    public static PickerEntry FromPatch(StoredPatch patch, IReadOnlyDictionary<string, string> pluginVendors)
+    {
+        var source = patch.Reference.Library;
+        var (kind, library) = source == OpusCatalog.Library ? (PickerKind.Opus, "Hollywood Strings Diamond")
+            : source == NucleusCatalog.Library ? (PickerKind.Nucleus, "Nucleus")
+            : source == RetrologueCatalog.Library ? (PickerKind.Retrologue, "Retrologue")
+            : PluginAtlasInventory.IsDiscovered(patch.Reference) ? (PickerKind.Plugin, patch.Name)
+            : (PickerKind.SavedPreset, patch.NativePluginName ?? "");
+        return FromPatch(patch, kind, InstrumentPicker.VendorOf(patch, pluginVendors), library);
+    }
+
     private static string FolderOf(StoredPatch patch, PickerKind kind)
     {
         if (kind is PickerKind.Plugin or PickerKind.SavedPreset)
@@ -64,11 +75,12 @@ public static class InstrumentPicker
     public static string[] Vendors(IEnumerable<PickerEntry> entries) => entries.Select(entry => entry.Vendor)
         .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
 
+    /// <summary>Library groups start with the vendor, so that the folders of a library follow its plug-ins.</summary>
     public static PickerGroup[] Group(IEnumerable<PickerEntry> entries, PickerGrouping grouping) => grouping == PickerGrouping.Type
         ? entries.GroupBy(entry => entry.Type).OrderBy(group => group.Key)
             .Select(group => new PickerGroup("", group.Key, Sort(group))).ToArray()
         : entries.GroupBy(entry => grouping == PickerGrouping.Vendor || entry.Folder.Length == 0
-                ? entry.Vendor : $"{entry.Library} · {entry.Folder}", StringComparer.OrdinalIgnoreCase)
+                ? entry.Vendor : $"{entry.Vendor} · {entry.Library} · {entry.Folder}", StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => new PickerGroup(group.Key, null, Sort(group))).ToArray();
 

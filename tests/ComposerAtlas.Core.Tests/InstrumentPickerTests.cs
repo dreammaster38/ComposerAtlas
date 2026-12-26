@@ -33,7 +33,7 @@ internal static class InstrumentPickerTests
             && InstrumentPicker.Filter(entries, "", "Acme").Length == 2, "Every vendor is one category.");
         var library = InstrumentPicker.Group(entries, PickerGrouping.Library);
         Check(library.Select(group => group.Name).SequenceEqual(
-                ["Acme", "Nucleus · Brass", "Strings · 1st Violins/Long", "Strings · 1st Violins/Short"])
+                ["Acme", "Audio Imperia · Nucleus · Brass", "EastWest · Strings · 1st Violins/Long", "EastWest · Strings · 1st Violins/Short"])
             && library[0].Entries[0].Patch.Name == "Alpha", "Library groups must keep folders apart and sort their entries.");
         Check(InstrumentPicker.Group(entries, PickerGrouping.Vendor).Length == 3
             && InstrumentPicker.Group(entries, PickerGrouping.Type).Select(group => group.Type).SequenceEqual([PickerType.Plugin, PickerType.Patch]),
@@ -66,6 +66,13 @@ internal static class InstrumentPickerTests
         Check(VendorOf(new("plugin-atlas", ClassId)) == "Acme" && VendorOf(OpusCatalog.Library) == "EastWest"
             && VendorOf(new("plugin-atlas", OpusCatalog.OpusClassId)) == "EastWest" && VendorOf(NucleusCatalog.Library) == "Audio Imperia"
             && VendorOf(RetrologueCatalog.Library) == "Steinberg Media Technologies", "Plug-ins and their patches must share one vendor.");
+        PickerEntry Entry(LibraryReference library, string path) =>
+            PickerEntry.FromPatch(new("X", new(library, path), false, false, null), vendors);
+        Check(Entry(OpusCatalog.Library, "1st Violins/Long/X.oib") is { Kind: PickerKind.Opus, Folder: "1st Violins/Long" }
+            && Entry(NucleusCatalog.Library, "01 Multi/01 Solo/X.nki") is { Kind: PickerKind.Nucleus, Folder: "01 Multi/01 Solo" }
+            && Entry(RetrologueCatalog.Library, "X").Kind == PickerKind.Retrologue
+            && Entry(new("plugin-atlas", ClassId), "X").Kind == PickerKind.Plugin
+            && Entry(new("vst3", ClassId), "X").Kind == PickerKind.SavedPreset, "The library determines the kind and folder.");
         Check(VendorOf(new("vst3", ClassId), "Synth") == "Acme" && VendorOf(new("vst3", "unknown"), "Lost Synth") == "Lost Synth",
             "Saved presets use the plug-in vendor or, without Plugin Atlas, the plug-in name.");
     }
