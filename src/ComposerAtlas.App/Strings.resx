@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Untitled" xml:space="preserve"><value>Untitled template</value></data>
+  <data name="Open" xml:space="preserve"><value>Open…</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="UndoStatus" xml:space="preserve"><value>Last change undone.</value></data>
+  <data name="RedoStatus" xml:space="preserve"><value>Last change reapplied.</value></data>
+  <data name="Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Use system setting</value></data>
+  <data name="ThemeCurrent" xml:space="preserve"><value>Theme: {0}</value></data>
+  <data name="Library" xml:space="preserve"><value>Patch library</value></data>
+  <data name="Tracks" xml:space="preserve"><value>Template tracks</value></data>
+  <data name="Properties" xml:space="preserve"><value>Track properties</value></data>
+  <data name="Search" xml:space="preserve"><value>Search patches</value></data>
+  <data name="Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Add" xml:space="preserve"><value>Add Opus track</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove selected</value></data>
+  <data name="EmptyTracks" xml:space="preserve"><value>Add a patch from the library to start.</value></data>
+  <data name="EmptyProperties" xml:space="preserve"><value>Select one track to edit its properties.</value></data>
+  <data name="Name" xml:space="preserve"><value>Track name</value></data>
+  <data name="Midi" xml:space="preserve"><value>MIDI channel</value></data>
+  <data name="Color" xml:space="preserve"><value>Color (#RRGGBB)</value></data>
+  <data name="ColorMode" xml:space="preserve"><value>Color setting</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Unlock color</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply changes</value></data>
+  <data name="Inherited" xml:space="preserve"><value>Inherited</value></data>
+  <data name="Individual" xml:space="preserve"><value>Individual</value></data>
+  <data name="Locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="Counts" xml:space="preserve"><value>Tracks {0} · Instances {1}</value></data>
+  <data name="PatchCount" xml:space="preserve"><value>{0} patches</value></data>
+  <data name="Saved" xml:space="preserve"><value>Template saved.</value></data>
+  <data name="CatalogError" xml:space="preserve"><value>Could not open the library. {0}</value></data>
+  <data name="FileError" xml:space="preserve"><value>Could not complete the file operation. {0}</value></data>
+  <data name="InvalidTrack" xml:space="preserve"><value>Enter a name, a MIDI channel from 1 to 16, and a color such as #4E79A7.</value></data>
+  <data name="DiscardTitle" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="DiscardBody" xml:space="preserve"><value>Discard the changes to this template?</value></data>
+  <data name="Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="TemplateType" xml:space="preserve"><value>Composer Atlas template</value></data>
+  <data name="ExportCubase" xml:space="preserve"><value>Cubase export…</value></data>
+  <data name="CubaseArchive" xml:space="preserve"><value>Cubase track archive</value></data>
+  <data name="CubaseExported" xml:space="preserve"><value>Track archive saved. Colors use the closest Cubase swatches.</value></data>
+  <data name="Palette" xml:space="preserve"><value>Palette</value></data>
+  <data name="ImportCubase" xml:space="preserve"><value>Import XML…</value></data>
+  <data name="CubaseImported" xml:space="preserve"><value>Imported instrument tracks {0}.</value></data>
+  <data name="CubaseImportedPartial" xml:space="preserve"><value>Imported instrument tracks {0}. Skipped {1}.</value></data>
+  <data name="Modules" xml:space="preserve"><value>Modules</value></data>
+  <data name="SaveModule" xml:space="preserve"><value>Save selection as module…</value></data>
+  <data name="InsertModule" xml:space="preserve"><value>Insert module…</value></data>
+  <data name="UpdateModule" xml:space="preserve"><value>Update module…</value></data>
+  <data name="ModuleFile" xml:space="preserve"><value>Composer Atlas module</value></data>
+  <data name="ModuleSaved" xml:space="preserve"><value>Saved {0}, version {1}.</value></data>
+  <data name="ModuleInserted" xml:space="preserve"><value>Inserted {0} with {1} tracks.</value></data>
+  <data name="ModuleUpdated" xml:space="preserve"><value>Applied {0}, version {1}.</value></data>
+  <data name="ModulePreviewTitle" xml:space="preserve"><value>{0} · Version {1}</value></data>
+  <data name="ModulePreviewHelp" xml:space="preserve"><value>Inherited changes are selected. Check an individual value to replace it. Locked values are protected.</value></data>
+  <data name="ModuleNoChanges" xml:space="preserve"><value>The existing tracks already match this version.</value></data>
+  <data name="ModuleApply" xml:space="preserve"><value>Apply changes</value></data>
+  <data name="ModuleAddTrack" xml:space="preserve"><value>Add track {0}</value></data>
+  <data name="ModuleChangeDetail" xml:space="preserve"><value>{0} · {1}&#10;{2} → {3}</value></data>
+  <data name="ModuleLocked" xml:space="preserve"><value>{0} · Locked</value></data>
+  <data name="ModuleFieldName" xml:space="preserve"><value>Track name</value></data>
+  <data name="ModuleFieldMidiChannel" xml:space="preserve"><value>MIDI channel</value></data>
+  <data name="ModuleFieldPatch" xml:space="preserve"><value>Patch</value></data>
+  <data name="ModuleFieldColor" xml:space="preserve"><value>Color</value></data>
+  <data name="ModuleFieldSend" xml:space="preserve"><value>Send</value></data>
+  <data name="ModuleSetting" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="ModuleSendValue" xml:space="preserve"><value>{0}, {1:P0} ({2})</value></data>
+  <data name="ModuleNone" xml:space="preserve"><value>None</value></data>
+  <data name="ProductionVariants" xml:space="preserve"><value>Variants</value></data>
+  <data name="ProductionNew" xml:space="preserve"><value>New variant…</value></data>
+  <data name="ProductionCheckpoint" xml:space="preserve"><value>Save checkpoint…</value></data>
+  <data name="ProductionCompare" xml:space="preserve"><value>Compare variants and checkpoints…</value></data>
+  <data name="ProductionShare" xml:space="preserve"><value>Add missing tracks to variants…</value></data>
+  <data name="ProductionCompareMenu" xml:space="preserve"><value>Compare…</value></data>
+  <data name="ProductionShareMenu" xml:space="preserve"><value>Add missing tracks…</value></data>
+  <data name="ProductionInclusionMode" xml:space="preserve"><value>Export setting</value></data>
+  <data name="ProductionIncluded" xml:space="preserve"><value>Included in export</value></data>
+  <data name="ProductionExcluded" xml:space="preserve"><value>Excluded from export</value></data>
+  <data name="ProductionCounts" xml:space="preserve"><value>Tracks {0} · In export {1}</value></data>
+  <data name="ProductionRoleCore" xml:space="preserve"><value>Core</value></data>
+  <data name="ProductionRoleEnsemble" xml:space="preserve"><value>Ensemble</value></data>
+  <data name="ProductionRoleDetail" xml:space="preserve"><value>Detail</value></data>
+  <data name="ProductionProfileSketching" xml:space="preserve"><value>Sketching</value></data>
+  <data name="ProductionProfileComposing" xml:space="preserve"><value>Composing</value></data>
+  <data name="ProductionProfileOrchestration" xml:space="preserve"><value>Orchestration</value></data>
+  <data name="ProductionProfileMixing" xml:space="preserve"><value>Mixing</value></data>
+  <data name="ProductionProfileLowMemory" xml:space="preserve"><value>Low Memory</value></data>
+  <data name="ProductionHintSketching" xml:space="preserve"><value>Includes core tracks by default.</value></data>
+  <data name="ProductionHintComposing" xml:space="preserve"><value>Includes core and ensemble tracks by default.</value></data>
+  <data name="ProductionHintOrchestration" xml:space="preserve"><value>Includes core, ensemble and detail tracks.</value></data>
+  <data name="ProductionHintMixing" xml:space="preserve"><value>Includes all tracks for mixing.</value></data>
+  <data name="ProductionHintLowMemory" xml:space="preserve"><value>Exports only tracks that you explicitly include.</value></data>
+  <data name="ProductionCreate" xml:space="preserve"><value>Create variant</value></data>
+  <data name="ProductionCreated" xml:space="preserve"><value>Created variant {0}.</value></data>
+  <data name="ProductionCheckpointLabel" xml:space="preserve"><value>Checkpoint name (optional)</value></data>
+  <data name="ProductionCheckpointSaved" xml:space="preserve"><value>Checkpoint added to this template. Save the template to keep it on disk.</value></data>
+  <data name="ProductionWorking" xml:space="preserve"><value>Current working state</value></data>
+  <data name="ProductionLeft" xml:space="preserve"><value>Left state</value></data>
+  <data name="ProductionRight" xml:space="preserve"><value>Right state</value></data>
+  <data name="ProductionRestoreRight" xml:space="preserve"><value>Restore right state</value></data>
+  <data name="ProductionRestored" xml:space="preserve"><value>Selected state restored. The previous working state was retained.</value></data>
+  <data name="ProductionNoDifferences" xml:space="preserve"><value>No differences.</value></data>
+  <data name="ProductionRevisionSummary" xml:space="preserve"><value>{0} · {1} tracks · {2} in export</value></data>
+  <data name="ProductionShareHelp" xml:space="preserve"><value>Select the variants that should receive tracks missing from their instrumentation. Existing tracks keep their settings.</value></data>
+  <data name="ProductionShareCount" xml:space="preserve"><value>{0} · {1} missing tracks</value></data>
+  <data name="ProductionApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="ProductionShared" xml:space="preserve"><value>Added {0} tracks across the selected variants.</value></data>
+  <data name="ProductionFieldProfile" xml:space="preserve"><value>Production profile</value></data>
+  <data name="ProductionFieldTrack" xml:space="preserve"><value>Track</value></data>
+  <data name="ProductionFieldTrackOrder" xml:space="preserve"><value>Track order</value></data>
+  <data name="ProductionFieldName" xml:space="preserve"><value>Track name</value></data>
+  <data name="ProductionFieldMidiChannel" xml:space="preserve"><value>MIDI channel</value></data>
+  <data name="ProductionFieldPatch" xml:space="preserve"><value>Library and patch</value></data>
+  <data name="ProductionFieldInstance" xml:space="preserve"><value>Instance assignment</value></data>
+  <data name="ProductionFieldPlugin" xml:space="preserve"><value>Plug-in instance</value></data>
+  <data name="ProductionFieldColor" xml:space="preserve"><value>Color</value></data>
+  <data name="ProductionFieldSend" xml:space="preserve"><value>Send</value></data>
+  <data name="ProductionFieldRole" xml:space="preserve"><value>Track role</value></data>
+  <data name="ProductionFieldInclusion" xml:space="preserve"><value>Export inclusion</value></data>
+  <data name="ProductionFieldModuleVersion" xml:space="preserve"><value>Module version</value></data>
+  <data name="ModuleFieldProductionRole" xml:space="preserve"><value>Track role</value></data>
+  <data name="ModuleFieldProductionInclusion" xml:space="preserve"><value>Export inclusion</value></data>
+  <data name="ProductionRevisionLabel" xml:space="preserve"><value>{0} · Checkpoint {1} · {2}</value></data>
+  <data name="ProductionVariantName" xml:space="preserve"><value>Variant name</value></data>
+  <data name="RoutingMenu" xml:space="preserve"><value>Routing</value></data>
+  <data name="RoutingSelection" xml:space="preserve"><value>Route selection…</value></data>
+  <data name="RoutingSelectionHelp" xml:space="preserve"><value>Routes the selected tracks to groups and adds a hall send. Individual and locked values stay in place. You can type your own group name.</value></data>
+  <data name="RoutingByFamily" xml:space="preserve"><value>Automatic by instrument family</value></data>
+  <data name="RoutingUnknownFamily" xml:space="preserve"><value>Routing applied. No instrument family found, so these stay unchanged: {0}</value></data>
+  <data name="RoutingGroup" xml:space="preserve"><value>Output (group)</value></data>
+  <data name="RoutingInvalidGroup" xml:space="preserve"><value>Enter a group name with 1 to {0} characters.</value></data>
+  <data name="RoutingHall" xml:space="preserve"><value>Hall channel</value></data>
+  <data name="RoutingHallNone" xml:space="preserve"><value>No hall send</value></data>
+  <data name="RoutingHallPerGroup" xml:space="preserve"><value>Own hall per group</value></data>
+  <data name="RoutingHallNeedsGroup" xml:space="preserve"><value>The stereo output has no hall of its own. Choose a group or an existing hall channel.</value></data>
+  <data name="RoutingHalls" xml:space="preserve"><value>Edit hall channels…</value></data>
+  <data name="RoutingHallsHelp" xml:space="preserve"><value>Cubase gets each hall channel as an FX channel with REVerence and the chosen program as soon as a track sends to it.</value></data>
+  <data name="RoutingHallProgram" xml:space="preserve"><value>REVerence program</value></data>
+  <data name="RoutingHallName" xml:space="preserve"><value>Hall channel name</value></data>
+  <data name="RoutingHallRemove" xml:space="preserve"><value>Remove hall channel</value></data>
+  <data name="RoutingHallAdd" xml:space="preserve"><value>Add hall channel</value></data>
+  <data name="RoutingHallUsed" xml:space="preserve"><value>In use, so it cannot be removed.</value></data>
+  <data name="RoutingHallNames" xml:space="preserve"><value>Each hall channel needs a unique name.</value></data>
+  <data name="RoutingHallsApplied" xml:space="preserve"><value>Hall channels applied.</value></data>
+  <data name="RoutingTrack" xml:space="preserve"><value>Edit track routing…</value></data>
+  <data name="RoutingMap" xml:space="preserve"><value>Assign expression map…</value></data>
+  <data name="RoutingSummary" xml:space="preserve"><value>Output: {0} · Send to {1}: {2:P0}</value></data>
+  <data name="RoutingOutputSummary" xml:space="preserve"><value>Output: {0}</value></data>
+  <data name="RoutingMapSummary" xml:space="preserve"><value>Expression map: {0}</value></data>
+  <data name="RoutingMapNone" xml:space="preserve"><value>None</value></data>
+  <data name="RoutingMissing" xml:space="preserve"><value>Missing articulations: {0}</value></data>
+  <data name="RoutingApplied" xml:space="preserve"><value>Track settings applied.</value></data>
+  <data name="RoutingGroupMode" xml:space="preserve"><value>Output setting</value></data>
+  <data name="RoutingHallMode" xml:space="preserve"><value>Send setting</value></data>
+  <data name="RoutingHallLevel" xml:space="preserve"><value>Hall send level (%)</value></data>
+  <data name="RoutingInvalidLevel" xml:space="preserve"><value>Enter a hall send level from 0 to 100 percent.</value></data>
+  <data name="RoutingRequirements" xml:space="preserve"><value>Required articulations (one per line)</value></data>
+  <data name="RoutingChooseMap" xml:space="preserve"><value>Choose file…</value></data>
+  <data name="RoutingClearMap" xml:space="preserve"><value>Remove map</value></data>
+  <data name="RoutingYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="RoutingNo" xml:space="preserve"><value>No</value></data>
+  <data name="RoutingMapComparison" xml:space="preserve"><value>{0} · Required: {1}</value></data>
+  <data name="ModuleFieldGroup" xml:space="preserve"><value>Output (group)</value></data>
+  <data name="ModuleFieldArticulations" xml:space="preserve"><value>Articulations</value></data>
+  <data name="ProductionFieldGroup" xml:space="preserve"><value>Output (group)</value></data>
+  <data name="ProductionFieldArticulations" xml:space="preserve"><value>Articulations</value></data>
+  <data name="RoutingPackage" xml:space="preserve"><value>Cubase setup package</value></data>
+  <data name="RoutingPackageSaved" xml:space="preserve"><value>Setup package saved. Extract it and follow Cubase-Setup.txt.</value></data>
+  <data name="Resources" xml:space="preserve"><value>Resources</value></data>
+  <data name="ResourceBudget" xml:space="preserve"><value>Budget settings…</value></data>
+  <data name="ResourcePreview" xml:space="preserve"><value>Review optimization…</value></data>
+  <data name="ResourceDefer" xml:space="preserve"><value>Defer selection</value></data>
+  <data name="ResourceActivate" xml:space="preserve"><value>Enable selection</value></data>
+  <data name="ResourceTrackDeferred" xml:space="preserve"><value>Load state: deferred</value></data>
+  <data name="ResourceTrackActive" xml:space="preserve"><value>Load state: enabled</value></data>
+  <data name="ResourceMaxActive" xml:space="preserve"><value>Maximum active instruments (0 = unlimited)</value></data>
+  <data name="ResourceReserve" xml:space="preserve"><value>Additional Windows and Cubase reserve (MiB)</value></data>
+  <data name="ResourceWarning" xml:space="preserve"><value>Warn at this percentage of usable RAM</value></data>
+  <data name="ResourceEstimate" xml:space="preserve"><value>Estimated RAM per instrument (MiB, 0 = unknown)</value></data>
+  <data name="ResourceAvailable" xml:space="preserve"><value>Windows reports {0:N0} MiB of available physical RAM.</value></data>
+  <data name="ResourceUnknown" xml:space="preserve"><value>Available physical RAM could not be determined.</value></data>
+  <data name="ResourceExceeded" xml:space="preserve"><value>Resource budget exceeded</value></data>
+  <data name="ResourceApply" xml:space="preserve"><value>Apply optimization</value></data>
+  <data name="ResourceApplied" xml:space="preserve"><value>Deferred {0} tracks. Undo reverses this change.</value></data>
+  <data name="ResourceAppliedSingle" xml:space="preserve"><value>Deferred {0} track. Undo reverses this change.</value></data>
+  <data name="ResourceEmptyExport" xml:space="preserve"><value>Enable at least one track included by the current production profile before exporting.</value></data>
+  <data name="ResourceExportOptimized" xml:space="preserve"><value>Use proposal for this export</value></data>
+  <data name="ResourceExportOriginal" xml:space="preserve"><value>Export with current settings</value></data>
+  <data name="ResourceCurrent" xml:space="preserve"><value>Current · {0}</value></data>
+  <data name="ResourceProjected" xml:space="preserve"><value>With proposal · {0}</value></data>
+  <data name="ResourceOmittedFromArchive" xml:space="preserve"><value>The following tracks stay in the template and are omitted from this Cubase archive while deferred.</value></data>
+  <data name="ResourceStillExceeded" xml:space="preserve"><value>At least one limit still exceeds the budget. The proposal keeps at least one active instrument and respects individual or locked export settings.</value></data>
+  <data name="ResourceWithinBudget" xml:space="preserve"><value>The active instruments are within the configured limits that can be checked.</value></data>
+  <data name="ResourceActiveCounts" xml:space="preserve"><value>{0} active instruments / {1} instances</value></data>
+  <data name="ResourceEstimatedRam" xml:space="preserve"><value>approx. {0:N0} MiB RAM</value></data>
+  <data name="ResourceNoEstimate" xml:space="preserve"><value>RAM estimate unavailable</value></data>
+  <data name="ProductionFieldDeferred" xml:space="preserve"><value>Deferred load state</value></data>
+  <data name="ResourceUsable" xml:space="preserve"><value>{0:N0} MiB available after reserve.</value></data>
+  <data name="ResourceInstrumentWarning" xml:space="preserve"><value>The active instrument count exceeds the configured maximum.</value></data>
+  <data name="ResourceMemoryWarning" xml:space="preserve"><value>Estimated RAM exceeds the configured warning threshold.</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview…</value></data>
+  <data name="PreviewTitle" xml:space="preserve"><value>Instrument preview</value></data>
+  <data name="PreviewLoading" xml:space="preserve"><value>Loading the instrument…</value></data>
+  <data name="PreviewVolume" xml:space="preserve"><value>Preview volume</value></data>
+  <data name="PreviewMidi" xml:space="preserve"><value>MIDI input</value></data>
+  <data name="PreviewNoMidi" xml:space="preserve"><value>On-screen keys only</value></data>
+  <data name="PreviewPanic" xml:space="preserve"><value>Panic · All notes off</value></data>
+  <data name="PreviewKeys" xml:space="preserve"><value>Click a key to hold a note. Click again to release.</value></data>
+  <data name="PreviewClose" xml:space="preserve"><value>Close preview</value></data>
+  <data name="PreviewMidiUnavailable" xml:space="preserve"><value>The MIDI port is unavailable. You can still use the on-screen keys.</value></data>
+  <data name="PreviewOpusMissing" xml:space="preserve"><value>Opus is missing from the standard VST3 folder.</value></data>
+  <data name="PreviewReady" xml:space="preserve"><value>Ready to play</value></data>
+  <data name="PreviewFailed" xml:space="preserve"><value>Preview stopped. {0}</value></data>
+  <data name="NewTemplate" xml:space="preserve"><value>New</value></data>
+  <data name="NativePresetSource" xml:space="preserve"><value>Saved VST3 presets</value></data>
+  <data name="SaveNativePreset" xml:space="preserve"><value>Save VST3 preset to catalog…</value></data>
+  <data name="NativePresetSaved" xml:space="preserve"><value>Saved “{0}” to the catalog.</value></data>
+  <data name="CheckExport" xml:space="preserve"><value>Check export…</value></data>
+  <data name="ExportReviewClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ExportReviewCount" xml:space="preserve"><value>{0} of {1} tracks ready for export.</value></data>
+  <data name="ExportReviewClear" xml:space="preserve"><value>No issues found in the checks performed.</value></data>
+  <data name="ExportReviewReadyOnly" xml:space="preserve"><value>Export ready tracks</value></data>
+  <data name="ExportReviewContinue" xml:space="preserve"><value>Continue to export</value></data>
+  <data name="ExportReviewSkipped" xml:space="preserve"><value>Skipped {0} tracks.</value></data>
+  <data name="ExportReviewBlocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="ExportReviewAdvisory" xml:space="preserve"><value>Notice</value></data>
+  <data name="ExportReviewInvalidInstance" xml:space="preserve"><value>The track has no matching plug-in instance.</value></data>
+  <data name="ExportReviewSharedInstance" xml:space="preserve"><value>This archive requires a separate plug-in instance per track.</value></data>
+  <data name="ExportReviewInvalidMidiChannel" xml:space="preserve"><value>The MIDI channel must be between 1 and 16.</value></data>
+  <data name="ExportReviewUnsupportedPatch" xml:space="preserve"><value>This patch needs a native Cubase track archive as its source. {0}</value></data>
+  <data name="ExportReviewMissingOpusLibrary" xml:space="preserve"><value>The Hollywood Strings Diamond instrument folder could not be found.</value></data>
+  <data name="ExportReviewMissingPatch" xml:space="preserve"><value>The patch file could not be found. {0}</value></data>
+  <data name="ExportReviewInvalidPatchPath" xml:space="preserve"><value>The patch path is invalid. {0}</value></data>
+  <data name="ExportReviewInvalidExpressionMap" xml:space="preserve"><value>The assigned Expression Map cannot be read. {0}</value></data>
+  <data name="ExportReviewMissingOpusPlugin" xml:space="preserve"><value>Opus was not found in the local standard VST3 folder.</value></data>
+  <data name="ExportReviewMissingRetrologuePlugin" xml:space="preserve"><value>Retrologue was not found in the local standard VST3 folder.</value></data>
+  <data name="ExportReviewUnverifiedVst3" xml:space="preserve"><value>Check availability in the destination Cubase installation. {0}</value></data>
+  <data name="ExportReviewMissingArticulations" xml:space="preserve"><value>The assigned map does not provide these articulations. {0}</value></data>
+  <data name="NucleusBind" xml:space="preserve"><value>Assign Cubase track archive…</value></data>
+  <data name="NucleusStateReady" xml:space="preserve"><value>Ready for XML export</value></data>
+  <data name="NucleusKontaktSetup" xml:space="preserve"><value>Loaded on export</value></data>
+  <data name="NucleusMatchFailed" xml:space="preserve"><value>No unique matching VST3 track for {0}. Match track names to the selected items or assign one track at a time.</value></data>
+  <data name="NucleusBindConfirm" xml:space="preserve"><value>Review the saved plug-in states for future exports.</value></data>
+  <data name="NucleusBound" xml:space="preserve"><value>Assigned plug-in states: {0}.</value></data>
+  <data name="AtlasScanFirst" xml:space="preserve"><value>Scan your plug-in folders in Plugin Atlas, then select Refresh here.</value></data>
+  <data name="AtlasCubaseSetup" xml:space="preserve"><value>Loaded on export</value></data>
+  <data name="ExportReviewAtlasSetupRequired" xml:space="preserve"><value>The instrument could not be loaded automatically. The ZIP package includes instructions to add this track in Cubase.</value></data>
+  <data name="AddSelectedPatches" xml:space="preserve"><value>Add {0} tracks</value></data>
+  <data name="PluginAtlasScanning" xml:space="preserve"><value>Plugin Atlas is checking the instrument…</value></data>
+  <data name="PluginAtlasDetected" xml:space="preserve"><value>Plugin Atlas · {0} {1}</value></data>
+  <data name="PluginAtlasLocal" xml:space="preserve"><value>Local catalog · Plugin Atlas could not confirm the plug-in.</value></data>
+  <data name="ExportReviewMissingKontaktPlugin" xml:space="preserve"><value>Kontakt 8 was not found in the VST3 folder.</value></data>
+  <data name="ExportReviewMissingNucleusLibrary" xml:space="preserve"><value>The Nucleus instrument folder was not found.</value></data>
+  <data name="AllInstruments" xml:space="preserve"><value>All instruments</value></data>
+  <data name="ExportReviewNucleusSetupRequired" xml:space="preserve"><value>Kontakt could not load this patch automatically. The ZIP package includes a Kontakt setup for it.</value></data>
+  <data name="VendorFilter" xml:space="preserve"><value>Vendor</value></data>
+  <data name="AllVendors" xml:space="preserve"><value>All vendors</value></data>
+  <data name="QuickPick" xml:space="preserve"><value>Quick pick…</value></data>
+  <data name="QuickPickTitle" xml:space="preserve"><value>Select instruments</value></data>
+  <data name="QuickPickSearch" xml:space="preserve"><value>Search name, vendor or folder</value></data>
+  <data name="QuickPickAll" xml:space="preserve"><value>All</value></data>
+  <data name="QuickPickVendor" xml:space="preserve"><value>By vendor</value></data>
+  <data name="QuickPickType" xml:space="preserve"><value>By type</value></data>
+  <data name="QuickPickCategories" xml:space="preserve"><value>Categories</value></data>
+  <data name="QuickPickPlugins" xml:space="preserve"><value>Plug-ins</value></data>
+  <data name="QuickPickSelectAll" xml:space="preserve"><value>Select all results</value></data>
+  <data name="QuickPickClear" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="QuickPickCreate" xml:space="preserve"><value>Create Cubase XML ({0})</value></data>
+  <data name="QuickPickAdd" xml:space="preserve"><value>Add to template ({0})</value></data>
+  <data name="QuickPickLoading" xml:space="preserve"><value>Loading instruments…</value></data>
+  <data name="QuickPickNoResults" xml:space="preserve"><value>No results.</value></data>
+  <data name="QuickPickKontakt" xml:space="preserve"><value>Kontakt could not load the patch for {0} tracks. Load it in Kontakt.</value></data>
+  <data name="QuickPickFolderHint" xml:space="preserve"><value>Tick the whole group to put its tracks in a folder</value></data>
+  <data name="QuickPickPatches" xml:space="preserve"><value>Patches</value></data>
+  <data name="QuickPickPresets" xml:space="preserve"><value>Presets</value></data>
+  <data name="QuickPickMissing" xml:space="preserve"><value>File missing</value></data>
+  <data name="QuickPickPreparing" xml:space="preserve"><value>Preparing {0} ({1} of {2} done)</value></data>
+  <data name="QuickPickFileName" xml:space="preserve"><value>Selection</value></data>
+  <data name="QuickPickCreated" xml:space="preserve"><value>Created Cubase XML with {0} tracks</value></data>
+  <data name="QuickPickImportHint" xml:space="preserve"><value>In Cubase: File → Import → Track Archive…</value></data>
+  <data name="QuickPickSkipped" xml:space="preserve"><value>Skipped: {0}.</value></data>
+  <data name="QuickPickNothing" xml:space="preserve"><value>No tracks were created.</value></data>
+  <data name="QuickPickRoutingGroupsAndHalls" xml:space="preserve"><value>Groups and halls by instrument family</value></data>
+  <data name="QuickPickRoutingGroups" xml:space="preserve"><value>Only groups by instrument family</value></data>
+  <data name="QuickPickRoutingNone" xml:space="preserve"><value>No routing (all tracks to Stereo Out)</value></data>
+  <data name="QuickPickUnrouted" xml:space="preserve"><value>Tracks without a known instrument family on Stereo Out: {0}.</value></data>
+  <data name="QuickPickAdded" xml:space="preserve"><value>Added {0} tracks.</value></data>
+  <data name="QuickPickShowFile" xml:space="preserve"><value>Show in Explorer</value></data>
+  <data name="QuickPickCopyPath" xml:space="preserve"><value>Copy path</value></data>
+</root>

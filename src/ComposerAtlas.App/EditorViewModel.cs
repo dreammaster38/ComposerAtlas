@@ -1,0 +1,178 @@
+using ComposerAtlas.Core;
+using ComposerAtlas.Core.Export;
+using System.Text.Json;
+
+namespace ComposerAtlas.App;
+
+internal sealed partial class EditorViewModel
+{
+    private readonly string databasePath;
+    private CatalogPatch[]? nucleus;
+
+    public EditorViewModel(string initialName)
+    {
+        databasePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ComposerAtlas", "catalog.sqlite3");
+        ReplaceDocument(new Template(initialName, [], []), null);
+    }
+
+    public TemplateEditor Editor { get; private set; } = null!;
+    public Template Saved { get; private set; } = null!;
+    public string? FilePath { get; private set; }
+    public bool IsDirty => !ReferenceEquals(Editor.Current, Saved);
+
+    public void New(string name) => ReplaceDocument(new Template(name, [], []), null);
+
+    public StoredPatch[] Browse(string query, bool favoritesOnly, bool refresh)
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        if (refresh || store.LibraryRoot is null && store.Count == 0)
+            store.Refresh(OpusCatalog.Open());
+        return store.Search(query, favoritesOnly);
+    }
+
+    public StoredPatch[] BrowseNativePresets(string query)
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        return store.SearchNativePresets(query);
+    }
+
+    public PatchReference SaveNativePreset(string name, InstrumentTrack track)
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        return store.SaveNativePreset(name, track);
+    }
+
+    public StoredPatch[] BrowseNucleus(string query, bool refresh)
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        if (nucleus is null || refresh)
+            nucleus = NucleusCatalog.Read(NucleusCatalog.FindLibrary());
+        var bound = store.CatalogBindings();
+        var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return nucleus.Where(patch => terms.All(term => patch.Reference.RelativePath.Contains(term, StringComparison.OrdinalIgnoreCase)))
+            .Select(patch => new StoredPatch(patch.Name, patch.Reference, false, false, null,
+                HasBoundState: bound.Contains(OpusCatalogStore.BindingKey(patch.Reference)))).ToArray();
+    }
+
+    public StoredPatch[] BrowsePluginAtlas(string query)
+    {
+        var instruments = PluginAtlasInventory.Read();
+        using var store = new OpusCatalogStore(databasePath);
+        var bindings = store.CatalogBindings();
+        var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return instruments.Where(instrument => terms.All(term => instrument.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || instrument.Vendor.Contains(term, StringComparison.OrdinalIgnoreCase)))
+            .Select(instrument => new StoredPatch(instrument.Name, instrument.Reference, false, false,
+                Path.Exists(instrument.ModulePath), HasBoundState: bindings.Contains(OpusCatalogStore.BindingKey(instrument.Reference)),
+                CatalogDetail: $"Plugin Atlas · {instrument.Vendor} · {instrument.Version}")).ToArray();
+    }
+
+    public string AddCatalogTracks(IReadOnlyList<StoredPatch> patches)
+    {
+        var addition = new TemplateEditor(new Template("", [], []));
+        using var store = new OpusCatalogStore(databasePath);
+        var nucleusCount = Editor.Current.Tracks.Count(NucleusCatalog.NeedsKontaktSetup);
+        foreach (var patch in patches)
+        {
+            if (patch.Reference.Library == NucleusCatalog.Library || PluginAtlasInventory.IsDiscovered(patch.Reference))
+            {
+                if (store.ReadCatalogBinding(patch) is { } preset)
+                    addition.AddSavedVst3Preset(preset);
+                else if (patch.Reference.Library == NucleusCatalog.Library)
+                    addition.AddInstrumentTrack(new(patch.Name, patch.Reference), nucleusCount++ % 16 + 1);
+                else
+                    addition.AddInstrumentTrack(new(patch.Name, patch.Reference));
+            }
+            else if (patch.NativePluginName is not null)
+                addition.AddSavedVst3Preset(store.ReadNativePreset(patch.Reference));
+            else
+                addition.AddInstrumentTrack(new(patch.Name, patch.Reference));
+        }
+        Editor.AppendTracks(addition.Current with { Tracks = AssignColors(addition.Current.Tracks, Editor.Current.Tracks) });
+        return addition.Current.Tracks[0].Id;
+    }
+
+    public void BindCatalogPresets(IReadOnlyList<(CatalogPatch Patch, InstrumentTrack Source)> assignments)
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        store.BindCatalogPresets(assignments);
+    }
+
+    public string OpusLibraryRoot()
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        var stored = store.LibraryRoot;
+        return stored is not null && Directory.Exists(Path.Combine(stored, OpusCatalog.InstrumentFolder))
+            ? stored : OpusCatalog.Open().LibraryRoot;
+    }
+
+    public async Task OpenAsync(string path)
+    {
+        var template = await TemplateFile.LoadAsync(path);
+        ReplaceDocument(template, path);
+    }
+
+    public async Task SaveAsync(string path)
+    {
+        Editor.SaveProductionCheckpointIfStarted();
+        var snapshot = Editor.Current;
+        await TemplateFile.SaveAsync(path, snapshot);
+        FilePath = path;
+        Saved = snapshot;
+    }
+
+    public Task<CubaseExportReview> ReviewCubaseExportAsync(Template snapshot) => Task.Run(() =>
+    {
+        string? library = null;
+        if (CubaseSetupPackage.RequiresOpusLibrary(snapshot))
+        {
+            try { library = OpusLibraryRoot(); }
+            catch (IOException error) when (error is DirectoryNotFoundException or FileNotFoundException) { }
+        }
+        IReadOnlySet<string>? atlasClasses = null;
+        try { atlasClasses = PluginAtlasInventory.Read().Where(plugin => Path.Exists(plugin.ModulePath))
+            .Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { }
+        return CubaseExportValidation.Review(snapshot, library, OpusCatalog.FindInstallation() is not null,
+            Path.Exists(RetrologueCatalog.ModulePath), snapshot.Tracks.Any(NucleusCatalog.NeedsKontaktSetup) ? NucleusCatalog.FindLibrary() : null,
+            Path.Exists(NucleusCatalog.KontaktModule), atlasClasses);
+    });
+
+    public Task ExportCubaseAsync(Template snapshot, string? library, string path, bool package, bool german)
+    {
+        return Task.Run(() =>
+        {
+            if (package)
+                CubaseSetupPackage.Export(snapshot, library, path, ReadCubasePalette(), german);
+            else
+                CubaseArchiveExporter.Export(snapshot, library, path, ReadCubasePalette());
+        });
+    }
+
+    public async Task<CubaseImportResult> ImportCubaseAsync(string path)
+    {
+        var result = await Task.Run(() => CubaseArchiveImporter.Import(path, ReadCubasePalette()));
+        Editor.AppendTracks(result.Template);
+        return result;
+    }
+
+    private static CubaseTrackPalette ReadCubasePalette()
+    {
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "Steinberg", "Cubase 15_64", "Defaults.xml");
+        try { return CubaseTrackPalette.FromCubasePreferences(path); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException
+            or InvalidDataException or System.Xml.XmlException)
+        {
+            return CubaseTrackPalette.Default;
+        }
+    }
+
+    private void ReplaceDocument(Template template, string? path)
+    {
+        Editor = new TemplateEditor(template);
+        Saved = template;
+        FilePath = path;
+    }
+}

@@ -1,0 +1,50 @@
+# Composer Atlas – Zielarchitektur
+
+Das Modell beschreibt die geplante Anwendung. Die Aufteilung in konkrete .NET-Projekte ist Teil der Projektgrundlage in Phase 1.
+
+## Vom Instrument zur Cubase-Spur
+
+1. Der Katalog führt Plug-in-Funde und Herstellerdaten zusammen. Plugin Atlas liefert bei Verfügbarkeit Plug-in-Informationen. Der EastWest-Adapter ordnet Opus die erkannten Bibliotheken und Patches zu. Die Herkunft jedes Eintrags bleibt nachvollziehbar.
+2. Der Editor ordnet einer musikalischen Stimme einen Patch zu. Die ersten Violinen können ihre Identität behalten, wenn die Bibliothek wechselt. Eine Spur verweist auf eine Instanz und gegebenenfalls einen MIDI-Kanal.
+3. Die Anwendung löst Modulversionen, Profilvorgaben und eigene Werte auf. Sie zeigt Änderungen vor der Übernahme an. Die [Produktanforderungen](PRD.md) bestimmen Vererbung und Sperren.
+4. Die Validierung prüft Ressourcen, fehlende Zuordnungen, Routing und die Fähigkeiten des Zieladapters. Ein gefundener Patch kann im Katalog auswählbar sein, obwohl sein Ladezustand noch nicht erzeugt werden kann.
+5. Der Cubase-Adapter erhält die aufgelöste Variante und erzeugt das unterstützte Ausgabeformat. Er meldet ausgelassene, nicht darstellbare oder ungeprüfte Eigenschaften pro Spur. Beim Import ordnet er bekannte Daten wieder dem Modell zu.
+
+## Zuständigkeiten
+
+| Bereich | Verantwortung | Prüfung |
+| --- | --- | --- |
+| WinUI 3 und MVVM | Auswahl, Vorschau, Befehle und lokalisierte Anzeige | Sprache wechseln und Originalnamen vergleichen |
+| Fachmodell in C# | Besetzung, Instanzen, Module, Profile, Regeln und Signalwege | Konfliktfälle ohne Oberfläche und installierte DAW prüfen |
+| Anwendungslogik | Einlesen, Bearbeiten, Rückgängig, Validieren und Exportieren | Abgebrochene Vorschau lässt das Template unverändert |
+| Lokaler SQLite-Katalog | Funde, manuelle Einträge und lokale Zuordnungen | Ohne Plugin Atlas erneut öffnen |
+| Herstelleradapter | Produktspezifische Erkennung und nachgewiesene Lademöglichkeiten | Dateifund, Referenz und freie Patch-Auswahl getrennt prüfen |
+| DAW-Adapter | Import, Export und Bericht über unterstützte Merkmale | Ausgabe in einem leeren Zielprojekt prüfen |
+
+## Datenhaltung
+
+Die portable Datei `.ctemplate` enthält eine Formatversion, die Besetzung, Zuordnungen und Einstellungen einschließlich ihrer Herkunft und Sperren. Stabile Verweise sollen Umbenennungen und Rechnerwechsel erlauben. Lokale Installationspfade werden beim Öffnen aufgelöst. Nicht auflösbare Verweise bleiben beim Speichern erhalten. Formatversion 2 speichert Gruppen mit Namen und die Liste der Hallkanäle. Dateien der Version 1 werden beim Öffnen umgewandelt.
+
+Der erste Entwurf für den Versionsvergleich verwendet drei Stände. Bei einem Modulupdate werden die bisherige Modulversion, die eigenen Änderungen und die angebotene Version verglichen. Ein neuer Effekt kann dadurch unabhängig von einem individuell gesetzten Send übernommen werden.
+
+Opus-Module verwenden eine eigene versionierte `.cmodule`-Datei. Jede eingefügte Gruppe erhält eine eigene Kennung. Verknüpfte Spuren speichern in der `.ctemplate`-Datei den Modulstand und die vorgeschlagenen Ausgangswerte für den Vergleich. Die Vorschau arbeitet auf einer Momentaufnahme des Templates. Der Editor übernimmt eine bestätigte Aktualisierung als einen Eintrag im Änderungsverlauf.
+
+Produktionsvarianten speichern Instanzen und Spuren mit ihren fachlichen IDs in der `.ctemplate`-Datei. Über diese IDs ordnet der Vergleich dieselben Spuren und Instanzen einander zu. Der Arbeitsstand bleibt auf der obersten Template-Ebene, gesicherte Stände enthalten eine Momentaufnahme ohne verschachtelte Historie. Produktionsprofile lösen geerbte Exportteilnahme anhand der Spurrolle auf. Die Cubase-spezifische Archivierung bleibt im Adapter.
+
+Das Ressourcenbudget gilt für das gesamte Template. Der Ladezustand ist Bestandteil der Spur und ihrer Variantenstände. Die Oberfläche liest verfügbaren physischen RAM von Windows. Das Fachmodell berechnet die Auslastung und erzeugt eine Vorschau anhand des Budgets, des aktiven Profils und der Ladezustände. Eine bestätigte Optimierung ändert die Ladezustände in einem Arbeitsschritt. Eine Optimierung nur für den Export verwendet eine getrennte Momentaufnahme.
+
+Für die Schnellauswahl und für Spuren ohne Instrumentzustand beim Cubase-Export lädt derselbe getrennte Prozess ein VST3-Instrument, liest Standardzustand und Busse aus und beendet sich. Er entlädt das Plug-in dabei normal, weil manche Hersteller Sperren mit anderen Prozessen teilen. Dauert das länger als 5 Sekunden, bricht er ab. Ein fehlerhaftes Plug-in beendet dadurch nicht den Editor. Der Cubase-Adapter setzt diese Daten in die Struktur der Referenzspur ein. Der SQLite-Katalog speichert das Ergebnis je Plug-in und Version in `vst3_default_states`. Kontakt nimmt Patch-Dateien nur über seinen Editor an. Der Prozess öffnet ihn deshalb außerhalb des Bildschirms und übergibt die Datei per Drag and drop. Geladene Patches speichert der Katalog komprimiert in `vst3_patch_states`, bis sich Patch-Datei oder Plug-in-Version ändert. Eine vom Anwender zugeordnete Cubase-Spur hat Vorrang. Der Ordnername ist ein optionales Feld der Spur in der `.ctemplate`-Datei. Nur der Cubase-Adapter kennt den Aufbau der Ordnerspuren.
+
+Die Hörvorschau lädt jeweils eine Instrumenteninstanz in einem getrennten Windows-Prozess. Der Editor übergibt den ausgewählten Patch und sendet einzelne Ereignisse aus den Bildschirmtasten oder dem ausgewählten MIDI-Eingang. Der Prozess gibt die bearbeiteten Audioblöcke über die Windows-Standardausgabe für Audio wieder. Beim Schließen der Vorschau endet die Instanz. Das Template und das geöffnete Cubase-Projekt werden bei der Vorschau nicht bearbeitet.
+
+## Architekturentscheidungen
+
+- [Eigenständige Anwendung und optionaler Plugin-Atlas-Zugriff](docs/adr/0001-eigenstaendige-anwendung.md)
+- [Herstellerunabhängiger Instrumentenkatalog](docs/adr/0002-instrumentenkatalog.md)
+- [Windows, SQLite und portable Projekte](docs/adr/0003-windows-und-datenhaltung.md)
+- [DAW-unabhängiges Modell](docs/adr/0004-daw-adapter.md)
+- [XML-Spurarchive als erster Cubase-Exportweg](docs/adr/0005-cubase-spurarchive.md)
+
+## Offene technische Fragen
+
+Der [Opus-Versuch](docs/research/opus.md) hat den Export einzelner Opus-Spuren als XML-Spurarchive bestätigt. Für direkte CPR-Verarbeitung, Projektvorlagen, automatische Importhilfe, Konflikterkennung im Zielprojekt und VST3-Hosting sind jeweils eigene Nachweise nötig.

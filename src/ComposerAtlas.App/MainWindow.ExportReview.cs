@@ -1,0 +1,72 @@
+using ComposerAtlas.Core;
+using ComposerAtlas.Core.Export;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace ComposerAtlas.App;
+
+public sealed partial class MainWindow
+{
+    private async void CheckExportClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
+    {
+        if (await LoadMissingInstrumentsAsync(viewModel.Editor.Current) is not { } snapshot)
+            return;
+        var review = await viewModel.ReviewCubaseExportAsync(snapshot);
+        var dialog = ProductionDialog(Text("CheckExport"), ExportReviewContent(review), "");
+        dialog.CloseButtonText = Text("ExportReviewClose");
+        await dialog.ShowAsync();
+    });
+
+    /// <summary>Returns null if the user cancels.</summary>
+    private async Task<Template?> LoadMissingInstrumentsAsync(Template snapshot)
+    {
+        var count = MissingInstruments.Find(snapshot).Length;
+        if (count == 0)
+            return snapshot;
+        using var cancellation = new CancellationTokenSource();
+        var step = ComparisonText(Text("QuickPickLoading"));
+        var bar = new ProgressBar { Maximum = count };
+        var progress = new Progress<(int Done, string Name)>(state =>
+        {
+            bar.Value = Math.Max(bar.Value, state.Done);
+            step.Text = Format("QuickPickPreparing", state.Name, state.Done, count);
+        });
+        var loading = viewModel.LoadMissingInstrumentsAsync(snapshot, progress, cancellation.Token);
+        // Stored instruments are ready at once and need no dialog.
+        if (await Task.WhenAny(loading, Task.Delay(400)) != loading)
+        {
+            var dialog = ProductionDialog(Text("ExportCubase"), new StackPanel { Spacing = 12, MinWidth = 340, Children = { step, bar } }, "");
+            var closed = dialog.ShowAsync().AsTask();
+            if (await Task.WhenAny(loading, closed) == closed)
+                cancellation.Cancel();
+            dialog.Hide();
+            await closed;
+        }
+        try { return await loading; }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { return null; }
+    }
+
+    private async Task<bool> ConfirmExportReviewAsync(CubaseExportReview review)
+    {
+        var dialog = ProductionDialog(Text("CheckExport"), ExportReviewContent(review),
+            review.ReadyTemplate.Tracks.Count == 0 ? "" : Text(review.HasBlockedTracks ? "ExportReviewReadyOnly" : "ExportReviewContinue"));
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    private static ScrollViewer ExportReviewContent(CubaseExportReview review)
+    {
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(ComparisonText(Format("ExportReviewCount", review.ReadyTemplate.Tracks.Count, review.RequestedTracks)));
+        if (review.RequestedTracks == 0)
+            panel.Children.Add(ComparisonText(Text("ResourceEmptyExport")));
+        else if (review.Issues.Count == 0)
+            panel.Children.Add(ComparisonText(Text("ExportReviewClear")));
+        foreach (var issue in review.Issues)
+        {
+            var message = Format($"ExportReview{issue.Kind}", issue.Detail);
+            var status = Text(issue.BlocksExport ? "ExportReviewBlocked" : "ExportReviewAdvisory");
+            panel.Children.Add(ComparisonText($"{issue.TrackName} · {status}\n{message}"));
+        }
+        return new ScrollViewer { MaxHeight = 370, Content = panel };
+    }
+}

@@ -1,0 +1,13 @@
+bin/
+obj/
+TestResults/
+.nuget/
+.phase4-import/
+native/build/
+.vs/
+*.user
+
+# Lokale Cubase-Testprojekte und Exporte
+/phase-*/
+/.phase*/
+/test.zip

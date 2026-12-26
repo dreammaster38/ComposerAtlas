@@ -1,0 +1,66 @@
+using System.Text.Json.Serialization;
+
+namespace ComposerAtlas.Core;
+
+public sealed record Template(
+    string Name,
+    IReadOnlyList<InstrumentInstance> Instances,
+    IReadOnlyList<InstrumentTrack> Tracks,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ProductionPlan? Production = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ResourceBudget? Budget = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<HallChannel>? Halls = null);
+
+public sealed record InstrumentInstance(string Id, string PluginId);
+
+public sealed record InstrumentTrack(
+    string Id,
+    string Name,
+    string InstanceId,
+    int MidiChannel,
+    PatchReference Patch,
+    Setting<string> Color,
+    TrackSend? Send = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ModuleTrackOrigin? ModuleOrigin = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    TrackProduction? Production = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    // The name of the output group. An empty name stands for the stereo output.
+    Setting<string>? Group = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    TrackArticulations? Articulations = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    bool Deferred = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    NativeInstrumentSource? NativeSource = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? Folder = null)
+{
+    [JsonIgnore]
+    public string PatchDescription => (Folder is null ? "" : $"[{Folder}] ") + (NativeSource?.PluginName ?? Patch.RelativePath);
+}
+
+public sealed record NativeInstrumentSource(string PluginName, string ClassId, string ArchiveEntry)
+{
+    [JsonIgnore]
+    public string PluginId => $"vst3:{ClassId}";
+}
+
+public sealed record LibraryReference(string ManufacturerId, string LibraryId);
+
+public sealed record PatchReference(LibraryReference Library, string RelativePath);
+
+// The target is the ID of a hall channel. Level is a fraction from 0 to 1.
+public sealed record TrackSend(string TargetId, Setting<decimal> Level);
+
+public sealed record Setting<T>(T Value, SettingMode Mode);
+
+public enum SettingMode
+{
+    Inherited,
+    Individual,
+    Locked
+}

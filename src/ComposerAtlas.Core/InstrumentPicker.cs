@@ -1,0 +1,116 @@
+namespace ComposerAtlas.Core;
+
+/// <summary>Where the entry comes from and therefore how its track is built. The palette treats all sources alike.</summary>
+public enum PickerKind { Plugin, Opus, Retrologue, SavedPreset, Nucleus }
+
+public enum PickerType { Plugin, Patch, Preset }
+
+public enum PickerGrouping { Library, Vendor, Type }
+
+/// <summary>One selectable instrument. Plug-ins are their own library.</summary>
+public sealed record PickerEntry(StoredPatch Patch, PickerKind Kind, string Vendor, string Library, string Folder)
+{
+    public bool Selectable => Patch.Available != false;
+
+    public PickerType Type => Kind switch
+    {
+        PickerKind.Plugin => PickerType.Plugin,
+        PickerKind.Opus or PickerKind.Nucleus => PickerType.Patch,
+        _ => PickerType.Preset
+    };
+
+    public static PickerEntry FromPatch(StoredPatch patch, PickerKind kind, string vendor, string library) =>
+        new(patch, kind, vendor, library, FolderOf(patch, kind));
+
+    private static string FolderOf(StoredPatch patch, PickerKind kind)
+    {
+        if (kind is PickerKind.Plugin or PickerKind.SavedPreset)
+            return "";
+        var path = patch.Reference.RelativePath.Replace('\\', '/');
+        var end = path.LastIndexOf('/');
+        return end < 0 ? "" : path[..end];
+    }
+}
+
+/// <summary>Type is set instead of a name when the title has to be localized.</summary>
+public sealed record PickerGroup(string Name, PickerType? Type, IReadOnlyList<PickerEntry> Entries);
+
+public static class InstrumentPicker
+{
+    public static PickerEntry[] Filter(IEnumerable<PickerEntry> entries, string query, string? vendor = null)
+    {
+        var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return entries.Where(entry => (vendor is null || entry.Vendor.Equals(vendor, StringComparison.OrdinalIgnoreCase))
+            && terms.All(term => entry.Patch.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || entry.Vendor.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || entry.Library.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || entry.Folder.Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
+    }
+
+    /// <summary>Plug-in vendors by class ID. Opus uses one vendor name for its plug-in and its patches.</summary>
+    public static Dictionary<string, string> PluginVendors(IEnumerable<PluginAtlasInstrument> plugins) => plugins.ToDictionary(
+        plugin => plugin.ClassId, plugin => plugin.ClassId.Equals(OpusCatalog.OpusClassId, StringComparison.OrdinalIgnoreCase)
+            ? "EastWest" : plugin.Vendor, StringComparer.OrdinalIgnoreCase);
+
+    public static string VendorOf(StoredPatch patch, IReadOnlyDictionary<string, string> pluginVendors)
+    {
+        var library = patch.Reference.Library;
+        return library == OpusCatalog.Library ? "EastWest"
+            : library == NucleusCatalog.Library ? "Audio Imperia"
+            : library == RetrologueCatalog.Library ? "Steinberg Media Technologies"
+            : pluginVendors.GetValueOrDefault(library.LibraryId, patch.NativePluginName ?? "");
+    }
+
+    public static string[] Vendors(IEnumerable<PickerEntry> entries) => entries.Select(entry => entry.Vendor)
+        .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+
+    public static PickerGroup[] Group(IEnumerable<PickerEntry> entries, PickerGrouping grouping) => grouping == PickerGrouping.Type
+        ? entries.GroupBy(entry => entry.Type).OrderBy(group => group.Key)
+            .Select(group => new PickerGroup("", group.Key, Sort(group))).ToArray()
+        : entries.GroupBy(entry => grouping == PickerGrouping.Vendor || entry.Folder.Length == 0
+                ? entry.Vendor : $"{entry.Library} · {entry.Folder}", StringComparer.OrdinalIgnoreCase)
+            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(group => new PickerGroup(group.Key, null, Sort(group))).ToArray();
+
+    private static PickerEntry[] Sort(IEnumerable<PickerEntry> entries) =>
+        entries.OrderBy(entry => entry.Patch.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+}
+
+/// <summary>Selected entries. Ticking a whole group also assigns its tracks to a folder of that name.</summary>
+public sealed class PickerSelectionSet
+{
+    private readonly Dictionary<PatchReference, string?> items = [];
+
+    public int Count => items.Count;
+    public bool Contains(PickerEntry entry) => items.ContainsKey(entry.Patch.Reference);
+    public string? Folder(PickerEntry entry) => items.GetValueOrDefault(entry.Patch.Reference);
+    public void Clear() => items.Clear();
+
+    public void Toggle(PickerEntry entry)
+    {
+        if (entry.Selectable && !items.Remove(entry.Patch.Reference))
+            items.Add(entry.Patch.Reference, null);
+    }
+
+    public void ToggleGroup(string title, IReadOnlyList<PickerEntry> entries)
+    {
+        var available = entries.Where(entry => entry.Selectable).ToArray();
+        if (available.All(Contains))
+            foreach (var entry in available)
+                items.Remove(entry.Patch.Reference);
+        else
+            AddGroup(title, available);
+    }
+
+    public void AddGroup(string title, IReadOnlyList<PickerEntry> entries)
+    {
+        var available = entries.Where(entry => entry.Selectable).ToArray();
+        if (available.Length == 0)
+            return;
+        // Cubase cuts long track names, so patches of one library folder go without the library name.
+        var folder = available[0].Folder;
+        var name = folder.Length != 0 && available.All(entry => entry.Folder == folder) ? folder : title;
+        foreach (var entry in available)
+            items[entry.Patch.Reference] = available.Length > 1 ? name : null;
+    }
+}

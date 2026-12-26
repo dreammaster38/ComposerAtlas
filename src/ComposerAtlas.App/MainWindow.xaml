@@ -1,0 +1,263 @@
+<Window
+    x:Class="ComposerAtlas.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Composer Atlas">
+    <Grid x:Name="Shell" RequestedTheme="Dark" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+          KeyboardAcceleratorPlacementMode="Hidden" Loaded="ShellLoaded">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="Z" Modifiers="Control" Invoked="UndoShortcut" />
+            <KeyboardAccelerator Key="Y" Modifiers="Control" Invoked="RedoShortcut" />
+            <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="SaveShortcut" />
+            <KeyboardAccelerator Key="O" Modifiers="Control" Invoked="OpenShortcut" />
+            <KeyboardAccelerator Key="T" Invoked="QuickPickShortcut" />
+        </Grid.KeyboardAccelerators>
+        <NavigationView x:Name="MainMenu" PaneTitle="Composer Atlas" PaneDisplayMode="Auto" OpenPaneLength="270"
+                        CompactModeThresholdWidth="0" ExpandedModeThresholdWidth="1100"
+                        IsSettingsVisible="False" IsBackButtonVisible="Collapsed" ItemInvoked="MenuItemInvoked">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="QuickPickItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE710;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItem x:Name="NewItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8A5;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="OpenItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8E5;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="CheckExportItem" SelectsOnInvoked="False" IsEnabled="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D5;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItem x:Name="ModulesItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE74C;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="SaveModuleItem" SelectsOnInvoked="False" IsEnabled="False" />
+                        <NavigationViewItem x:Name="InsertModuleItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="UpdateModuleItem" SelectsOnInvoked="False" IsEnabled="False" />
+                    </NavigationViewItem.MenuItems>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="VariantsItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8AB;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="NewVariantItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="CheckpointItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="CompareVariantsItem" SelectsOnInvoked="False" IsEnabled="False" />
+                        <NavigationViewItem x:Name="ShareTracksItem" SelectsOnInvoked="False" IsEnabled="False" />
+                    </NavigationViewItem.MenuItems>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="RoutingItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE71B;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="SelectionRoutingItem" SelectsOnInvoked="False" IsEnabled="False" />
+                        <NavigationViewItem x:Name="TrackRoutingItem" SelectsOnInvoked="False" IsEnabled="False" />
+                        <NavigationViewItem x:Name="HallChannelsItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="ExpressionMapItem" SelectsOnInvoked="False" IsEnabled="False" />
+                    </NavigationViewItem.MenuItems>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ResourcesItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE9D9;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="ResourceBudgetItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="ResourcePreviewItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="ResourceDeferItem" SelectsOnInvoked="False" IsEnabled="False" />
+                        <NavigationViewItem x:Name="ResourceActivateItem" SelectsOnInvoked="False" IsEnabled="False" />
+                    </NavigationViewItem.MenuItems>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItem x:Name="ThemeItem" SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE793;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="LightThemeItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="DarkThemeItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="SystemThemeItem" SelectsOnInvoked="False" />
+                    </NavigationViewItem.MenuItems>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <Grid Padding="20" RowSpacing="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="DocumentTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Button x:Name="UndoButton" Click="UndoClicked" IsEnabled="False" />
+                        <Button x:Name="RedoButton" Click="RedoClicked" IsEnabled="False" />
+                        <Button x:Name="ImportButton" Click="ImportClicked" />
+                        <Button x:Name="ExportButton" Click="ExportClicked" IsEnabled="False" />
+                        <Button x:Name="SaveButton" Click="SaveClicked" Style="{StaticResource AccentButtonStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1.25*" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid Padding="14" RowSpacing="9">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="LibraryHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <ComboBox x:Name="CatalogSource" HorizontalAlignment="Stretch" SelectionChanged="CatalogSourceChanged" />
+                                <ComboBox x:Name="VendorFilter" HorizontalAlignment="Stretch" SelectionChanged="VendorFilterChanged" Visibility="Collapsed" />
+                                <TextBlock x:Name="CatalogScanStatus" TextWrapping="Wrap" Visibility="Collapsed" />
+                            </StackPanel>
+                            <TextBox x:Name="SearchBox" Grid.Row="1" TextChanged="SearchChanged" />
+                            <Grid Grid.Row="2" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox x:Name="FavoritesBox" Checked="FiltersChanged" Unchecked="FiltersChanged" />
+                                <Button x:Name="RefreshButton" Grid.Column="1" Click="RefreshClicked" />
+                            </Grid>
+                            <ListView x:Name="Patches" Grid.Row="3" SelectionMode="Extended" SelectionChanged="PatchSelected" PreviewKeyDown="PatchKeyDown"
+                                      CanDragItems="True" DragItemsStarting="PatchDragStarting" DoubleTapped="PatchDoubleTapped">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Padding="0,6" Spacing="2">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <StackPanel Grid.Row="4" Spacing="6">
+                                <StackPanel Spacing="6">
+                                    <Button x:Name="AddButton" Click="AddClicked" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="False" />
+                                    <Button x:Name="PreviewButton" Click="PreviewClicked" HorizontalAlignment="Stretch" IsEnabled="False" />
+                                </StackPanel>
+                                <Button x:Name="BindNucleusButton" Click="BindNucleusClicked" Visibility="Collapsed" IsEnabled="False" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                        <Grid Padding="14" RowSpacing="9">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="TracksHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <Grid Grid.Row="1" AllowDrop="True" DragOver="TrackDragOver" Drop="TrackDrop">
+                                <TextBlock x:Name="EmptyTracks" TextWrapping="Wrap" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <ListView x:Name="Tracks" SelectionMode="Extended" SelectionChanged="TrackSelected">
+                                    <ListView.KeyboardAccelerators>
+                                        <KeyboardAccelerator Key="Delete" Invoked="RemoveShortcut" />
+                                    </ListView.KeyboardAccelerators>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Padding="0,7" ColumnSpacing="10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <FontIcon Glyph="&#xE8D6;" FontSize="15" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding PatchDescription}" FontSize="11"
+                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Grid>
+                            <Button x:Name="RemoveButton" Grid.Row="2" Click="RemoveClicked" IsEnabled="False" />
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                        <Grid Padding="14" RowSpacing="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="PropertiesHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                              <StackPanel Spacing="10">
+                                <TextBlock x:Name="EmptyProperties" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <StackPanel x:Name="Fields" Spacing="12" Visibility="Collapsed">
+                                    <TextBox x:Name="NameBox" />
+                                    <NumberBox x:Name="MidiBox" Minimum="1" Maximum="16" SmallChange="1" SpinButtonPlacementMode="Inline" />
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="ColorBox" MaxLength="7" TextChanged="ColorTextChanged" />
+                                        <Button x:Name="ColorPickerButton" Grid.Column="1" VerticalAlignment="Bottom">
+                                            <Grid ColumnSpacing="5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="ColorSwatch" Width="15" Height="15" CornerRadius="3" />
+                                                <TextBlock x:Name="PaletteLabel" Grid.Column="1" />
+                                            </Grid>
+                                            <Button.Flyout>
+                                                <Flyout Opened="ColorFlyoutOpened">
+                                                    <ColorPicker x:Name="TrackColorPicker" IsAlphaEnabled="False"
+                                                                 IsHexInputVisible="True" ColorChanged="PickerColorChanged" />
+                                                </Flyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                    </Grid>
+                                    <ComboBox x:Name="ColorModeBox" HorizontalAlignment="Stretch" />
+                                    <Button x:Name="UnlockButton" Click="UnlockClicked" Visibility="Collapsed" />
+                                    <StackPanel Spacing="6">
+                                        <ComboBox x:Name="ProductionRoleBox" HorizontalAlignment="Stretch"
+                                                  SelectionChanged="ProductionFieldsChanged" />
+                                        <ComboBox x:Name="ProductionInclusionModeBox" HorizontalAlignment="Stretch"
+                                                  SelectionChanged="ProductionFieldsChanged" />
+                                        <CheckBox x:Name="ProductionInclusionBox" />
+                                        <Button x:Name="UnlockInclusionButton" Click="UnlockInclusionClicked" Visibility="Collapsed" />
+                                    </StackPanel>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Name="InstrumentLabel" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="PatchPath" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <Button x:Name="SaveNativePresetButton" Click="SaveNativePresetClicked" Visibility="Collapsed" />
+                                        <TextBlock x:Name="LoadSummary" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="RoutingSummary" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="MapSummary" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+                              </StackPanel>
+                            </ScrollViewer>
+                            <Button x:Name="ApplyButton" Grid.Row="2" Click="ApplyClicked" Style="{StaticResource AccentButtonStyle}"
+                                    HorizontalAlignment="Stretch" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                </Grid>
+                <Grid Grid.Row="2" ColumnSpacing="18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock x:Name="Counts" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="ResourceSummary" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                    <TextBlock x:Name="Status" Grid.Column="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Window>
