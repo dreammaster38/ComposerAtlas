@@ -24,7 +24,7 @@ Für native Instrumente wird der Ausgang auf Stereo Out oder die eingestellte Gr
 
 ## Direktes XML aus der Schnellauswahl
 
-Die [Schnellauswahl](008-template-editor.md#schnellauswahl) braucht für VST3-Instrumente keine vorbereitete Cubase-Spur. Composer Atlas liest den Standardzustand aus dem installierten Plug-in.
+Die [Schnellauswahl](008-template-editor.md#schnellauswahl) braucht für VST3-Instrumente keine vorbereitete Cubase-Spur. Composer Atlas liest den Standardzustand aus dem installierten Plug-in. Gruppen je Instrumentenfamilie und ihre Hallkanäle sind in der Vorgabe schon enthalten.
 
 Am 26.12.2026 geprüft mit Cubase Pro 15 in einem leeren Projekt:
 
@@ -83,7 +83,7 @@ Offen sind die übrigen Plug-ins in Cubase, Retrologue-Presets als `.vstpreset`,
 - **Routing → Spurrouting bearbeiten…** ändert Gruppe, Hallkanal, Pegel und Einstellungszustand einer Spur.
 - **Routing → Hallkanäle bearbeiten…** legt Hallkanäle an, benennt sie um und wählt eines von 25 REVerence-Werksprogrammen. Kanäle, an die eine Spur oder ein gespeicherter Stand sendet, lassen sich nicht entfernen.
 
-Die Familie ergibt sich aus Wörtern im Spurnamen, danach im Patchpfad, Ordner, Plug-in- und Bibliotheksnamen (deutsch und englisch). Nicht erkannte Spuren bleiben unverändert und werden in der Statuszeile genannt.
+Die Familie ergibt sich aus Wörtern im Spurnamen, danach im Patchpfad, Ordner, Plug-in- und Bibliotheksnamen (deutsch und englisch). Bässe zählen als Streicher, außer Patchpfad oder Ordner nennen eine andere Familie, etwa einen Chor. Nicht erkannte Spuren bleiben unverändert und werden in der Statuszeile genannt.
 
 Der Editor speichert zugeordnete `.expressionmap`-Dateien im Template und zeigt, welche der eingetragenen Artikulationen in der Map fehlen.
 

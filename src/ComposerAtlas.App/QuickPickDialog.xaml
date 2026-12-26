@@ -88,7 +88,7 @@
                    VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10">
             <TextBlock x:Name="RoutingLabel" VerticalAlignment="Center" />
-            <ComboBox x:Name="RoutingBox" MinWidth="300" />
+            <ComboBox x:Name="RoutingBox" MinWidth="300" PreviewKeyDown="RoutingKeyDown" />
         </StackPanel>
         <StackPanel x:Name="Busy" Grid.Row="4" Grid.ColumnSpan="2" Spacing="4" Visibility="Collapsed">
             <TextBlock x:Name="BusyText" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />

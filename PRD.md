@@ -69,7 +69,7 @@ Ein Assistent erstellt ein vollständig editierbares Template anhand von Musikri
 ## Routing, Gestaltung und Varianten
 
 - Anwender können Routing-Vorlagen für automatische Gruppierung, Signalwege und Effekt-Sends speichern und die erzeugten Verbindungen manuell anpassen.
-- Ausgewählte Spuren lassen sich automatisch nach Instrumentenfamilie an Gruppen leiten. Gruppennamen und Hallkanäle samt Hallprogramm sind frei wählbar und werden vollständig exportiert.
+- Ausgewählte Spuren lassen sich automatisch nach Instrumentenfamilie an Gruppen leiten. Gruppennamen und Hallkanäle samt Hallprogramm sind frei wählbar und werden vollständig exportiert. Die Schnellauswahl routet neue Spuren in der Vorgabe ebenso, auch im direkt erzeugten XML. Das lässt sich dort abschalten.
 - Wiederverwendbare Gestaltungsprofile regeln Farben, Namenspräfixe, Nummerierung, Spurbenennung, Ordnerhierarchie und Sortierung.
 - Produktionsprofile erzeugen Varianten desselben Templates mit gemeinsamer Besetzung. Änderungen der Besetzung lassen sich in mehrere Varianten übernehmen.
 

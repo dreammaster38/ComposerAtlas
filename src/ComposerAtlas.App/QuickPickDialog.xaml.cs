@@ -253,6 +253,17 @@ public sealed partial class QuickPickDialog : ContentDialog
         args.Handled = true;
     }
 
+    // A combo box opens its list on Enter, even with Ctrl, so the shortcut has to be taken first.
+    private async void RoutingKeyDown(object sender, KeyRoutedEventArgs args)
+    {
+        if (args.Key is not Windows.System.VirtualKey.Enter || RoutingBox.IsDropDownOpen
+            || !Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Control)
+                .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
+            return;
+        args.Handled = true;
+        await CreateAsync();
+    }
+
     private async void CreateShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
