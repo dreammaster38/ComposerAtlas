@@ -57,25 +57,55 @@ public sealed partial class MainWindow
     private async Task<bool> ConfirmExportReviewAsync(CubaseExportReview review)
     {
         var dialog = ProductionDialog(Text("CheckExport"), ExportReviewContent(review),
-            review.ReadyTemplate.Tracks.Count == 0 ? "" : Text(review.HasBlockedTracks ? "ExportReviewReadyOnly" : "ExportReviewContinue"));
+            review.ReadyTemplate.Tracks.Count == 0 || review.ExceedsLimits ? "" : Text(review.HasBlockedTracks ? "ExportReviewReadyOnly" : "ExportReviewContinue"));
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
     private static ScrollViewer ExportReviewContent(CubaseExportReview review)
     {
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(ComparisonText(Text(EditorViewModel.ExportTarget == CubaseExportTarget.Artist ? "ExportTargetArtist" : "ExportTargetPro")));
-        panel.Children.Add(ComparisonText(Format("ExportReviewCount", review.ReadyTemplate.Tracks.Count, review.RequestedTracks)));
+        panel.Children.Add(ComparisonText(EditorViewModel.EditionName));
+        panel.Children.Add(ComparisonText(review.ExceedsLimits ? Text("LimitExport")
+            : Format("ExportReviewCount", review.ReadyTemplate.Tracks.Count, review.RequestedTracks)));
         if (review.RequestedTracks == 0)
             panel.Children.Add(ComparisonText(Text("ResourceEmptyExport")));
         else if (review.Issues.Count == 0)
             panel.Children.Add(ComparisonText(Text("ExportReviewClear")));
         foreach (var issue in review.Issues)
         {
-            var message = Format($"ExportReview{issue.Kind}", issue.Detail);
-            var status = Text(issue.BlocksExport ? "ExportReviewBlocked" : "ExportReviewAdvisory");
+            var message = IssueText(issue);
+            var status = Text(issue.BlocksExport || issue.ExceedsLimit ? "ExportReviewBlocked" : "ExportReviewAdvisory");
             panel.Children.Add(ComparisonText($"{issue.TrackName} · {status}\n{message}"));
         }
         return new ScrollViewer { MaxHeight = 370, Content = panel };
+    }
+
+    private static string IssueText(CubaseExportIssue issue) =>
+        Format($"ExportReview{issue.Kind}", issue.Detail, issue.Limit, EditorViewModel.EditionName);
+
+    internal static string LimitText(IEnumerable<CubaseExportIssue> issues) => string.Join("\n", issues.Select(issue =>
+        issue.Kind == CubaseExportIssueKind.TooManyInserts ? $"{issue.TrackName}: {IssueText(issue)}" : IssueText(issue)));
+
+    private async Task ShowLimitDialogAsync(CubaseLimitException error)
+    {
+        var dialog = ProductionDialog(Format("LimitTitle", EditorViewModel.EditionName), new ScrollViewer
+        {
+            MaxHeight = 370,
+            Content = new StackPanel { Spacing = 8, Children = { ComparisonText(LimitText(error.Issues)), ComparisonText(Text("LimitUnchanged")) } }
+        }, "");
+        dialog.CloseButtonText = Text("ExportReviewClose");
+        await dialog.ShowAsync();
+    }
+
+    /// <summary>For changes outside of a file operation. Shows a dialog if the change exceeds the limits of the edition.</summary>
+    private bool TryChange(Action change)
+    {
+        try { change(); }
+        catch (CubaseLimitException error)
+        {
+            _ = WithFileOperation(() => ShowLimitDialogAsync(error));
+            return false;
+        }
+        return true;
     }
 }

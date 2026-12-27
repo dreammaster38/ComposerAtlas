@@ -8,6 +8,7 @@
 
 using System.Collections.ObjectModel;
 using ComposerAtlas.Core;
+using ComposerAtlas.Core.Export;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -94,7 +95,8 @@ public sealed partial class MainWindow
 
         ObservableCollection<InsertEffect> Chain() => chains[channelBox.SelectedIndex];
         bool Editable() => !(locked && channelBox.SelectedIndex == 0);
-        int Limit() => channels[channelBox.SelectedIndex].Kind == InsertChannelKind.Hall ? InsertChain.MaxHallEffects : InsertChain.MaxEffects;
+        // The reverb takes the first slot of a hall channel.
+        int Limit() => CubaseLimits.For(EditorViewModel.ExportTarget).Inserts - (channels[channelBox.SelectedIndex].Kind == InsertChannelKind.Hall ? 1 : 0);
         var changing = false;
         void Refresh()
         {
@@ -114,6 +116,8 @@ public sealed partial class MainWindow
             modeBox.Visibility = channel.Kind == InsertChannelKind.Track ? Visibility.Visible : Visibility.Collapsed;
             modeBox.IsEnabled = Editable();
             chainHelp.Text = Text(!Editable() ? "InsertsLocked" : channel.Kind == InsertChannelKind.Hall ? "InsertsHallHelp" : "InsertsHelp");
+            if (Editable())
+                chainHelp.Text += " " + Format("EditionInsertLimit", EditorViewModel.EditionName, Limit());
             Refresh();
         }
         void Edited(int selection)

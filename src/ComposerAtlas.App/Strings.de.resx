@@ -143,7 +143,7 @@
   <data name="RoutingHallPerGroup" xml:space="preserve"><value>Eigener Hall je Gruppe</value></data>
   <data name="RoutingHallNeedsGroup" xml:space="preserve"><value>Der Stereo-Ausgang hat keinen eigenen Hall. Wähle eine Gruppe oder einen vorhandenen Hallkanal.</value></data>
   <data name="RoutingHalls" xml:space="preserve"><value>Hallkanäle bearbeiten…</value></data>
-  <data name="RoutingHallsHelp" xml:space="preserve"><value>Jeder Hallkanal wird in Cubase als Effektkanal mit REVerence und dem gewählten Programm angelegt, sobald eine Spur an ihn sendet. Der Export für Cubase Artist und Elements verwendet stattdessen RoomWorks SE.</value></data>
+  <data name="RoutingHallsHelp" xml:space="preserve"><value>Jeder Hallkanal wird in Cubase als Effektkanal mit REVerence und dem gewählten Programm angelegt, sobald eine Spur an ihn sendet.</value></data>
   <data name="RoutingHallProgram" xml:space="preserve"><value>REVerence-Programm</value></data>
   <data name="RoutingHallName" xml:space="preserve"><value>Name des Hallkanals</value></data>
   <data name="RoutingHallRemove" xml:space="preserve"><value>Hallkanal entfernen</value></data>
@@ -337,17 +337,32 @@
   <data name="ProductionFieldInserts" xml:space="preserve"><value>Insert-Effekte</value></data>
   <data name="ExportReviewMissingEffect" xml:space="preserve"><value>Der Insert-Effekt ließ sich nicht laden und wird ausgelassen. {0}</value></data>
   <data name="ExportReviewUnverifiedEffect" xml:space="preserve"><value>Prüfe, ob dieser Insert-Effekt in der Cubase-Zielinstallation verfügbar ist. {0}</value></data>
-  <data name="ExportTargetPro" xml:space="preserve"><value>Cubase Pro (Spurarchiv)</value></data>
-  <data name="ExportTargetArtist" xml:space="preserve"><value>Cubase Artist / Elements (DAWproject)</value></data>
-  <data name="DawProjectFile" xml:space="preserve"><value>DAWproject für Cubase Artist und Elements</value></data>
+  <data name="DawProjectFile" xml:space="preserve"><value>DAWproject</value></data>
   <data name="DawProjectExported" xml:space="preserve"><value>DAWproject gespeichert. In Cubase: Datei → Importieren → DAWproject.</value></data>
-  <data name="QuickPickImportHintArtist" xml:space="preserve"><value>In Cubase: Datei → Importieren → DAWproject</value></data>
-  <data name="ExportReviewInstrumentNotLoaded" xml:space="preserve"><value>Das Instrument ließ sich nicht laden. Für Cubase Artist und Elements kann die Spur deshalb nicht exportiert werden. {0}</value></data>
-  <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>Cubase Artist und Elements haben keine Expression Maps. Die zugewiesene Map entfällt. {0}</value></data>
+  <data name="ExportReviewInstrumentNotLoaded" xml:space="preserve"><value>Das Instrument ließ sich nicht laden. Für {2} kann die Spur deshalb nicht exportiert werden. {0}</value></data>
+  <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>{2} hat keine Expression Maps. Die zugewiesene Map entfällt. {0}</value></data>
   <data name="ExportReviewMidiChannelOmitted" xml:space="preserve"><value>DAWproject speichert keinen MIDI-Kanal. Stelle in Cubase Kanal {0} ein.</value></data>
-  <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>Cubase Artist und Elements haben kein REVerence. Der Hallkanal erhält RoomWorks SE mit Standardeinstellung statt des Programms {0}.</value></data>
-  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>Cubase Elements importiert nur die ersten 24 von {0} Instrumentenspuren. Die übrigen lässt es weg und meldet das beim Import.</value></data>
-  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>Der Export enthält {0} Gruppen. Cubase Elements importiert nur die ersten 16, Cubase Artist die ersten 32. Spuren der fehlenden Gruppen gehen auf Stereo Out.</value></data>
-  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>Cubase Elements importiert nur die ersten 8 von {0} Hallkanälen.</value></data>
-  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>Cubase Elements lädt auf diesem Kanal nur 8 der {0} Insert-Effekte.</value></data>
+  <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>{2} hat kein REVerence. Der Hallkanal erhält RoomWorks SE mit Standardeinstellung statt des Programms {0}.</value></data>
+  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>{2} erlaubt höchstens {1} Instrumentenspuren, nötig wären {0}.</value></data>
+  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>{2} erlaubt höchstens {1} Gruppen, nötig wären {0}.</value></data>
+  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>{2} erlaubt höchstens {1} Hallkanäle, nötig wären {0}.</value></data>
+  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>{2} erlaubt höchstens {1} Insert-Effekte je Kanal, nötig wären {0}. Der Hall zählt mit.</value></data>
+  <data name="QuickPickImportHintDawProject" xml:space="preserve"><value>In Cubase: Datei → Importieren → DAWproject</value></data>
+  <data name="Edition" xml:space="preserve"><value>Cubase-Edition</value></data>
+  <data name="EditionTitle" xml:space="preserve"><value>Welche Cubase-Edition verwendest du?</value></data>
+  <data name="EditionHelp" xml:space="preserve"><value>Composer Atlas richtet Einstellungen, Grenzen und Exportformat danach aus. Du kannst die Edition jederzeit oben im Fenster ändern.</value></data>
+  <data name="EditionTracks" xml:space="preserve"><value>Spuren {0}</value></data>
+  <data name="EditionGroups" xml:space="preserve"><value>Gruppen {0}</value></data>
+  <data name="EditionHalls" xml:space="preserve"><value>Hallkanäle {0}</value></data>
+  <data name="EditionInserts" xml:space="preserve"><value>Zu viele Insert-Effekte: {0}</value></data>
+  <data name="EditionExceeded" xml:space="preserve"><value>Grenze überschritten</value></data>
+  <data name="EditionNoExpressionMaps" xml:space="preserve"><value>{0} hat keine Expression Maps. Die Map bleibt im Template und fehlt im Export.</value></data>
+  <data name="EditionNoMidiChannel" xml:space="preserve"><value>Fehlt im Export für {0}. Stelle den Kanal in Cubase ein.</value></data>
+  <data name="EditionHallLimit" xml:space="preserve"><value>{0} importiert höchstens {1} Hallkanäle.</value></data>
+  <data name="EditionInsertLimit" xml:space="preserve"><value>{0} erlaubt hier höchstens {1} Effekte.</value></data>
+  <data name="RoutingHallsHelpDawProject" xml:space="preserve"><value>{0} erhält jeden Hallkanal als Effektkanal mit RoomWorks SE, sobald eine Spur an ihn sendet. REVerence-Programme gibt es nur in Cubase Pro.</value></data>
+  <data name="LimitTitle" xml:space="preserve"><value>Grenze von {0} erreicht</value></data>
+  <data name="LimitUnchanged" xml:space="preserve"><value>Das Template bleibt unverändert. Um Platz zu schaffen, entferne Spuren oder stelle sie unter „Ressourcen“ zurück.</value></data>
+  <data name="LimitSelection" xml:space="preserve"><value>Verkleinere die Auswahl oder ändere das Routing.</value></data>
+  <data name="LimitExport" xml:space="preserve"><value>Das Template überschreitet die Grenzen der Edition und lässt sich so nicht exportieren. Entferne Elemente oder stelle Spuren unter „Ressourcen“ zurück.</value></data>
 </root>

@@ -36,7 +36,9 @@ public sealed partial class MainWindow
             ? inserts.Value.ToString() : Text("InsertsNone"));
         var mapName = track.Articulations?.Map?.Name ?? Text("RoutingMapNone");
         MapSummary.Text = Format("RoutingMapSummary", mapName);
-        if (track.Articulations?.Missing() is { Count: > 0 } missing)
+        if (UsesDawProject && track.Articulations?.Map is not null)
+            MapSummary.Text += "\n" + Format("EditionNoExpressionMaps", EditorViewModel.EditionName);
+        else if (track.Articulations?.Missing() is { Count: > 0 } missing)
             MapSummary.Text += "\n" + Format("RoutingMissing", string.Join(", ", missing));
     }
 
@@ -110,12 +112,16 @@ public sealed partial class MainWindow
     {
         var rows = new StackPanel { Spacing = 10 };
         var entries = new List<(HallChannel Hall, TextBox Name, ComboBox Program)>();
+        var add = new Button { Content = Text("RoutingHallAdd") };
+        var maximum = CubaseLimits.For(EditorViewModel.ExportTarget).Halls;
+        void LimitHalls() => add.IsEnabled = !(entries.Count >= maximum);
         void Add(HallChannel hall, bool focus)
         {
             var name = new TextBox { Header = Text("RoutingHallName"), Text = hall.Name, MaxLength = TrackRouting.MaxNameLength };
             var program = new ComboBox { Header = Text("RoutingHallProgram"), ItemsSource = CubaseHallPrograms.Names,
                 SelectedItem = hall.Program, HorizontalAlignment = HorizontalAlignment.Stretch };
-            var row = new StackPanel { Spacing = 6, Children = { TwoColumns(name, program) } };
+            // Without REVerence there is no program to choose. The template keeps it for Cubase Pro.
+            var row = new StackPanel { Spacing = 6, Children = { UsesDawProject ? name : TwoColumns(name, program) } };
             var entry = (hall, name, program);
             entries.Add(entry);
             if (viewModel.Editor.IsHallUsed(hall.Id))
@@ -123,16 +129,16 @@ public sealed partial class MainWindow
             else
             {
                 var remove = new Button { Content = Text("RoutingHallRemove") };
-                remove.Click += (_, _) => { entries.Remove(entry); rows.Children.Remove(row); };
+                remove.Click += (_, _) => { entries.Remove(entry); rows.Children.Remove(row); LimitHalls(); };
                 row.Children.Add(remove);
             }
             if (focus)
                 name.Loaded += (_, _) => { name.Focus(FocusState.Programmatic); name.SelectAll(); };
             rows.Children.Add(row);
+            LimitHalls();
         }
         foreach (var hall in TrackRouting.Halls(viewModel.Editor.Current))
             Add(hall, focus: false);
-        var add = new Button { Content = Text("RoutingHallAdd") };
         add.Click += (_, _) =>
         {
             var number = 1;
@@ -140,7 +146,10 @@ public sealed partial class MainWindow
                 number++;
             Add(new(Guid.NewGuid().ToString("N"), $"CA Hall {number}", CubaseHallPrograms.Default), focus: true);
         };
-        var fields = new StackPanel { Spacing = 12, Children = { ComparisonText(Text("RoutingHallsHelp")), rows, add } };
+        var help = UsesDawProject ? Format("RoutingHallsHelpDawProject", EditorViewModel.EditionName) : Text("RoutingHallsHelp");
+        if (maximum is { } most)
+            help += " " + Format("EditionHallLimit", EditorViewModel.EditionName, most);
+        var fields = new StackPanel { Spacing = 12, Children = { ComparisonText(help), rows, add } };
         var dialog = ProductionDialog(Text("RoutingHalls"), Scrollable(fields), Text("Apply"));
         HallChannel[] halls = [];
         CheckBeforeClosing(dialog, () =>

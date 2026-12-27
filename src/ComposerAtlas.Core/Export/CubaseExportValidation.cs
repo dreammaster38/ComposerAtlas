@@ -19,7 +19,7 @@ public enum CubaseExportIssueKind
     TooManyTracks, TooManyGroups, TooManyHalls, TooManyInserts
 }
 
-public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind Kind, string? Detail = null)
+public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind Kind, string? Detail = null, int? Limit = null)
 {
     public bool BlocksExport => Kind is not (CubaseExportIssueKind.MissingOpusPlugin
         or CubaseExportIssueKind.MissingRetrologuePlugin or CubaseExportIssueKind.MissingKontaktPlugin or CubaseExportIssueKind.UnverifiedVst3
@@ -28,12 +28,23 @@ public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind K
         or CubaseExportIssueKind.ExpressionMapOmitted or CubaseExportIssueKind.MidiChannelOmitted
         or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.TooManyTracks
         or CubaseExportIssueKind.TooManyGroups or CubaseExportIssueKind.TooManyHalls or CubaseExportIssueKind.TooManyInserts);
+
+    /// <summary>Concerns the whole template. The file is not written until it fits the edition.</summary>
+    public bool ExceedsLimit => Kind is CubaseExportIssueKind.TooManyTracks or CubaseExportIssueKind.TooManyGroups
+        or CubaseExportIssueKind.TooManyHalls or CubaseExportIssueKind.TooManyInserts;
+
+    /// <summary>
+    /// Whether the export has to stop for this issue. The editor already shows what the chosen edition replaces or leaves out.
+    /// </summary>
+    public bool NeedsConfirmation => Kind is not (CubaseExportIssueKind.UnverifiedVst3 or CubaseExportIssueKind.UnverifiedEffect
+        or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.ExpressionMapOmitted);
 }
 
 public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<CubaseExportIssue> Issues,
     int RequestedTracks, string? OpusLibraryRoot)
 {
     public bool HasBlockedTracks => ReadyTemplate.Tracks.Count != RequestedTracks;
+    public bool ExceedsLimits => Issues.Any(issue => issue.ExceedsLimit);
 }
 
 public static class CubaseExportValidation
@@ -42,7 +53,7 @@ public static class CubaseExportValidation
         string? nucleusLibraryRoot = null, bool kontaktInstalled = false, IReadOnlySet<string>? atlasClasses = null,
         IReadOnlySet<string>? effectClasses = null, CubaseExportTarget target = CubaseExportTarget.Pro)
     {
-        var artist = target == CubaseExportTarget.Artist;
+        var dawProject = target != CubaseExportTarget.Pro;
         var exportable = ProductionProfiles.ForExport(template);
         var instances = exportable.Instances.ToLookup(instance => instance.Id, StringComparer.Ordinal);
         var counts = exportable.Tracks.ToLookup(track => track.InstanceId, StringComparer.Ordinal);
@@ -78,7 +89,7 @@ public static class CubaseExportValidation
             }
             else if (atlas)
             {
-                if (!artist)
+                if (!dawProject)
                     Add(CubaseExportIssueKind.AtlasSetupRequired, track.Patch.RelativePath);
                 if (atlasClasses?.Contains(track.Patch.Library.LibraryId) != true)
                     Add(CubaseExportIssueKind.UnverifiedVst3, track.Patch.RelativePath);
@@ -86,7 +97,7 @@ public static class CubaseExportValidation
             else if (nucleus)
             {
                 CheckInstallation(kontaktInstalled, CubaseExportIssueKind.MissingKontaktPlugin);
-                if (!artist)
+                if (!dawProject)
                     Add(CubaseExportIssueKind.NucleusSetupRequired);
                 if (nucleusLibraryRoot is null)
                     Add(CubaseExportIssueKind.MissingNucleusLibrary);
@@ -111,15 +122,15 @@ public static class CubaseExportValidation
                     CheckPatch(() => CubaseArchiveExporter.ResolvePatch(root, track.Patch.RelativePath));
             }
             // The setup package for instruments without a state builds on track archives.
-            if (artist && MissingInstruments.IsMissing(track))
+            if (dawProject && MissingInstruments.IsMissing(track))
                 Add(CubaseExportIssueKind.InstrumentNotLoaded, track.Patch.RelativePath);
-            if (artist && track.MidiChannel is > 1 and <= 16)
+            if (dawProject && track.MidiChannel is > 1 and <= 16)
                 Add(CubaseExportIssueKind.MidiChannelOmitted, track.MidiChannel.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            if (artist && track.Articulations?.Map is { } map)
+            if (dawProject && track.Articulations?.Map is { } map)
                 Add(CubaseExportIssueKind.ExpressionMapOmitted, map.Name);
             try
             {
-                if (!artist && track.Articulations?.Missing() is { Count: > 0 } missing)
+                if (!dawProject && track.Articulations?.Missing() is { Count: > 0 } missing)
                     Add(CubaseExportIssueKind.MissingArticulations, string.Join(", ", missing));
             }
             catch (Exception error) when (error is InvalidDataException or FormatException or System.Xml.XmlException)
@@ -157,29 +168,12 @@ public static class CubaseExportValidation
                     issues.Add(new(channel, CubaseExportIssueKind.MissingEffect, effect.PluginName));
                 else if (effectClasses?.Contains(effect.ClassId) != true)
                     issues.Add(new(channel, CubaseExportIssueKind.UnverifiedEffect, effect.PluginName));
-        if (artist)
+        if (dawProject)
         {
-            var halls = result.Tracks.Select(track => TrackRouting.ActiveHall(result, track)).OfType<HallChannel>().DistinctBy(hall => hall.Id).ToArray();
-            foreach (var hall in halls)
+            foreach (var hall in result.Tracks.Select(track => TrackRouting.ActiveHall(result, track)).OfType<HallChannel>().DistinctBy(hall => hall.Id))
                 issues.Add(new(hall.Name, CubaseExportIssueKind.ReverbReplaced, hall.Program));
-            var groups = result.Tracks.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal).Count();
-            CheckLimit(template.Name, CubaseExportIssueKind.TooManyTracks, result.Tracks.Count, CubaseDawProjectExporter.MaxElementsTracks);
-            CheckLimit(template.Name, CubaseExportIssueKind.TooManyGroups, groups, CubaseDawProjectExporter.MaxElementsGroups);
-            CheckLimit(template.Name, CubaseExportIssueKind.TooManyHalls, halls.Length, CubaseDawProjectExporter.MaxElementsHalls);
-            // The reverb takes the first slot of a hall channel.
-            var chains = result.Tracks.Select(track => (track.Name, Count: track.Inserts?.Value.Effects.Count ?? 0))
-                .Concat(result.Tracks.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal)
-                    .Select(group => (Name: group, Count: TrackRouting.GroupInserts(result, group)?.Effects.Count ?? 0)))
-                .Concat(halls.Select(hall => (hall.Name, Count: (hall.Inserts?.Effects.Count ?? 0) + 1)));
-            foreach (var (name, count) in chains)
-                CheckLimit(name, CubaseExportIssueKind.TooManyInserts, count, CubaseDawProjectExporter.MaxElementsInserts);
         }
+        issues.AddRange(CubaseChannelUsage.OfExported(result).Exceeded(CubaseLimits.For(target), template.Name));
         return new(result, issues.AsReadOnly(), exportable.Tracks.Count, opusLibraryRoot);
-
-        void CheckLimit(string name, CubaseExportIssueKind kind, int count, int limit)
-        {
-            if (count > limit)
-                issues.Add(new(name, kind, count.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-        }
     }
 }

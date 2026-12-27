@@ -63,8 +63,7 @@ public sealed partial class MainWindow : Window
         ImportButton.Content = Text("ImportCubase");
         SaveButton.Content = Text("Save");
         ExportButton.Content = Text("ExportCubase");
-        ExportProItem.Text = Text("ExportTargetPro");
-        ExportArtistItem.Text = Text("ExportTargetArtist");
+        SetEditionLabels();
         CheckExportItem.Content = Text("CheckExport");
         ModulesItem.Content = Text("Modules");
         SaveModuleItem.Content = Text("SaveModule");
@@ -140,7 +139,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void ShellLoaded(object sender, RoutedEventArgs args)
+    private async void ShellLoaded(object sender, RoutedEventArgs args)
     {
         if (ready)
             return;
@@ -148,6 +147,7 @@ public sealed partial class MainWindow : Window
         RenderTracks();
         Browse();
         _ = ScanCatalogSourceAsync(refresh: false);
+        await AskForEditionAsync();
     }
 
     private void SearchChanged(object sender, TextChangedEventArgs args) { if (ready) Browse(); }
@@ -235,7 +235,9 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            var id = viewModel.AddCatalogTracks(patches);
+            var id = "";
+            if (!TryChange(() => id = viewModel.AddCatalogTracks(patches)))
+                return;
             RenderTracks(id);
             Tracks.ScrollIntoView(Tracks.SelectedItem);
         }
@@ -290,6 +292,7 @@ public sealed partial class MainWindow : Window
         var resources = ResourcePlanning.Assess(current, ReadAvailableMemory());
         RenderProductionHeader(current, resources.ActiveInstruments);
         RenderResourceSummary(resources);
+        RenderEdition();
         UndoButton.IsEnabled = viewModel.Editor.CanUndo;
         RedoButton.IsEnabled = viewModel.Editor.CanRedo;
         ExportButton.IsEnabled = current.Tracks.Count != 0;
@@ -314,7 +317,7 @@ public sealed partial class MainWindow : Window
         ResourceDeferItem.IsEnabled = selection.Any(item => !item.Deferred);
         ResourceActivateItem.IsEnabled = selection.Any(item => item.Deferred);
         TrackRoutingItem.IsEnabled = track is not null;
-        ExpressionMapItem.IsEnabled = track is not null;
+        ExpressionMapItem.IsEnabled = track is not null && !UsesDawProject;
         InsertsItem.IsEnabled = InsertChannels().Count != 0;
         UpdateModuleItem.IsEnabled = track?.ModuleOrigin is not null;
         Fields.Visibility = track is null ? Visibility.Collapsed : Visibility.Visible;
@@ -345,6 +348,9 @@ public sealed partial class MainWindow : Window
 
     private void RenderTrackSummary(InstrumentTrack track)
     {
+        // Channel 1 is what Cubase uses without further input.
+        MidiBox.Description = UsesDawProject && track.MidiChannel > 1
+            ? new TextBlock { Text = Format("EditionNoMidiChannel", EditorViewModel.EditionName), TextWrapping = TextWrapping.Wrap } : null;
         LoadSummary.Text = Text(track.Deferred ? "ResourceTrackDeferred" : "ResourceTrackActive");
         RenderRoutingFields(track);
     }
@@ -364,7 +370,8 @@ public sealed partial class MainWindow : Window
         }
         var colorSetting = track.Color.Mode == SettingMode.Locked ? track.Color
             : new Setting<string>(color.ToUpperInvariant(), (SettingMode)ColorModeBox.SelectedIndex);
-        viewModel.Editor.UpdateTrack(track.Id, NameBox.Text, (int)midi, colorSetting, ReadProductionFields(track));
+        if (!TryChange(() => viewModel.Editor.UpdateTrack(track.Id, NameBox.Text, (int)midi, colorSetting, ReadProductionFields(track))))
+            return;
         Status.Text = "";
         RenderTracks(track.Id);
     }
@@ -479,34 +486,29 @@ public sealed partial class MainWindow : Window
         if (result.UnreadInserts.Count != 0)
             Status.Text += " " + Format("InsertsUnread", string.Join(", ", result.UnreadInserts));
     });
-    private async void ExportProClicked(object sender, RoutedEventArgs args) => await ExportAsync(CubaseExportTarget.Pro);
-    private async void ExportArtistClicked(object sender, RoutedEventArgs args) => await ExportAsync(CubaseExportTarget.Artist);
-
-    private Task ExportAsync(CubaseExportTarget target) => WithFileOperation(async () =>
+    private async void ExportClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
     {
-        EditorViewModel.ExportTarget = target;
+        var target = EditorViewModel.ExportTarget;
         var snapshot = await ResourceExportSnapshotAsync(viewModel.Editor.Current);
         if (snapshot is not null)
             snapshot = await LoadMissingPluginsAsync(snapshot);
         if (snapshot is null)
             return;
         var review = await viewModel.ReviewCubaseExportAsync(snapshot, target);
-        if (review.Issues.Any(issue => issue.Kind is not (CubaseExportIssueKind.UnverifiedVst3
-                or CubaseExportIssueKind.UnverifiedEffect))
-            && !await ConfirmExportReviewAsync(review))
+        if (review.Issues.Any(issue => issue.NeedsConfirmation) && !await ConfirmExportReviewAsync(review))
             return;
-        var artist = target == CubaseExportTarget.Artist;
-        var package = !artist && CubaseSetupPackage.IsNeeded(review.ReadyTemplate);
+        var dawProject = target != CubaseExportTarget.Pro;
+        var package = !dawProject && CubaseSetupPackage.IsNeeded(review.ReadyTemplate);
         var picker = new FileSavePicker { SuggestedFileName = snapshot.Name };
-        picker.FileTypeChoices.Add(Text(artist ? "DawProjectFile" : package ? "RoutingPackage" : "CubaseArchive"),
-            [artist ? ".dawproject" : package ? ".zip" : ".xml"]);
+        picker.FileTypeChoices.Add(Text(dawProject ? "DawProjectFile" : package ? "RoutingPackage" : "CubaseArchive"),
+            [dawProject ? ".dawproject" : package ? ".zip" : ".xml"]);
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
         var file = await picker.PickSaveFileAsync();
         if (file is null)
             return;
         await viewModel.ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, file.Path, target, package,
             AppLanguage.IsGerman);
-        Status.Text = Text(artist ? "DawProjectExported" : package ? "RoutingPackageSaved" : "CubaseExported");
+        Status.Text = Text(dawProject ? "DawProjectExported" : package ? "RoutingPackageSaved" : "CubaseExported");
         if (review.HasBlockedTracks)
             Status.Text += " " + Format("ExportReviewSkipped", review.RequestedTracks - review.ReadyTemplate.Tracks.Count);
     });
@@ -561,6 +563,7 @@ public sealed partial class MainWindow : Window
             return;
         fileOperation = true;
         try { await action(); }
+        catch (CubaseLimitException error) { await ShowLimitDialogAsync(error); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException
             or System.Text.Json.JsonException or ArgumentException or System.Runtime.InteropServices.COMException
             or InvalidDataException or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException or System.Xml.XmlException)

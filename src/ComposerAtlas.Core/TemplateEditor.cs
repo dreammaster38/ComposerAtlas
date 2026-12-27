@@ -16,6 +16,8 @@ public sealed partial class TemplateEditor
     public TemplateEditor(Template initial) => Current = initial;
 
     public Template Current { get; private set; }
+    /// <summary>Sees the current and the changed template before each change. An exception rejects the change and keeps the template as it is.</summary>
+    public Action<Template, Template>? BeforeChange { get; init; }
     public bool CanUndo => undo.Count != 0;
     public bool CanRedo => redo.Count != 0;
 
@@ -117,6 +119,7 @@ public sealed partial class TemplateEditor
 
     private void Commit(Template next)
     {
+        BeforeChange?.Invoke(Current, next);
         undo.Push(Current);
         Current = next;
         redo.Clear();

@@ -101,17 +101,11 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="DocumentTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <ComboBox x:Name="EditionBox" MinWidth="165" SelectionChanged="EditionChanged" />
                             <Button x:Name="UndoButton" Click="UndoClicked" IsEnabled="False" />
                             <Button x:Name="RedoButton" Click="RedoClicked" IsEnabled="False" />
                             <Button x:Name="ImportButton" Click="ImportClicked" />
-                            <DropDownButton x:Name="ExportButton" IsEnabled="False">
-                                <DropDownButton.Flyout>
-                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                        <MenuFlyoutItem x:Name="ExportProItem" Click="ExportProClicked" />
-                                        <MenuFlyoutItem x:Name="ExportArtistItem" Click="ExportArtistClicked" />
-                                    </MenuFlyout>
-                                </DropDownButton.Flyout>
-                            </DropDownButton>
+                            <Button x:Name="ExportButton" Click="ExportClicked" IsEnabled="False" />
                             <Button x:Name="SaveButton" Click="SaveClicked" Style="{StaticResource AccentButtonStyle}" />
                         </StackPanel>
                     </Grid>
@@ -306,6 +300,10 @@
                     </Border>
                 </Grid>
                 <Grid Grid.Row="2" ColumnSpacing="18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -315,6 +313,8 @@
                         <TextBlock x:Name="ResourceSummary" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                     <TextBlock x:Name="Status" Grid.Column="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="EditionSummary" Grid.Row="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                 </Grid>
             </Grid>
         </NavigationView>

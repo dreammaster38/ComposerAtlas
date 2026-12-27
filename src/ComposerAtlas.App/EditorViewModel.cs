@@ -130,12 +130,24 @@ internal sealed partial class EditorViewModel
         Saved = snapshot;
     }
 
-    /// <summary>The edition chosen last. The export check and the quick pick use it as well.</summary>
+    /// <summary>The Cubase edition of the user, or null before the first choice. It belongs to the computer, not to the template.</summary>
+    public static CubaseExportTarget? ChosenEdition { get; private set; } =
+        Enum.GetValues<CubaseExportTarget>().Cast<CubaseExportTarget?>().FirstOrDefault(edition => edition.ToString() == Preference.Load("cubase"));
+
+    /// <summary>Editor, export check, export and quick pick all follow this edition.</summary>
     public static CubaseExportTarget ExportTarget
     {
-        get => Preference.Load("cubase") == nameof(CubaseExportTarget.Artist) ? CubaseExportTarget.Artist : CubaseExportTarget.Pro;
-        set => Preference.Save("cubase", value.ToString());
+        get => ChosenEdition ?? CubaseExportTarget.Pro;
+        set
+        {
+            ChosenEdition = value;
+            Preference.Save("cubase", value.ToString());
+        }
     }
+
+    // Product names stay the same in every language.
+    public static string[] EditionNames { get; } = Enum.GetNames<CubaseExportTarget>().Select(name => $"Cubase {name}").ToArray();
+    public static string EditionName => EditionNames[(int)ExportTarget];
 
     public Task<CubaseExportReview> ReviewCubaseExportAsync(Template snapshot, CubaseExportTarget target) => Task.Run(() =>
     {
@@ -160,7 +172,7 @@ internal sealed partial class EditorViewModel
     {
         return Task.Run(() =>
         {
-            if (target == CubaseExportTarget.Artist)
+            if (target != CubaseExportTarget.Pro)
                 CubaseDawProjectExporter.Export(snapshot, library, path);
             else if (package)
                 CubaseSetupPackage.Export(snapshot, library, path, ReadCubasePalette(), german);
@@ -190,7 +202,10 @@ internal sealed partial class EditorViewModel
 
     private void ReplaceDocument(Template template, string? path)
     {
-        Editor = new TemplateEditor(template);
+        Editor = new TemplateEditor(template)
+        {
+            BeforeChange = (current, next) => CubaseChannelUsage.CheckChange(current, next, CubaseLimits.For(ExportTarget))
+        };
         Saved = template;
         FilePath = path;
     }

@@ -29,8 +29,7 @@ internal static partial class TranslationTests
         CheckNone(errors.Where(entry => Values(entry.Key) != Values(entry.Value)).Select(entry => entry.Key),
             "Error messages with different placeholders");
         var code = new[] { "ComposerAtlas.Core", "ComposerAtlas.App" }
-            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, "src", project), "*.cs", SearchOption.AllDirectories))
-            .Where(file => !BuildFolder().IsMatch(file)).Append(Path.Combine(root, "native", "Preview.cpp"))
+            .SelectMany(project => SourceFiles(Path.Combine(root, "src", project))).Append(Path.Combine(root, "native", "Preview.cpp"))
             .Select(File.ReadAllText).ToArray();
         var messages = code.SelectMany(text => Message().Matches(text)).Select(match =>
         {
@@ -45,6 +44,10 @@ internal static partial class TranslationTests
         Console.WriteLine($"PASS: German and English versions of {english.Count} texts and {messages.Count} error messages.");
     }
 
+    // Old builds can hold thousands of files, so their folders are not searched at all.
+    private static IEnumerable<string> SourceFiles(string folder) => Directory.EnumerateFiles(folder, "*.cs").Concat(
+        Directory.EnumerateDirectories(folder).Where(child => Path.GetFileName(child) is not ("bin" or "obj")).SelectMany(SourceFiles));
+
     private static Dictionary<string, string> Read(string path) => XDocument.Load(path).Root!.Elements("data")
         .ToDictionary(entry => (string)entry.Attribute("name")!, entry => (string)entry.Element("value")!);
 
@@ -57,9 +60,6 @@ internal static partial class TranslationTests
         if (items.Length != 0)
             throw new InvalidOperationException($"{problem}: {string.Join(" | ", items)}");
     }
-
-    [GeneratedRegex(@"[\\/](?:bin|obj)[\\/]")]
-    private static partial Regex BuildFolder();
 
     [GeneratedRegex(@"(?:Exception|runtime_error)\(\s*(\$?)""((?:[^""\\]|\\.)*)""")]
     private static partial Regex Message();

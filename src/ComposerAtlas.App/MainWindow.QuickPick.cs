@@ -35,6 +35,7 @@ public sealed partial class MainWindow
     {
         var dialog = new QuickPickDialog(viewModel) { XamlRoot = Shell.XamlRoot, RequestedTheme = Shell.RequestedTheme };
         await dialog.ShowAsync();
+        ShowEdition();
         if (dialog.AddedTrackId is not { } id)
             return;
         RenderTracks(id);
