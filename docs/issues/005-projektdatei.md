@@ -18,7 +18,7 @@ Ein automatisierter Vergleich bestätigt identische Zuordnungen, Werte und Sperr
 
 Das Testprogramm speichert zwei Spuren mit derselben Opus-Instanz auf den MIDI-Kanälen 1 und 2. Nach dem Öffnen vergleicht es beide Spuren einschließlich Patch-Verweisen, individuellem Send, gesperrter Farbe und geerbter Farbe mit den Ausgangsdaten. Anschließend speichert es ohne Katalog erneut. Der Bibliotheksverweis lässt sich danach einer neuen Zuordnung zuweisen und der relative Patch-Pfad bleibt erhalten.
 
-Aus dem Ordner `Cubase` mit dem .NET 11 SDK ausführen.
+Aus dem Projektordner mit dem .NET 11 SDK ausführen.
 
 ```powershell
 dotnet run --project tests/ComposerAtlas.Core.Tests/ComposerAtlas.Core.Tests.csproj

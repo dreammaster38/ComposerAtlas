@@ -1,6 +1,6 @@
 # Erster Praxistest mit EastWest Opus
 
-**Stand** Geplant. Der Import und die Wiedergabe wurden noch nicht geprüft.
+**Stand** Durchgeführt am 22.12.2026. Test A und beide Läufe von Test B sind bestanden. Die Ergebnisse stehen im [Versuchsprotokoll](research/opus.md). Der Ablauf gilt weiter für neue Opus-Tests.
 
 ## Test A – Referenzspur wiederherstellen
 
@@ -8,7 +8,7 @@ Eine Violinenstimme einmal in Cubase mit Opus einrichten, als Spurarchiv exporti
 
 ## Test B – Patch frei auswählen
 
-Einen anderen Violinen-Patch direkt aus dem eingelesenen Bestand an `.ewi`-Dateien auswählen. Für diesen Patch darf keine vorbereitete Referenzspur vorliegen. Prüfen, ob der Generator die nötige Opus-Konfiguration erzeugen kann.
+Einen anderen Violinen-Patch direkt aus dem eingelesenen Bestand an nativen `.oib`-Dateien auswählen. Für diesen Patch darf keine vorbereitete Referenzspur vorliegen. Prüfen, ob der Generator die nötige Opus-Konfiguration erzeugen kann.
 
 ## Gemeinsamer Prüfablauf pro Test
 
@@ -26,4 +26,4 @@ Für A und B getrennt den gewählten und den tatsächlich geladenen Patch, die T
 
 Nach dem Import spielt die erzeugte Spur den gewählten Violinen-Patch ohne manuelles Nachladen. Eine leere Opus-Instanz, ein anderer Patch oder eine stumme Spur sind als Teilergebnisse mit der jeweiligen Abweichung zu dokumentieren.
 
-Steinberg beschreibt den [Spurexport](https://www.steinberg.help/r/cubase-pro/15.0/en/cubase_nuendo/topics/track_handling/track_handling_exporting_tracks_as_track_archive_c.html) und den [Import von Spurarchiven](https://www.steinberg.help/r/cubase-pro/15.0/en/cubase_nuendo/topics/track_handling/track_handling_importing_tracks_from_track_archive_t.html). Ob der Generator den benötigten Opus-Zustand zuverlässig bereitstellen kann, ist offen.
+Steinberg beschreibt den [Spurexport](https://www.steinberg.help/r/cubase-pro/15.0/en/cubase_nuendo/topics/track_handling/track_handling_exporting_tracks_as_track_archive_c.html) und den [Import von Spurarchiven](https://www.steinberg.help/r/cubase-pro/15.0/en/cubase_nuendo/topics/track_handling/track_handling_importing_tracks_from_track_archive_t.html).

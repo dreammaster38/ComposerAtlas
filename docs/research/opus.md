@@ -51,6 +51,8 @@ Opus lud `1st Violins Stac RRx14` automatisch. Laut Anwender war C4 auf der Opus
 
 ## Messblatt
 
+Alle vier Läufe fanden am 22.12.2026 statt. Das Datum wurde nachträglich aus den Zeitstempeln der Testarchive übernommen.
+
 Pro Lauf Datum, Cubase- und Opus-Version, Bibliothek, Archivname und verwendete MIDI-Noten ergänzen. Bei Wiederholungen frühere Ergebnisse aufbewahren.
 
 | Lauf | Soll-Patch | Ist-Patch | Spur und Instanz | Ton hörbar | Manuelle Eingriffe | Befund |
@@ -64,4 +66,4 @@ Pro Lauf Datum, Cubase- und Opus-Version, Bibliothek, Archivname und verwendete 
 
 Cubase stellte in der Kontrolle das Original wieder her. Test A bestätigte, dass der geänderte Spurname die Patch-Wiederherstellung nicht beeinträchtigt. In beiden B-Läufen übernahm Opus die Instrumentendaten aus der jeweils installierten `.oib`-Datei, ohne dass für den gewählten Klang eine vorbereitete Referenzspur nötig war.
 
-Der Cubase-Adapter verwendet XML-Spurarchive als ersten Exportweg. Belegt sind der manuelle Import und die Wiedergabe über die Opus-Klaviatur für einzelne Spuren in der getesteten Umgebung. Mehrere Spuren pro Archiv, MIDI-Part-Wiedergabe, andere Plug-in-Versionen und direkte Projektdateien bleiben offen. [Architekturentscheidung](../adr/0005-cubase-spurarchive.md)
+Der Cubase-Adapter verwendet XML-Spurarchive als ersten Exportweg. Belegt sind der manuelle Import und die Wiedergabe über die Opus-Klaviatur für einzelne Spuren in der getesteten Umgebung. MIDI-Part-Wiedergabe, andere Plug-in-Versionen und direkte Projektdateien bleiben offen. Archive mit mehreren Spuren wurden später im [Cubase-Export](../issues/009-cubase-export.md) geprüft. [Architekturentscheidung](../adr/0005-cubase-spurarchive.md)

@@ -1,6 +1,6 @@
 # Composer Atlas – Arbeitspakete
 
-Die Pakete 001 bis 005 sind abgeschlossen. Der erste Exportweg ist festgelegt und der automatisierte `.ctemplate`-Speichertest ist bestanden. Die [Roadmap](../../ROADMAP.md) beschreibt die Abnahmekriterien der weiteren Phasen.
+Die Pakete 001 bis 007 sind abgeschlossen. 008 und 009 sind umgesetzt, ihre Abnahme ist noch offen. Der erste Exportweg ist festgelegt und der automatisierte `.ctemplate`-Speichertest ist bestanden. Die [Roadmap](../../ROADMAP.md) beschreibt die Abnahmekriterien der weiteren Phasen.
 
 | Phase | Paket | Voraussetzung |
 | --- | --- | --- |

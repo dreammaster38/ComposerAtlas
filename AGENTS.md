@@ -1,6 +1,6 @@
 # Composer Atlas
 
-Diese Regeln gelten im Verzeichnis Cubase und seinen Unterordnern.
+Diese Regeln gelten in diesem Projektordner und seinen Unterordnern.
 
 - Bei Produktänderungen die betroffenen Regeln in [PRD.md](PRD.md) prüfen. Geänderte Fachbegriffe im [Glossar](GLOSSARY.md) nachführen.
 - Bei Änderungen an Datenformaten, Adaptergrenzen oder Katalogzugriff die [Architektur](ARCHITECTURE.md) und die dort verlinkten Entscheidungen prüfen. Cubase-spezifische Formate im DAW-Adapter halten. Den Betrieb ohne Plugin Atlas testen.

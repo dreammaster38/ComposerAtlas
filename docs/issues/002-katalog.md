@@ -14,7 +14,7 @@ Eine minimale Auswahl für die lokal erkannten ersten Violinen bereitstellen. Zw
 
 Beide Einträge sind eindeutig auswählbar. Bei fehlender Bibliothek erscheint eine nachvollziehbare Meldung. Die Auswahl verändert keine Bibliotheksdatei.
 
-## Aufruf aus dem Ordner Cubase
+## Aufruf aus dem Projektordner
 
 ```powershell
 & ./tools/Get-OpusViolinPatches.ps1 | Out-GridView -PassThru

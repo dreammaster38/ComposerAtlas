@@ -6,7 +6,7 @@ Der Katalog listet einzelne `.oib`-Instrumente. Opus-Performances (`.opb`) und �
 
 ## Ohne Plugin Atlas
 
-Im Verzeichnis `Cubase` ausführen. Ohne Suchbegriff gibt der Befehl alle Einträge aus.
+Im Projektordner ausführen. Ohne Suchbegriff gibt der Befehl alle Einträge aus.
 
 ```powershell
 dotnet run --project src/ComposerAtlas.Cli -- catalog --search '1st violins RRx14'
