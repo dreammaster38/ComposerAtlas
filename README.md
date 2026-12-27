@@ -111,6 +111,14 @@ The instruments and sound libraries themselves are not included.
 
 ![Dialog for routing the selected tracks to groups and hall channels](docs/images/routing.png)
 
+Each hall channel has its own name and REVerence program:
+
+![Dialog for hall channels with the channel CA Strings Hall and the program Bright Viennese Hall](docs/images/hall-channels.png)
+
+Insert effects are applied from top to bottom:
+
+![Insert effects dialog with Pro-Q 4, Crystalline and Raum on a violin track](docs/images/insert-effects.png)
+
 ### Cubase export and import
 
 - Exports Cubase track archives (XML) with instruments, track colors, folders, groups, hall channels, send levels, insert effects and expression maps.
