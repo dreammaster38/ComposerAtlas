@@ -2,7 +2,16 @@
 
 **Stand** Umgesetzt, Abnahme offen. Import und Wiedergabe sind in Cubase Artist 15 und Elements 15 mit einer Testdatei geprüft. Der Import einer von der App erzeugten Datei steht dort noch aus.
 
-**Cubase-Export…** bietet zwei Ziele an: **Cubase Pro (Spurarchiv)** und **Cubase Artist / Elements (DAWproject)**. Die Schnellauswahl hat dieselbe Auswahl neben dem Routing. Composer Atlas merkt sich das zuletzt gewählte Ziel. **Export prüfen…** verwendet es ebenfalls und nennt es oben im Dialog.
+Beim ersten Start fragt Composer Atlas nach der Cubase-Edition: Pro, Artist oder Elements. Danach steht sie oben im Fenster und lässt sich dort oder in der Schnellauswahl ändern. **Cubase-Export…** und **Export prüfen…** verwenden sie ohne weitere Auswahl.
+
+Der Editor richtet sich nach der Edition:
+
+- Die Statuszeile zeigt die Auslastung der Grenzen, etwa `Cubase Elements: Spuren 12/24 · Gruppen 3/16 · Hallkanäle 1/8`. Gezählt wird, was der Export enthält.
+- **Insert-Effekte…** lässt höchstens so viele Effekte hinzufügen, wie die Edition lädt. In Elements sind das 8, auf Hallkanälen 7.
+- **Hallkanäle bearbeiten…** blendet in Artist und Elements das REVerence-Programm aus und lässt in Elements höchstens 8 Kanäle hinzufügen.
+- Expression Maps lassen sich nur mit Cubase Pro zuweisen. Bei Spuren ab MIDI-Kanal 2 steht in Artist und Elements, dass der Kanal im Export fehlt.
+
+Ein Wechsel der Edition ändert das Template nicht. Vorhandene Werte oberhalb der Grenzen bleiben erhalten. Vor dem Export fragt die App nicht mehr nach, wenn nur RoomWorks SE eingesetzt wird oder Expression Maps entfallen.
 
 In Cubase **Datei → Importieren → DAWproject** wählen und die Datei öffnen.
 
@@ -21,7 +30,7 @@ Nach dem Import waren im Test mit Cubase Pro Fensterbereiche ausgeblendet. Der E
 | MIDI-Kanal | Ja | Entfällt, mit Hinweis ab Kanal 2 |
 | Nicht ladbare Instrumente | Setup-Paket | Spur wird ausgelassen, mit Meldung |
 
-Cubase Elements unterstützt laut [Steinberg](https://www.steinberg.net/cubase/compare-editions/) 24 Instrumentenspuren, 16 Gruppenkanäle, 8 Effektkanäle und 8 Inserts je Kanal, der Hall-Effekt zählt dabei mit. Darüber erscheint ein Hinweis, der den Export nicht sperrt. Bei Gruppen nennt er auch die Grenze von 32 in Cubase Artist. Cubase importiert der Reihe nach bis zur Grenze, lässt den Rest weg und meldet das beim Import. Elements zeigte im [Grenztest](../research/dawproject.md#grenztest) über 40 Meldungen. Spuren, deren Gruppe fehlt, gehen auf Stereo Out.
+Cubase Elements unterstützt laut [Steinberg](https://www.steinberg.net/cubase/compare-editions/) 24 Instrumentenspuren, 16 Gruppenkanäle, 8 Effektkanäle und 8 Inserts je Kanal, der Hall-Effekt zählt dabei mit. Darüber erscheint ein Hinweis, der den Export nicht sperrt. Für Cubase Artist gilt die Grenze von 32 Gruppen. Cubase importiert der Reihe nach bis zur Grenze, lässt den Rest weg und meldet das beim Import. Elements zeigte im [Grenztest](../research/dawproject.md#grenztest) über 40 Meldungen. Spuren, deren Gruppe fehlt, gehen auf Stereo Out.
 
 Steinbergs Editionsvergleich für Cubase 16 führt DAWproject nicht für Elements auf. Cubase Elements 15.0.40 importiert die Dateien trotzdem.
 
@@ -35,7 +44,11 @@ Bei Spuren aus einem importierten Spurarchiv überträgt DAWproject den Klang un
 | Ordner, Gruppen, Hallkanäle, Sends, Inserts und Plug-in-Zustände stehen richtig in der Datei | Automatisiert geprüft |
 | Der Export für Cubase Pro behält REVerence | Automatisiert geprüft |
 | Die Exportprüfung nennt entfallende Eigenschaften | Automatisiert geprüft, Texte am 27.12.2026 in beiden Sprachen in der App gesehen |
-| Zielauswahl und Schnellauswahl in Deutsch und Englisch | Am 27.12.2026 in der App geprüft. Beide Auswahlfelder nehmen den Tastaturfokus an, eine Bedienung nur mit der Tastatur steht aus |
+| Artist und Elements haben getrennte Grenzen. Editor und Exportprüfung zählen dieselben Kanäle | Automatisiert geprüft |
+| Editionsabfrage beim ersten Start, Auswahl oben im Fenster und Abgleich mit der Schnellauswahl | Am 27.12.2026 in der App geprüft, die Abfrage in beiden Sprachen. Die Auswahl nimmt den Tastaturfokus an, eine Bedienung nur mit der Tastatur steht aus |
+| Grenzanzeige, Hallkanäle und Expression Maps richten sich nach der Edition | Am 27.12.2026 in der App geprüft: Hinweis bei 25 von 24 Spuren, höchstens 8 Hallkanäle, Map-Zuordnung nur mit Cubase Pro |
+| Hinzufügen von Insert-Effekten bis zur Grenze der Edition | Hinweistext in der App gesehen, Sperre offen, da das Plugin-Atlas-Inventar keine Effekte enthielt |
+| Frühere Zielauswahl im Exportmenü und Schnellauswahl in Deutsch und Englisch | Am 27.12.2026 in der App geprüft. Beide Auswahlfelder nehmen den Tastaturfokus an, eine Bedienung nur mit der Tastatur steht aus |
 | Opus und Retrologue nehmen die Presets einer von der App erzeugten Datei an | Am 27.12.2026 im VST3-Prozess geprüft |
 | Speichern über **Cubase-Export…** mit Dateidialog | Offen |
 | Von der App erzeugte Datei ohne MIDI-Parts in Cubase Pro importieren | Am 27.12.2026 geprüft. Alle Spuren sind genau einmal vorhanden: Ordner mit zwei Opus-Spuren, eine weitere Opus-Spur, Retrologue, zwei Hallkanäle und zwei Gruppen, mit den vorgegebenen Farben |

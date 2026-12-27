@@ -110,6 +110,7 @@ public sealed partial class MainWindow
         var resources = ResourcePlanning.Assess(current, ReadAvailableMemory());
         RenderProductionHeader(current, resources.ActiveInstruments);
         RenderResourceSummary(resources);
+        RenderEdition();
         if (SelectedTrack is { } track)
             RenderTrackSummary(track);
         Browse();

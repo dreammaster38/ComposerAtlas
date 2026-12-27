@@ -14,9 +14,6 @@ using System.Xml.Linq;
 
 namespace ComposerAtlas.Core.Export;
 
-/// <summary>The Cubase edition that imports the exported file. Only Cubase Pro reads track archives. Artist also covers Elements.</summary>
-public enum CubaseExportTarget { Pro, Artist }
-
 /// <summary>
 /// Writes a DAWproject file in the form that Cubase imports without extra or missing tracks.
 /// Expression maps, MIDI channels and hall programs have no counterpart in this format.
@@ -25,10 +22,6 @@ public static class CubaseDawProjectExporter
 {
     /// <summary>Cubase Artist and Elements have no REVerence. RoomWorks SE is part of every Cubase edition.</summary>
     public const string ReverbName = "RoomWorks SE";
-    public const int MaxElementsTracks = 24;
-    public const int MaxElementsGroups = 16;
-    public const int MaxElementsHalls = 8;
-    public const int MaxElementsInserts = 8;
     private const string ReverbClassId = "56535452655642726F6F6D776F726B73";
 
     public static void Export(Template template, string? libraryRoot, string destination)

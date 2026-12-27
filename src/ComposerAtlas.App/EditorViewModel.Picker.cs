@@ -127,7 +127,7 @@ internal sealed partial class EditorViewModel
         if (selection.Template.Tracks.Count == 0)
             return new(null, 0, skipped);
         var target = ExportTarget;
-        var extension = target == CubaseExportTarget.Artist ? "dawproject" : "xml";
+        var extension = target == CubaseExportTarget.Pro ? "xml" : "dawproject";
         var review = await ReviewCubaseExportAsync(selection.Template, target);
         var ready = review.ReadyTemplate.Tracks.Select(track => track.Id).ToHashSet(StringComparer.Ordinal);
         skipped.AddRange(selection.Template.Tracks.Where(track => !ready.Contains(track.Id)).Select(track => track.Name));

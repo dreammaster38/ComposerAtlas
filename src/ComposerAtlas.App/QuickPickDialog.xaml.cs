@@ -98,8 +98,8 @@ public sealed partial class QuickPickDialog : ContentDialog
         RoutingBox.ItemsSource = Enum.GetNames<AutomaticRouting>().Select(name => Text($"QuickPickRouting{name}")).ToArray();
         RoutingBox.SelectedIndex = (int)viewModel.PickerRouting;
         RoutingBox.SelectionChanged += (_, _) => viewModel.PickerRouting = (AutomaticRouting)RoutingBox.SelectedIndex;
-        AutomationProperties.SetName(TargetBox, Text("ExportCubase"));
-        TargetBox.ItemsSource = Enum.GetNames<CubaseExportTarget>().Select(name => Text($"ExportTarget{name}")).ToArray();
+        AutomationProperties.SetName(TargetBox, Text("Edition"));
+        TargetBox.ItemsSource = EditorViewModel.EditionNames;
         TargetBox.SelectedIndex = (int)EditorViewModel.ExportTarget;
         TargetBox.SelectionChanged += (_, _) =>
         {
@@ -303,7 +303,7 @@ public sealed partial class QuickPickDialog : ContentDialog
             skipped += " " + Format("QuickPickKontakt", prepared.EmptyKontakt);
         ShowResult(export.Path is null ? InfoBarSeverity.Error : skipped.Length == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning,
             export.Path is null ? Text("QuickPickNothing") : Format("QuickPickCreated", export.Tracks),
-            (export.Path is null ? "" : $"{export.Path}\n{Text(EditorViewModel.ExportTarget == CubaseExportTarget.Artist ? "QuickPickImportHintArtist" : "QuickPickImportHint")}") + skipped
+            (export.Path is null ? "" : $"{export.Path}\n{Text(EditorViewModel.ExportTarget == CubaseExportTarget.Pro ? "QuickPickImportHint" : "QuickPickImportHintDawProject")}") + skipped
                 + (export.Path is null || prepared.Unrouted == 0 ? "" : " " + Format("QuickPickUnrouted", prepared.Unrouted)));
     });
 

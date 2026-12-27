@@ -64,7 +64,7 @@ public sealed partial class MainWindow
     private static ScrollViewer ExportReviewContent(CubaseExportReview review)
     {
         var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(ComparisonText(Text(EditorViewModel.ExportTarget == CubaseExportTarget.Artist ? "ExportTargetArtist" : "ExportTargetPro")));
+        panel.Children.Add(ComparisonText(EditorViewModel.EditionName));
         panel.Children.Add(ComparisonText(Format("ExportReviewCount", review.ReadyTemplate.Tracks.Count, review.RequestedTracks)));
         if (review.RequestedTracks == 0)
             panel.Children.Add(ComparisonText(Text("ResourceEmptyExport")));
@@ -72,7 +72,7 @@ public sealed partial class MainWindow
             panel.Children.Add(ComparisonText(Text("ExportReviewClear")));
         foreach (var issue in review.Issues)
         {
-            var message = Format($"ExportReview{issue.Kind}", issue.Detail);
+            var message = Format($"ExportReview{issue.Kind}", issue.Detail, issue.Limit, EditorViewModel.EditionName);
             var status = Text(issue.BlocksExport ? "ExportReviewBlocked" : "ExportReviewAdvisory");
             panel.Children.Add(ComparisonText($"{issue.TrackName} · {status}\n{message}"));
         }

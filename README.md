@@ -42,7 +42,7 @@ The fastest way from a list of instruments to Cubase tracks:
 
 1. Press **T** or select **Quick pick…**.
 2. Tick the instruments and patches you want.
-3. Choose your Cubase edition and select **Create Cubase file**. The file is saved in `Documents\Composer Atlas\Cubase-Import`.
+3. Check your Cubase edition and select **Create Cubase file**. The file is saved in `Documents\Composer Atlas\Cubase-Import`.
 4. In Cubase Pro, open **File → Import → Track Archive…** and choose the file.
 5. Select the tracks, keep **New Track** and **Channel and Inspector Settings**, and confirm with **OK**.
 
@@ -52,7 +52,7 @@ To keep working on the selection, choose **Add to template** instead. You can th
 
 ## Cubase compatibility
 
-Cubase Pro gets a track archive. Cubase Artist and Elements cannot import this format and get a DAWproject file. You choose the edition when you export.
+Cubase Pro gets a track archive. Cubase Artist and Elements cannot import this format and get a DAWproject file. Composer Atlas asks for your edition on the first start. You can change it at the top of the window. The editor then adapts its settings and shows how much of the edition's limits your template uses.
 
 | Cubase feature | Used for | Pro | Artist | Elements | AI / LE |
 | --- | --- | --- | --- | --- | --- |
@@ -135,6 +135,7 @@ Insert effects are applied from top to bottom:
 - Exports Cubase track archives (XML) with instruments, track colors, folders, groups, hall channels, send levels, insert effects and expression maps.
 - Exports DAWproject files for Cubase Artist and Elements with the same instruments, folders, groups, sends and insert effects.
 - Matches track colors to the Cubase palette in track archives.
+- Follows your Cubase edition: shows its track, group and hall channel limits while you edit, and limits the number of insert effects.
 - Checks the template before export. **Check export…** lists problems such as missing patches or plug-ins, and you can export only the tracks that are ready.
 - Loads instruments in a separate process to save their sound in the archive. The first time, a Nucleus patch takes about 20 to 40 seconds. After that, it comes from the local catalog.
 - Creates a setup package with instructions if an instrument cannot be loaded automatically. This is only available for Cubase Pro.
