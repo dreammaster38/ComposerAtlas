@@ -19,7 +19,10 @@ public sealed partial class MainWindow
 {
     private enum InsertChannelKind { Track, Group, Hall }
 
-    private sealed record InsertChannel(InsertChannelKind Kind, string Id, string Label, InsertChain Inserts, SettingMode Mode);
+    private sealed record InsertChannel(InsertChannelKind Kind, string Id, string Label, InsertChain Inserts, SettingMode Mode)
+    {
+        public override string ToString() => Label;
+    }
 
     /// <summary>A row of the effect list. Read by screen readers as well.</summary>
     private sealed record EffectChoice(PluginAtlasInstrument Plugin)
