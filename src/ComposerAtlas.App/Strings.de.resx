@@ -298,6 +298,8 @@
   <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="SettingsLanguage" xml:space="preserve"><value>Sprache</value></data>
   <data name="SettingsTheme" xml:space="preserve"><value>Design</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Version {0} steht bereit und wird beim nächsten App-Start installiert.</value></data>
+  <data name="UpdateRestart" xml:space="preserve"><value>Jetzt neu starten</value></data>
   <data name="UnlockInclusion" xml:space="preserve"><value>Exporteinstellung entsperren</value></data>
   <data name="ErrorNotFound" xml:space="preserve"><value>Die Datei oder der Ordner wurde nicht gefunden. {0}</value></data>
   <data name="ErrorAccess" xml:space="preserve"><value>Der Zugriff wurde verweigert.</value></data>

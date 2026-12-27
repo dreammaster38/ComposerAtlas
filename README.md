@@ -13,6 +13,28 @@ Composer Atlas soll unter Windows aus Instrumenten und Effekten verschiedener He
 5. Im [Versuchsprotokoll](docs/research/opus.md) die Ergebnisse und Grenzen der Cubase-Tests nachlesen.
 6. [Opus-Spuren zwischen Composer Atlas und Cubase austauschen](docs/issues/009-cubase-export.md).
 
+## Setup erstellen
+
+```powershell
+.\build-setup.ps1 -Version 1.0.0
+```
+
+Voraussetzung sind die Release-Builds von `ComposerAtlas.Preview` und des Plugin-Atlas-Scanners. [Velopack](https://velopack.io) erzeugt
+`dist/setup/ComposerAtlasApp-win-Setup.exe`. Das Setup enthält beide Programme und braucht kein installiertes Plugin Atlas. Es installiert ohne Administratorrechte nach `%LocalAppData%\ComposerAtlasApp`. Katalog und Einstellungen unter `%LocalAppData%\ComposerAtlas` bleiben bei der Deinstallation erhalten.
+Die installierte App sucht beim Start nach einem neueren GitHub-Release und lädt es im Hintergrund. Eine Leiste bietet den Neustart an, sonst wird die neue Version beim nächsten Start installiert.
+Das Setup ist nicht signiert, SmartScreen kann deshalb beim Start warnen.
+
+### Release auf GitHub
+
+Ein Versions-Tag startet den Workflow [release.yml](.github/workflows/release.yml). Er baut, testet und veröffentlicht
+ein Release mit Setup und portabler ZIP-Datei. Der manuelle Start unter **Actions** legt nur ein Test-Setup als Artefakt ab.
+Den Plugin-Atlas-Scanner baut er aus dem aktuellen Stand von `main` im Repository [PluginAtlas](https://github.com/dreammaster38/PluginAtlas).
+
+```powershell
+git tag v1.0.1
+git push origin v1.0.1
+```
+
 ## Projektunterlagen
 
 | Dokument | Inhalt |

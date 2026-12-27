@@ -78,20 +78,27 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="DocumentTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                        <Button x:Name="UndoButton" Click="UndoClicked" IsEnabled="False" />
-                        <Button x:Name="RedoButton" Click="RedoClicked" IsEnabled="False" />
-                        <Button x:Name="ImportButton" Click="ImportClicked" />
-                        <Button x:Name="ExportButton" Click="ExportClicked" IsEnabled="False" />
-                        <Button x:Name="SaveButton" Click="SaveClicked" Style="{StaticResource AccentButtonStyle}" />
-                    </StackPanel>
-                </Grid>
+                <StackPanel Spacing="14">
+                    <InfoBar x:Name="UpdateBar" IsOpen="True" Visibility="Collapsed">
+                        <InfoBar.ActionButton>
+                            <Button x:Name="UpdateButton" Click="UpdateClicked" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="DocumentTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button x:Name="UndoButton" Click="UndoClicked" IsEnabled="False" />
+                            <Button x:Name="RedoButton" Click="RedoClicked" IsEnabled="False" />
+                            <Button x:Name="ImportButton" Click="ImportClicked" />
+                            <Button x:Name="ExportButton" Click="ExportClicked" IsEnabled="False" />
+                            <Button x:Name="SaveButton" Click="SaveClicked" Style="{StaticResource AccentButtonStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
 
                 <Grid Grid.Row="1" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>

@@ -39,6 +39,7 @@ public sealed partial class MainWindow : Window
                 && File.GetLastWriteTimeUtc(PluginAtlasInventory.DefaultPath) != atlasInventoryRead)
                 Browse();
         };
+        _ = OfferUpdateAsync();
     }
 
     internal static string Text(string key) => AppLanguage.Text(key);
@@ -64,6 +65,7 @@ public sealed partial class MainWindow : Window
         UndoButton.Content = Text("Undo");
         RedoButton.Content = Text("Redo");
         SettingsMenuItem.Content = Text("Settings");
+        SetUpdateLabels();
         ToolTipService.SetToolTip(OpenItem, $"{Text("Open")} (Ctrl+O)");
         ToolTipService.SetToolTip(SaveButton, $"{Text("Save")} (Ctrl+S)");
         ToolTipService.SetToolTip(UndoButton, $"{Text("Undo")} (Ctrl+Z)");

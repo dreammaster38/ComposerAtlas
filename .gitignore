@@ -11,3 +11,6 @@ native/build/
 /phase-*/
 /.phase*/
 /test.zip
+
+# Velopack-Setup
+/dist/
