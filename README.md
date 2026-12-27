@@ -66,7 +66,7 @@ Source: [Steinberg's edition comparison](https://www.steinberg.net/cubase/compar
 
 Steinberg does not list DAWproject for Cubase Elements 16, but Cubase Elements 15 imported our test file. Try a small export first if you use Elements 16.
 
-The export for Cubase Artist and Elements leaves out expression maps, MIDI channels and the chosen REVerence program. Elements is also limited to 24 instrument tracks, 16 groups, 8 FX channels and 8 inserts per channel. **Check export…** lists what is affected.
+The export for Cubase Artist and Elements leaves out expression maps, MIDI channels and the chosen REVerence program. Elements is also limited to 24 instrument tracks, 16 groups, 8 FX channels and 8 inserts per channel, and Artist to 32 groups. Cubase leaves out everything above these limits and may show a message for each item. Tracks of a missing group go to Stereo Out. **Check export…** lists what is affected.
 
 | Cubase version | Status |
 | --- | --- |

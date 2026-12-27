@@ -21,7 +21,7 @@ Nach dem Import waren im Test mit Cubase Pro Fensterbereiche ausgeblendet. Der E
 | MIDI-Kanal | Ja | Entfällt, mit Hinweis ab Kanal 2 |
 | Nicht ladbare Instrumente | Setup-Paket | Spur wird ausgelassen, mit Meldung |
 
-Cubase Elements unterstützt laut [Steinberg](https://www.steinberg.net/cubase/compare-editions/) 24 Instrumentenspuren, 16 Gruppenkanäle, 8 Effektkanäle und 8 Inserts je Kanal, der Hall-Effekt zählt dabei mit. Darüber erscheint ein Hinweis, der den Export nicht sperrt. Bei Gruppen nennt er auch die Grenze von 32 in Cubase Artist. Wie Cubase überzählige Spuren beim Import behandelt, ist nicht geprüft.
+Cubase Elements unterstützt laut [Steinberg](https://www.steinberg.net/cubase/compare-editions/) 24 Instrumentenspuren, 16 Gruppenkanäle, 8 Effektkanäle und 8 Inserts je Kanal, der Hall-Effekt zählt dabei mit. Darüber erscheint ein Hinweis, der den Export nicht sperrt. Bei Gruppen nennt er auch die Grenze von 32 in Cubase Artist. Cubase importiert der Reihe nach bis zur Grenze, lässt den Rest weg und meldet das beim Import. Elements zeigte im [Grenztest](../research/dawproject.md#grenztest) über 40 Meldungen. Spuren, deren Gruppe fehlt, gehen auf Stereo Out.
 
 Steinbergs Editionsvergleich für Cubase 16 führt DAWproject nicht für Elements auf. Cubase Elements 15.0.40 importiert die Dateien trotzdem.
 
@@ -44,5 +44,6 @@ Bei Spuren aus einem importierten Spurarchiv überträgt DAWproject den Klang un
 | Import und hörbare Wiedergabe der [Testdatei C](../research/dawproject.md#lauf-d) in Cubase Artist | Am 27.12.2026 mit Cubase Artist 15.0.40 geprüft |
 | Import und hörbare Wiedergabe der [Testdatei C](../research/dawproject.md#lauf-e) in Cubase Elements | Am 27.12.2026 mit Cubase Elements 15.0.40 geprüft |
 | Die Exportprüfung meldet überschrittene Grenzen von Cubase Elements | Automatisiert geprüft, Spurgrenze am 27.12.2026 in beiden Sprachen in der App gesehen |
-| Verhalten von Cubase Elements bei überschrittenen Grenzen | Offen |
+| Verhalten von Cubase Artist und Elements bei überschrittenen Grenzen | Am 27.12.2026 im [Grenztest](../research/dawproject.md#grenztest) geprüft |
+| Send zu einem weggelassenen Hallkanal | Offen |
 | Von der App erzeugte Datei in Cubase Artist und Elements importieren und anspielen | Offen |

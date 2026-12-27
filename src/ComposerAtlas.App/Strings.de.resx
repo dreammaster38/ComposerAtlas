@@ -346,8 +346,8 @@
   <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>Cubase Artist und Elements haben keine Expression Maps. Die zugewiesene Map entfällt. {0}</value></data>
   <data name="ExportReviewMidiChannelOmitted" xml:space="preserve"><value>DAWproject speichert keinen MIDI-Kanal. Stelle in Cubase Kanal {0} ein.</value></data>
   <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>Cubase Artist und Elements haben kein REVerence. Der Hallkanal erhält RoomWorks SE mit Standardeinstellung statt des Programms {0}.</value></data>
-  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>Cubase Elements unterstützt 24 Instrumentenspuren. Der Export enthält {0}.</value></data>
-  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>Cubase Elements unterstützt 16 Gruppenkanäle, Cubase Artist 32. Der Export enthält {0}.</value></data>
-  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>Cubase Elements unterstützt 8 Effektkanäle. Der Export enthält {0}.</value></data>
-  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>Cubase Elements unterstützt 8 Insert-Effekte je Kanal. Dieser Kanal hat {0}.</value></data>
+  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>Cubase Elements importiert nur die ersten 24 von {0} Instrumentenspuren. Die übrigen lässt es weg und meldet das beim Import.</value></data>
+  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>Der Export enthält {0} Gruppen. Cubase Elements importiert nur die ersten 16, Cubase Artist die ersten 32. Spuren der fehlenden Gruppen gehen auf Stereo Out.</value></data>
+  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>Cubase Elements importiert nur die ersten 8 von {0} Hallkanälen.</value></data>
+  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>Cubase Elements lädt auf diesem Kanal nur 8 der {0} Insert-Effekte.</value></data>
 </root>

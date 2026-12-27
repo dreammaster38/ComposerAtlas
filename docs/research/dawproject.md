@@ -89,6 +89,23 @@ Import von `dawproject-test-c.dawproject` in Cubase Elements 15.0.40 am 27.12.20
 
 Steinbergs Editionsvergleich für Cubase 16 führt DAWproject nicht für Elements auf. Ob Elements 16 die Dateien importiert, ist offen.
 
+## Grenztest
+
+Import einer Datei oberhalb der Grenzen in Cubase Artist und Cubase Elements am 27.12.2026. Der Exporter der App schrieb sie aus einem eigens erzeugten Template mit 40 Retrologue-Spuren, einer Gruppe je Spur, 10 Hallkanälen und zehnmal Pro-Q 4 auf der ersten Spur. Die Ergebnisse stammen aus Screenshots von Cubase Artist und aus Angaben des Anwenders.
+
+| Merkmal | In der Datei | Cubase Artist | Cubase Elements |
+| --- | --- | --- | --- |
+| Instrumentenspuren | 40 | 40 | die ersten 24 |
+| Gruppen | 40 | die ersten 32 | die ersten 16 |
+| Hallkanäle | 10 | 10 | die ersten 8 |
+| Pro-Q 4 auf der ersten Spur | 10 | 10 | 8 |
+| Ausgang einer Spur, deren Gruppe fehlt | Gruppe | Stereo Out | Stereo Out |
+| Meldungen beim Import | | etwa 3 bis 4 | 42 oder 43 |
+
+Cubase Artist meldet „Cannot add more tracks. The group track count is at the limit.“ Nach der Bestätigung läuft der Import zu Ende. Ausgänge, Send und Inserts der übernommenen Spuren stimmen. In Elements entspricht die Zahl der Meldungen etwa den 42 überzähligen Spuren, Gruppen und Hallkanälen. Der Anwender nannte die Zahl ohne Edition, die Zuordnung zu Elements folgt aus dieser Rechnung.
+
+Nicht geprüft ist, was mit einem Send geschieht, dessen Hallkanal fehlt, und ob Elements weggelassene Inserts meldet.
+
 ## Ablauf in Cubase für Datei C
 
 1. **Datei → Import → DAWproject** wählen und die Datei in ein neues, leeres Projekt importieren.
