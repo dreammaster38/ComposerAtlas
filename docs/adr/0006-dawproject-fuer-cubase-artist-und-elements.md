@@ -1,0 +1,5 @@
+# DAWproject als Exportweg für Cubase Artist und Elements
+
+Cubase Artist und Elements importieren keine Spurarchive. In Version 15.0.40 übernehmen beide aber DAWproject-Dateien. Der Cubase-Adapter schreibt deshalb für beide Editionen dieselbe `.dawproject`-Datei. Steinbergs Editionsvergleich für Cubase 16 nennt DAWproject nur für Pro und Artist, für Elements ab Version 16 ist der Import daher zu prüfen. Für Cubase Pro bleibt das [XML-Spurarchiv](0005-cubase-spurarchive.md) der Exportweg, weil es Expression Maps, REVerence-Programme und MIDI-Kanäle überträgt.
+
+Nur im DAWproject-Export ersetzt RoomWorks SE das Hall-Plug-in REVerence. Das gewählte Hallprogramm entfällt dort. Beide Wege verwenden dasselbe Template und dieselben gespeicherten Plug-in-Zustände. Ein gemeinsames Exportziel genügt, weil sich die Dateien nicht unterscheiden. Die Exportprüfung meldet überschrittene Grenzen von Elements als Hinweis und sperrt den Export nicht. Ein Setup-Paket für nicht ladbare Instrumente gibt es nur für Cubase Pro. [Versuchsprotokoll](../research/dawproject.md)

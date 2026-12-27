@@ -77,6 +77,13 @@ internal static class CubaseInserts
         return new(name, classId, item.ToString(SaveOptions.DisableFormatting));
     }
 
+    /// <summary>The stored plug-in with its state, and whether the slot is switched on.</summary>
+    internal static (XElement Plugin, bool Enabled) Plugin(InsertEffect effect)
+    {
+        var item = Parse(effect);
+        return (Plugin(item)!, item.Elements("int").FirstOrDefault(element => Is(element, "State"))?.Attribute("value")?.Value != "0");
+    }
+
     private static XElement Parse(InsertEffect effect)
     {
         XElement? item = null;

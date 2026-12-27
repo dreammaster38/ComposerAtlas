@@ -8,7 +8,7 @@ Das Modell beschreibt die geplante Anwendung. Die Aufteilung in konkrete .NET-Pr
 2. Der Editor ordnet einer musikalischen Stimme einen Patch zu. Die ersten Violinen können ihre Identität behalten, wenn die Bibliothek wechselt. Eine Spur verweist auf eine Instanz und gegebenenfalls einen MIDI-Kanal.
 3. Die Anwendung löst Modulversionen, Profilvorgaben und eigene Werte auf. Sie zeigt Änderungen vor der Übernahme an. Die [Produktanforderungen](PRD.md) bestimmen Vererbung und Sperren.
 4. Die Validierung prüft Ressourcen, fehlende Zuordnungen, Routing und die Fähigkeiten des Zieladapters. Ein gefundener Patch kann im Katalog auswählbar sein, obwohl sein Ladezustand noch nicht erzeugt werden kann.
-5. Der Cubase-Adapter erhält die aufgelöste Variante und erzeugt das unterstützte Ausgabeformat. Er meldet ausgelassene, nicht darstellbare oder ungeprüfte Eigenschaften pro Spur. Beim Import ordnet er bekannte Daten wieder dem Modell zu.
+5. Der Cubase-Adapter erhält die aufgelöste Variante und erzeugt das unterstützte Ausgabeformat. Er meldet ausgelassene, nicht darstellbare oder ungeprüfte Eigenschaften pro Spur. Für Cubase Pro schreibt er ein Spurarchiv, für Cubase Artist und Elements eine DAWproject-Datei aus denselben Plug-in-Zuständen. Beim Import ordnet er bekannte Daten wieder dem Modell zu.
 
 ## Zuständigkeiten
 
@@ -46,6 +46,7 @@ Fachmodell, Scanner und VST3-Prozess melden Fehler auf Englisch. Die Oberfläche
 - [Windows, SQLite und portable Projekte](docs/adr/0003-windows-und-datenhaltung.md)
 - [DAW-unabhängiges Modell](docs/adr/0004-daw-adapter.md)
 - [XML-Spurarchive als erster Cubase-Exportweg](docs/adr/0005-cubase-spurarchive.md)
+- [DAWproject als Exportweg für Cubase Artist und Elements](docs/adr/0006-dawproject-fuer-cubase-artist-und-elements.md)
 
 ## Offene technische Fragen
 

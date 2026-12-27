@@ -1,6 +1,6 @@
 # Composer Atlas – Arbeitspakete
 
-Die Pakete 001 bis 007 sind abgeschlossen. 008 und 009 sind umgesetzt, ihre Abnahme ist noch offen. Der erste Exportweg ist festgelegt und der automatisierte `.ctemplate`-Speichertest ist bestanden. Die [Roadmap](../../ROADMAP.md) beschreibt die Abnahmekriterien der weiteren Phasen.
+Die Pakete 001 bis 007 sind abgeschlossen. 008 bis 010 sind umgesetzt, ihre Abnahme ist noch offen. Der erste Exportweg ist festgelegt und der automatisierte `.ctemplate`-Speichertest ist bestanden. Die [Roadmap](../../ROADMAP.md) beschreibt die Abnahmekriterien der weiteren Phasen.
 
 | Phase | Paket | Voraussetzung |
 | --- | --- | --- |
@@ -13,3 +13,4 @@ Die Pakete 001 bis 007 sind abgeschlossen. 008 und 009 sind umgesetzt, ihre Abna
 | 2 | [007 – Opus-Katalog, Favoriten und eigene Einträge speichern](007-katalog-speichern.md) | Katalogsuche aus Paket 006 |
 | 3 | [008 – Opus-Spuren im WinUI-Editor zusammenstellen](008-template-editor.md) | Fachmodell und SQLite-Katalog |
 | 4 | [009 – Opus-Spuren aus WinUI als Cubase-Spurarchiv exportieren](009-cubase-export.md) | WinUI-Editor und installierte Opus-Patches |
+| 4 | [010 – Templates für Cubase Artist und Elements als DAWproject exportieren](010-dawproject-export.md) | Cubase-Export aus Paket 009 |

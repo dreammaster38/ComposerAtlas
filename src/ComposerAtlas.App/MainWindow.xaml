@@ -104,7 +104,14 @@
                             <Button x:Name="UndoButton" Click="UndoClicked" IsEnabled="False" />
                             <Button x:Name="RedoButton" Click="RedoClicked" IsEnabled="False" />
                             <Button x:Name="ImportButton" Click="ImportClicked" />
-                            <Button x:Name="ExportButton" Click="ExportClicked" IsEnabled="False" />
+                            <DropDownButton x:Name="ExportButton" IsEnabled="False">
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuFlyoutItem x:Name="ExportProItem" Click="ExportProClicked" />
+                                        <MenuFlyoutItem x:Name="ExportArtistItem" Click="ExportArtistClicked" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
                             <Button x:Name="SaveButton" Click="SaveClicked" Style="{StaticResource AccentButtonStyle}" />
                         </StackPanel>
                     </Grid>

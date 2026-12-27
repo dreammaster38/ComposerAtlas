@@ -37,8 +37,14 @@ Ein bestimmter Stand eines **Moduls**. Ein **Template** kann diesen Stand behalt
 **Spurarchiv**  
 Eine Zusammenstellung exportierter Spuren und ihrer Einstellungen für den Import in ein Cubase-Projekt.
 
+**DAWproject**  
+Ein offenes Austauschformat für DAW-Projekte. Composer Atlas verwendet es für den Export nach Cubase Artist und Elements.
+
+**Exportziel**  
+Die Cubase-Edition, für die exportiert wird. Cubase Pro erhält ein **Spurarchiv**, Cubase Artist und Elements erhalten eine **DAWproject**-Datei.
+
 **Schnellauswahl**  
-Eine durchsuchbare Liste aller Plug-ins und **Patches**, aus der markierte Einträge direkt als **Spurarchiv** ausgegeben oder in das **Template** übernommen werden.
+Eine durchsuchbare Liste aller Plug-ins und **Patches**, aus der markierte Einträge direkt für das **Exportziel** ausgegeben oder in das **Template** übernommen werden.
 
 **Ordnerspur**  
 Eine Spur, die andere Spuren unter einem Namen zusammenfasst.

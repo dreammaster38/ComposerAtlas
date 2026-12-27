@@ -22,6 +22,7 @@ internal static class TemplateFileTests
         CubaseArchiveTests.Run();
         await RoutingTests.RunAsync();
         await InsertTests.RunAsync();
+        DawProjectTests.Run();
         InstrumentPickerTests.Run();
         await TemplateModuleTests.RunAsync();
         await ProductionTests.RunAsync();

@@ -10,6 +10,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using ComposerAtlas.Core;
+using ComposerAtlas.Core.Export;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -97,6 +98,14 @@ public sealed partial class QuickPickDialog : ContentDialog
         RoutingBox.ItemsSource = Enum.GetNames<AutomaticRouting>().Select(name => Text($"QuickPickRouting{name}")).ToArray();
         RoutingBox.SelectedIndex = (int)viewModel.PickerRouting;
         RoutingBox.SelectionChanged += (_, _) => viewModel.PickerRouting = (AutomaticRouting)RoutingBox.SelectedIndex;
+        AutomationProperties.SetName(TargetBox, Text("ExportCubase"));
+        TargetBox.ItemsSource = Enum.GetNames<CubaseExportTarget>().Select(name => Text($"ExportTarget{name}")).ToArray();
+        TargetBox.SelectedIndex = (int)EditorViewModel.ExportTarget;
+        TargetBox.SelectionChanged += (_, _) =>
+        {
+            EditorViewModel.ExportTarget = (CubaseExportTarget)TargetBox.SelectedIndex;
+            UpdateSelection();
+        };
         AutomationProperties.SetName(Categories, Text("QuickPickCategories"));
         AutomationProperties.SetName(Results, Text("AllInstruments"));
         UpdateSelection();
@@ -262,9 +271,9 @@ public sealed partial class QuickPickDialog : ContentDialog
     }
 
     // A combo box opens its list on Enter, even with Ctrl, so the shortcut has to be taken first.
-    private async void RoutingKeyDown(object sender, KeyRoutedEventArgs args)
+    private async void ComboBoxKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key is not Windows.System.VirtualKey.Enter || RoutingBox.IsDropDownOpen
+        if (args.Key is not Windows.System.VirtualKey.Enter || ((ComboBox)sender).IsDropDownOpen
             || !Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Control)
                 .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
             return;
@@ -294,7 +303,7 @@ public sealed partial class QuickPickDialog : ContentDialog
             skipped += " " + Format("QuickPickKontakt", prepared.EmptyKontakt);
         ShowResult(export.Path is null ? InfoBarSeverity.Error : skipped.Length == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning,
             export.Path is null ? Text("QuickPickNothing") : Format("QuickPickCreated", export.Tracks),
-            (export.Path is null ? "" : $"{export.Path}\n{Text("QuickPickImportHint")}") + skipped
+            (export.Path is null ? "" : $"{export.Path}\n{Text(EditorViewModel.ExportTarget == CubaseExportTarget.Artist ? "QuickPickImportHintArtist" : "QuickPickImportHint")}") + skipped
                 + (export.Path is null || prepared.Unrouted == 0 ? "" : " " + Format("QuickPickUnrouted", prepared.Unrouted)));
     });
 

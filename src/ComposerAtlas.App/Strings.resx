@@ -143,7 +143,7 @@
   <data name="RoutingHallPerGroup" xml:space="preserve"><value>Own hall per group</value></data>
   <data name="RoutingHallNeedsGroup" xml:space="preserve"><value>The stereo output has no hall of its own. Choose a group or an existing hall channel.</value></data>
   <data name="RoutingHalls" xml:space="preserve"><value>Edit hall channels…</value></data>
-  <data name="RoutingHallsHelp" xml:space="preserve"><value>Cubase gets each hall channel as an FX channel with REVerence and the chosen program as soon as a track sends to it.</value></data>
+  <data name="RoutingHallsHelp" xml:space="preserve"><value>Cubase gets each hall channel as an FX channel with REVerence and the chosen program as soon as a track sends to it. Exports for Cubase Artist and Elements use RoomWorks SE instead.</value></data>
   <data name="RoutingHallProgram" xml:space="preserve"><value>REVerence program</value></data>
   <data name="RoutingHallName" xml:space="preserve"><value>Hall channel name</value></data>
   <data name="RoutingHallRemove" xml:space="preserve"><value>Remove hall channel</value></data>
@@ -234,7 +234,7 @@
   <data name="ExportReviewBlocked" xml:space="preserve"><value>Blocked</value></data>
   <data name="ExportReviewAdvisory" xml:space="preserve"><value>Notice</value></data>
   <data name="ExportReviewInvalidInstance" xml:space="preserve"><value>The track has no matching plug-in instance.</value></data>
-  <data name="ExportReviewSharedInstance" xml:space="preserve"><value>This archive requires a separate plug-in instance per track.</value></data>
+  <data name="ExportReviewSharedInstance" xml:space="preserve"><value>The export requires a separate plug-in instance per track.</value></data>
   <data name="ExportReviewInvalidMidiChannel" xml:space="preserve"><value>The MIDI channel must be between 1 and 16.</value></data>
   <data name="ExportReviewUnsupportedPatch" xml:space="preserve"><value>This patch needs a native Cubase track archive as its source. {0}</value></data>
   <data name="ExportReviewMissingOpusLibrary" xml:space="preserve"><value>The Hollywood Strings Diamond instrument folder could not be found.</value></data>
@@ -274,7 +274,7 @@
   <data name="QuickPickPlugins" xml:space="preserve"><value>Plug-ins</value></data>
   <data name="QuickPickSelectAll" xml:space="preserve"><value>Select all results</value></data>
   <data name="QuickPickClear" xml:space="preserve"><value>Clear selection</value></data>
-  <data name="QuickPickCreate" xml:space="preserve"><value>Create Cubase XML ({0})</value></data>
+  <data name="QuickPickCreate" xml:space="preserve"><value>Create Cubase file ({0})</value></data>
   <data name="QuickPickAdd" xml:space="preserve"><value>Add to template ({0})</value></data>
   <data name="QuickPickLoading" xml:space="preserve"><value>Loading instruments…</value></data>
   <data name="QuickPickNoResults" xml:space="preserve"><value>No results.</value></data>
@@ -285,7 +285,7 @@
   <data name="QuickPickMissing" xml:space="preserve"><value>File missing</value></data>
   <data name="QuickPickPreparing" xml:space="preserve"><value>Preparing {0} ({1} of {2} done)</value></data>
   <data name="QuickPickFileName" xml:space="preserve"><value>Selection</value></data>
-  <data name="QuickPickCreated" xml:space="preserve"><value>Created Cubase XML with {0} tracks</value></data>
+  <data name="QuickPickCreated" xml:space="preserve"><value>Created Cubase file with {0} tracks</value></data>
   <data name="QuickPickImportHint" xml:space="preserve"><value>In Cubase: File → Import → Track Archive…</value></data>
   <data name="QuickPickSkipped" xml:space="preserve"><value>Skipped: {0}.</value></data>
   <data name="QuickPickNothing" xml:space="preserve"><value>No tracks were created.</value></data>
@@ -319,7 +319,7 @@
   <data name="InsertsMode" xml:space="preserve"><value>Effects of the track</value></data>
   <data name="InsertsChain" xml:space="preserve"><value>Effect chain</value></data>
   <data name="InsertsHelp" xml:space="preserve"><value>The signal passes through the effects from top to bottom.</value></data>
-  <data name="InsertsHallHelp" xml:space="preserve"><value>The effects follow REVerence, from top to bottom.</value></data>
+  <data name="InsertsHallHelp" xml:space="preserve"><value>The effects follow the reverb, from top to bottom.</value></data>
   <data name="InsertsLocked" xml:space="preserve"><value>The effects of this track are locked. Unlock them to make changes.</value></data>
   <data name="InsertsUp" xml:space="preserve"><value>Move up</value></data>
   <data name="InsertsDown" xml:space="preserve"><value>Move down</value></data>
@@ -337,4 +337,17 @@
   <data name="ProductionFieldInserts" xml:space="preserve"><value>Insert effects</value></data>
   <data name="ExportReviewMissingEffect" xml:space="preserve"><value>The insert effect could not be loaded and will be left out. {0}</value></data>
   <data name="ExportReviewUnverifiedEffect" xml:space="preserve"><value>Check that this insert effect is available in the target Cubase installation. {0}</value></data>
+  <data name="ExportTargetPro" xml:space="preserve"><value>Cubase Pro (track archive)</value></data>
+  <data name="ExportTargetArtist" xml:space="preserve"><value>Cubase Artist / Elements (DAWproject)</value></data>
+  <data name="DawProjectFile" xml:space="preserve"><value>DAWproject for Cubase Artist and Elements</value></data>
+  <data name="DawProjectExported" xml:space="preserve"><value>DAWproject saved. In Cubase: File → Import → DAWproject.</value></data>
+  <data name="QuickPickImportHintArtist" xml:space="preserve"><value>In Cubase: File → Import → DAWproject</value></data>
+  <data name="ExportReviewInstrumentNotLoaded" xml:space="preserve"><value>The instrument could not be loaded, so the track cannot be exported for Cubase Artist and Elements. {0}</value></data>
+  <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>Cubase Artist and Elements have no expression maps. The assigned map is left out. {0}</value></data>
+  <data name="ExportReviewMidiChannelOmitted" xml:space="preserve"><value>DAWproject does not store the MIDI channel. Set channel {0} in Cubase.</value></data>
+  <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>Cubase Artist and Elements have no REVerence. The hall channel gets RoomWorks SE with its default setting instead of the program {0}.</value></data>
+  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>Cubase Elements imports only the first 24 of {0} instrument tracks. It leaves out the others and reports this during the import.</value></data>
+  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>The export contains {0} groups. Cubase Elements imports only the first 16 and Cubase Artist the first 32. Tracks of the missing groups go to Stereo Out.</value></data>
+  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>Cubase Elements imports only the first 8 of {0} hall channels.</value></data>
+  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>Cubase Elements loads only 8 of the {0} insert effects on this channel.</value></data>
 </root>
