@@ -2,13 +2,13 @@
 
 Composer Atlas is a Windows app for building reusable Cubase templates. Choose instruments and patches from different vendors, arrange them as tracks, set colors and routing, and export the result as a file that Cubase Pro, Artist or Elements can import.
 
-**You need Cubase Pro, Artist or Elements to import the exported tracks.** The export for Artist and Elements is new. Import and playback were tested in version 15 of both with a small test project. Cubase AI and LE are not supported. See [Cubase compatibility](#cubase-compatibility).
+**You need Cubase Pro, Artist or Elements to import the exported tracks.** The export for Artist and Elements is new. Import and playback were tested in version 15 of both with small projects. Cubase AI and LE are not supported. See [Cubase compatibility](#cubase-compatibility).
 
 Its companion app, [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas), finds the VST3 instruments installed on your computer and makes them available here. See [Working with Plugin Atlas](#working-with-plugin-atlas).
 
 **[Download the latest release](https://github.com/dreammaster38/ComposerAtlas/releases/latest)**
 
-![Template editor with the patch library, eight string tracks and the properties of the selected track](docs/images/editor.png)
+![Template editor with the patch library, eight string tracks, the properties of the selected track and the limits of Cubase Elements](docs/images/editor.png)
 
 ## Contents
 
@@ -24,7 +24,7 @@ Its companion app, [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas),
 
 ## Installation
 
-Composer Atlas runs on 64-bit Windows (x64), version 10 1809 or later. To use an exported template, you need [Cubase Pro, Artist or Elements](#cubase-compatibility) and the instruments it contains. Export was tested with Cubase Pro 15, Opus 1.6.7 and Kontakt 8.15.2.
+Composer Atlas runs on 64-bit Windows (x64), version 10 1809 or later. To use an exported template, you need [Cubase Pro, Artist or Elements](#cubase-compatibility) and the instruments it contains. Export was tested with Cubase Pro, Artist and Elements 15, Opus 1.6.7 and Kontakt 8.15.2.
 
 1. Open the [latest release](https://github.com/dreammaster38/ComposerAtlas/releases/latest).
 2. Download and run `ComposerAtlasApp-win-Setup.exe`. To use the app without installing it, download `ComposerAtlasApp-win-Portable.zip` instead.
@@ -32,7 +32,7 @@ Composer Atlas runs on 64-bit Windows (x64), version 10 1809 or later. To use an
 
 The setup does not need administrator rights and installs to `%LocalAppData%\ComposerAtlasApp`. It is not code-signed, so Windows SmartScreen may show a warning when you start it.
 
-**Updates:** At startup, the installed app looks for a newer release on GitHub and downloads it in the background. You can then restart right away from the bar at the top. Otherwise, the update is installed the next time you open the app.
+**Updates:** At startup, the app looks for a newer release on GitHub and downloads it in the background. This also works in the portable version. You can then restart right away from the bar at the top. Otherwise, the update is installed the next time you open the app.
 
 **Your data:** The catalog and settings are stored in `%LocalAppData%\ComposerAtlas`. They are kept when you uninstall the app.
 
@@ -73,8 +73,8 @@ The export for Cubase Artist and Elements leaves out expression maps, MIDI chann
 | Pro 15 | Tested with track archives |
 | Pro 16 | Not tested yet |
 | Pro 14 and earlier | Not tested |
-| Artist 15 | Import and playback tested with a small DAWproject test project |
-| Elements 15 | Import and playback tested with a small DAWproject test project |
+| Artist 15 | Import and playback tested with small DAWproject files, including one exported by the app |
+| Elements 15 | Import and playback tested with small DAWproject files, including one exported by the app |
 | Artist and Elements, other versions | Not tested yet |
 
 You can build and save templates in Composer Atlas without Cubase, but AI and LE cannot import the exported files. For hall channels in Cubase Pro, the REVerence content supplied with Cubase Pro must be installed.
@@ -153,7 +153,7 @@ Save a group of tracks, such as a string section, as a reusable module (`.cmodul
 
 ### Resources
 
-Set limits for the number of active instruments and for memory use. Composer Atlas warns you when a template exceeds them and suggests tracks to defer. Deferred tracks stay in the template but are left out of the Cubase archive. Memory use can only be estimated if you enter a value per instrument.
+Set limits for the number of active instruments and for memory use. Composer Atlas warns you when a template exceeds them and suggests tracks to defer. Deferred tracks stay in the template but are left out of the Cubase export. Memory use can only be estimated if you enter a value per instrument.
 
 ### Instrument preview
 
@@ -188,7 +188,7 @@ The app is available in English and German, with a light or dark theme or the Wi
 
 ## Limitations
 
-- Cubase is the only supported DAW. Only version 15 has been tested, Artist and Elements only with a small test project. See [Cubase compatibility](#cubase-compatibility).
+- Cubase is the only supported DAW. Only version 15 has been tested, Artist and Elements only with small projects. See [Cubase compatibility](#cubase-compatibility).
 - Of the EastWest Opus libraries, only Hollywood Strings Diamond can be exported.
 - Each track can have one send.
 - Insert effects are added with their default settings. Your own settings are only kept for effects on instrument tracks imported from a Cubase track archive.
@@ -275,7 +275,9 @@ These documents are in German.
 | [Work packages](docs/issues/README.md) | Order, dependencies and acceptance |
 | [Template editor](docs/issues/008-template-editor.md) | Details of the editor and Quick pick |
 | [Cubase export](docs/issues/009-cubase-export.md) | Exchanging tracks with Cubase |
+| [DAWproject export](docs/issues/010-dawproject-export.md) | Export for Cubase Artist and Elements, edition limits |
 | [Opus test log](docs/research/opus.md) | Results and limits of the Cubase tests |
+| [DAWproject test log](docs/research/dawproject.md) | Import tests in Cubase Pro, Artist and Elements |
 | [Development guidelines](AGENTS.md) | How changes are made in this project |
 
 ## License
