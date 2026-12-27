@@ -54,6 +54,9 @@ public sealed record InstrumentTrack(
 {
     [JsonIgnore]
     public string PatchDescription => (Folder is null ? "" : $"[{Folder}] ") + (NativeSource?.PluginName ?? Patch.RelativePath);
+
+    // Read by screen readers.
+    public override string ToString() => $"{Name}, {PatchDescription}";
 }
 
 public sealed record NativeInstrumentSource(string PluginName, string ClassId, string ArchiveEntry)

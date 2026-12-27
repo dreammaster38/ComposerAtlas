@@ -37,6 +37,10 @@ internal static class InstrumentPickerTests
         ];
         Check(InstrumentPicker.Filter(entries, "violins LEG").Single().Patch.Name == "Legato"
             && InstrumentPicker.Filter(entries, "nucleus").Length == 2, "All terms must match name, vendor, library or folder.");
+        Check(entries[2].Patch.ToString() == "Legato, 1st Violins/Long/Legato.oib"
+            && new InstrumentTrack("1", "Solo", "a", 1, entries[2].Patch.Reference, new("#000000", SettingMode.Inherited)).ToString()
+                == "Solo, 1st Violins/Long/Legato.oib"
+            && new InsertEffect("Studio EQ", ClassId).ToString() == "Studio EQ", "Screen readers must read the names of list entries.");
         Check(InstrumentPicker.Vendors(entries).SequenceEqual(["Acme", "Audio Imperia", "EastWest"])
             && InstrumentPicker.Filter(entries, "", "Acme").Length == 2, "Every vendor is one category.");
         var library = InstrumentPicker.Group(entries, PickerGrouping.Library);

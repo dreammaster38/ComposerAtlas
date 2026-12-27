@@ -46,14 +46,15 @@ Bei Spuren aus einem importierten Spurarchiv überträgt DAWproject den Klang un
 | Der Export für Cubase Pro behält REVerence | Automatisiert geprüft |
 | Die Exportprüfung nennt entfallende Eigenschaften | Automatisiert geprüft, Texte am 27.12.2026 in beiden Sprachen in der App gesehen |
 | Artist und Elements haben getrennte Grenzen. Editor und Exportprüfung zählen dieselben Kanäle | Automatisiert geprüft |
-| Editionsabfrage beim ersten Start, Auswahl oben im Fenster und Abgleich mit der Schnellauswahl | Am 27.12.2026 in der App geprüft, die Abfrage in beiden Sprachen. Die Auswahl nimmt den Tastaturfokus an, eine Bedienung nur mit der Tastatur steht aus |
+| Editionsabfrage beim ersten Start, Auswahl oben im Fenster und Abgleich mit der Schnellauswahl | Am 27.12.2026 in der App geprüft, die Abfrage in beiden Sprachen. Abfrage und Auswahl auch nur mit der Tastatur bedient |
 | Änderungen über den Grenzen werden abgelehnt, zu große Templates bleiben bearbeitbar | Automatisiert geprüft |
-| Hinweisdialog beim Hinzufügen, Hinweis in der Schnellauswahl und gesperrter Export über der Spurgrenze | Am 27.12.2026 mit Cubase Elements in der App geprüft: Hinzufügen in beiden Sprachen, Schnellauswahl auf Deutsch, Export auf Englisch |
+| Hinweisdialog beim Hinzufügen, Hinweis in der Schnellauswahl und gesperrter Export über der Spurgrenze | Am 27.12.2026 mit Cubase Elements in der App geprüft: Hinzufügen in beiden Sprachen, Schnellauswahl auf Deutsch, Export auf Englisch. Der Hinweisdialog lässt sich mit Escape schließen, danach steht der Fokus wieder auf der Schaltfläche |
+| Hinweisdialog bei Modul, XML-Import, Aktivieren zurückgestellter Spuren und Wiederherstellen eines Variantenstands | Am 27.12.2026 mit v1.1.0 und Cubase Elements auf Englisch in der App geprüft. Das Template blieb jeweils bei 20 Spuren |
 | Grenzanzeige, Hallkanäle und Expression Maps richten sich nach der Edition | Am 27.12.2026 in der App geprüft: Hinweis bei 25 von 24 Spuren, höchstens 8 Hallkanäle, Map-Zuordnung nur mit Cubase Pro |
 | Hinzufügen von Insert-Effekten bis zur Grenze der Edition | Hinweistext in der App gesehen, Sperre offen, da das Plugin-Atlas-Inventar keine Effekte enthielt |
 | Frühere Zielauswahl im Exportmenü und Schnellauswahl in Deutsch und Englisch | Am 27.12.2026 in der App geprüft. Beide Auswahlfelder nehmen den Tastaturfokus an, eine Bedienung nur mit der Tastatur steht aus |
 | Opus und Retrologue nehmen die Presets einer von der App erzeugten Datei an | Am 27.12.2026 im VST3-Prozess geprüft |
-| Speichern über **Cubase-Export…** mit Dateidialog | Offen |
+| Speichern über **Cubase-Export…** mit Dateidialog | Am 27.12.2026 mit v1.1.0 und Cubase Elements geprüft. Die Datei enthält alle 20 Opus-Spuren mit je einem Plug-in-Zustand, ohne Gruppen und Hallkanäle |
 | Von der App erzeugte Datei ohne MIDI-Parts in Cubase Pro importieren | Am 27.12.2026 geprüft. Alle Spuren sind genau einmal vorhanden: Ordner mit zwei Opus-Spuren, eine weitere Opus-Spur, Retrologue, zwei Hallkanäle und zwei Gruppen, mit den vorgegebenen Farben |
 | Routing und Hall-Effekt dieser Datei in Cubase Pro | Am 27.12.2026 per Screenshot der MixConsole geprüft. Ausgänge, Sends mit −14 dB und RoomWorks SE auf beiden Hallkanälen stimmen |
 | Klang dieser Datei in Cubase Pro | Offen. In der [Testdatei C](../research/dawproject.md#lauf-c) mit derselben Struktur sind beide Instrumente hörbar |

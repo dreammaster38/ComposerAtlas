@@ -13,7 +13,11 @@ namespace ComposerAtlas.Core;
 /// </summary>
 public sealed record InsertEffect(string PluginName, string ClassId,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    string? State = null);
+    string? State = null)
+{
+    // Read by screen readers.
+    public override string ToString() => PluginName;
+}
 
 /// <summary>The insert effects of one channel in signal order. Two chains with the same effects are equal.</summary>
 public sealed record InsertChain(IReadOnlyList<InsertEffect> Effects)

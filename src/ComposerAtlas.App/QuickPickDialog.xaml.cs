@@ -33,6 +33,9 @@ public sealed partial class PickerCategory(string? vendor, string name) : INotif
         get => count;
         set { count = value; PropertyChanged?.Invoke(this, new(nameof(Count))); }
     }
+
+    // Read by screen readers.
+    public override string ToString() => $"{Name} ({Count})";
 }
 
 public sealed partial class PickerRow(string title, string detail, string key, bool expanded, IReadOnlyList<PickerEntry> entries, bool isHeader)
@@ -53,6 +56,9 @@ public sealed partial class PickerRow(string title, string detail, string key, b
     public double TextOpacity => Enabled ? 1 : 0.55;
     public string Chevron => !IsHeader ? "" : Expanded ? "\uE70D" : "\uE76C";
     public Visibility DetailVisibility => Detail.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+
+    // Read by screen readers.
+    public override string ToString() => Detail.Length == 0 ? Title : $"{Title}, {Detail}";
 
     public void Refresh(PickerSelectionSet selection)
     {

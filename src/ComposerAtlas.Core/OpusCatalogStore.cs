@@ -14,6 +14,9 @@ public sealed record StoredPatch(string Name, PatchReference Reference, bool Fav
     string? NativePluginName = null, bool HasBoundState = false, string? CatalogDetail = null)
 {
     public string Description => CatalogDetail ?? NativePluginName ?? Reference.RelativePath;
+
+    // Read by screen readers.
+    public override string ToString() => $"{Name}, {Description}";
 }
 
 public sealed partial class OpusCatalogStore : IDisposable

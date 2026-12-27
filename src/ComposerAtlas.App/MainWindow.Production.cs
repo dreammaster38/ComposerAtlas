@@ -265,5 +265,8 @@ public sealed partial class MainWindow
         _ => FormatModuleValue(value)
     };
 
-    private sealed record RevisionChoice(string? VariantId, ProductionRevision Revision, string Label);
+    private sealed record RevisionChoice(string? VariantId, ProductionRevision Revision, string Label)
+    {
+        public override string ToString() => Label;
+    }
 }

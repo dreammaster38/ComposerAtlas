@@ -225,5 +225,8 @@ public sealed partial class MainWindow
         _ => null
     };
 
-    private sealed record PreviewDevice(string Name, string? Id);
+    private sealed record PreviewDevice(string Name, string? Id)
+    {
+        public override string ToString() => Name;
+    }
 }

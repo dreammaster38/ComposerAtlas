@@ -298,7 +298,10 @@ public sealed partial class MainWindow
         };
     }
 
-    private sealed record HallOption(string Label, HallChoice Choice);
+    private sealed record HallOption(string Label, HallChoice Choice)
+    {
+        public override string ToString() => Label;
+    }
 
     private static NumberBox HallLevelBox(decimal value) => new()
     {
