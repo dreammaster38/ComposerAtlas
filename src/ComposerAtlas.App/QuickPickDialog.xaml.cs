@@ -343,6 +343,7 @@ public sealed partial class QuickPickDialog : ContentDialog
         {
             var chosen = InstrumentPicker.Group(entries.Where(entry => selection.Contains(entry)), PickerGrouping.Library)
                 .SelectMany(group => group.Entries).ToArray();
+            viewModel.CheckSelectionSize(chosen.Length, direct);
             BusyBar.Maximum = chosen.Length;
             BusyBar.Value = 0;
             BusyText.Text = "";
@@ -357,6 +358,12 @@ public sealed partial class QuickPickDialog : ContentDialog
             await finish(prepared);
         }
         catch (OperationCanceledException) when (closing.IsCancellationRequested) { }
+        catch (CubaseLimitException error)
+        {
+            exportedFile = null;
+            ShowResult(InfoBarSeverity.Error, Format("LimitTitle", EditorViewModel.EditionName),
+                MainWindow.LimitText(error.Issues) + " " + Text("LimitSelection"));
+        }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException
             or Microsoft.Data.Sqlite.SqliteException or System.Xml.XmlException)
         {

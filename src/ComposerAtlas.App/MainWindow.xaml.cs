@@ -235,7 +235,9 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            var id = viewModel.AddCatalogTracks(patches);
+            var id = "";
+            if (!TryChange(() => id = viewModel.AddCatalogTracks(patches)))
+                return;
             RenderTracks(id);
             Tracks.ScrollIntoView(Tracks.SelectedItem);
         }
@@ -368,7 +370,8 @@ public sealed partial class MainWindow : Window
         }
         var colorSetting = track.Color.Mode == SettingMode.Locked ? track.Color
             : new Setting<string>(color.ToUpperInvariant(), (SettingMode)ColorModeBox.SelectedIndex);
-        viewModel.Editor.UpdateTrack(track.Id, NameBox.Text, (int)midi, colorSetting, ReadProductionFields(track));
+        if (!TryChange(() => viewModel.Editor.UpdateTrack(track.Id, NameBox.Text, (int)midi, colorSetting, ReadProductionFields(track))))
+            return;
         Status.Text = "";
         RenderTracks(track.Id);
     }
@@ -560,6 +563,7 @@ public sealed partial class MainWindow : Window
             return;
         fileOperation = true;
         try { await action(); }
+        catch (CubaseLimitException error) { await ShowLimitDialogAsync(error); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException
             or System.Text.Json.JsonException or ArgumentException or System.Runtime.InteropServices.COMException
             or InvalidDataException or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException or System.Xml.XmlException)

@@ -132,4 +132,5 @@
   <data name="Unlock the insert effects before changing them." xml:space="preserve"><value>Entsperre die Insert-Effekte, bevor du sie änderst.</value></data>
   <data name="The stored state of the insert effect {0} is invalid." xml:space="preserve"><value>Der gespeicherte Zustand des Insert-Effekts {0} ist ungültig.</value></data>
   <data name="The VST3 effect has no usable audio input or output." xml:space="preserve"><value>Der VST3-Effekt hat keinen nutzbaren Audioeingang oder -ausgang.</value></data>
+  <data name="The limits of the Cubase edition are exceeded." xml:space="preserve"><value>Die Grenzen der Cubase-Edition sind überschritten.</value></data>
 </root>

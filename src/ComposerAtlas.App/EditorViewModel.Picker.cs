@@ -129,6 +129,8 @@ internal sealed partial class EditorViewModel
         var target = ExportTarget;
         var extension = target == CubaseExportTarget.Pro ? "xml" : "dawproject";
         var review = await ReviewCubaseExportAsync(selection.Template, target);
+        if (review.ExceedsLimits)
+            throw new CubaseLimitException(review.Issues.Where(issue => issue.ExceedsLimit).ToArray());
         var ready = review.ReadyTemplate.Tracks.Select(track => track.Id).ToHashSet(StringComparer.Ordinal);
         skipped.AddRange(selection.Template.Tracks.Where(track => !ready.Contains(track.Id)).Select(track => track.Name));
         if (ready.Count == 0)
@@ -139,6 +141,16 @@ internal sealed partial class EditorViewModel
             path = Path.Combine(folder, $"{selection.Template.Name} ({number}).{extension}");
         await ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, path, target, package: false, german);
         return new(path, ready.Count, skipped);
+    }
+
+    /// <summary>Checks the number of tracks before instruments are loaded, which can take minutes.</summary>
+    public void CheckSelectionSize(int count, bool direct)
+    {
+        var limits = CubaseLimits.For(ExportTarget);
+        var tracks = count + (direct ? 0 : CubaseChannelUsage.Of(Editor.Current).Tracks);
+        var issues = new CubaseChannelUsage(tracks, 0, 0, []).Exceeded(limits, Editor.Current.Name);
+        if (issues.Count != 0)
+            throw new CubaseLimitException(issues);
     }
 
     private static InstrumentTrack[] AssignColors(IReadOnlyList<InstrumentTrack> added, IReadOnlyList<InstrumentTrack> existing)

@@ -66,7 +66,7 @@ Source: [Steinberg's edition comparison](https://www.steinberg.net/cubase/compar
 
 Steinberg does not list DAWproject for Cubase Elements 16, but Cubase Elements 15 imported our test file. Try a small export first if you use Elements 16.
 
-The export for Cubase Artist and Elements leaves out expression maps, MIDI channels and the chosen REVerence program. Elements is also limited to 24 instrument tracks, 16 groups, 8 FX channels and 8 inserts per channel, and Artist to 32 groups. Cubase leaves out everything above these limits and may show a message for each item. Tracks of a missing group go to Stereo Out. **Check export…** lists what is affected.
+The export for Cubase Artist and Elements leaves out expression maps, MIDI channels and the chosen REVerence program. Elements is also limited to 24 instrument tracks, 16 groups, 8 FX channels and 8 inserts per channel, and Artist to 32 groups. Composer Atlas does not let you add more than that, because Cubase would leave it out and show a message for each item. A larger template, for example one made for Cubase Pro, can be opened and reduced but not exported until it fits. Deferred tracks do not count.
 
 | Cubase version | Status |
 | --- | --- |
@@ -135,7 +135,7 @@ Insert effects are applied from top to bottom:
 - Exports Cubase track archives (XML) with instruments, track colors, folders, groups, hall channels, send levels, insert effects and expression maps.
 - Exports DAWproject files for Cubase Artist and Elements with the same instruments, folders, groups, sends and insert effects.
 - Matches track colors to the Cubase palette in track archives.
-- Follows your Cubase edition: shows its track, group and hall channel limits while you edit, and limits the number of insert effects.
+- Follows your Cubase edition: shows its track, group and hall channel limits while you edit and rejects changes that would exceed them.
 - Checks the template before export. **Check export…** lists problems such as missing patches or plug-ins, and you can export only the tracks that are ready.
 - Loads instruments in a separate process to save their sound in the archive. The first time, a Nucleus patch takes about 20 to 40 seconds. After that, it comes from the local catalog.
 - Creates a setup package with instructions if an instrument cannot be loaded automatically. This is only available for Cubase Pro.

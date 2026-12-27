@@ -29,6 +29,10 @@ public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind K
         or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.TooManyTracks
         or CubaseExportIssueKind.TooManyGroups or CubaseExportIssueKind.TooManyHalls or CubaseExportIssueKind.TooManyInserts);
 
+    /// <summary>Concerns the whole template. The file is not written until it fits the edition.</summary>
+    public bool ExceedsLimit => Kind is CubaseExportIssueKind.TooManyTracks or CubaseExportIssueKind.TooManyGroups
+        or CubaseExportIssueKind.TooManyHalls or CubaseExportIssueKind.TooManyInserts;
+
     /// <summary>
     /// Whether the export has to stop for this issue. The editor already shows what the chosen edition replaces or leaves out.
     /// </summary>
@@ -40,6 +44,7 @@ public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<Cu
     int RequestedTracks, string? OpusLibraryRoot)
 {
     public bool HasBlockedTracks => ReadyTemplate.Tracks.Count != RequestedTracks;
+    public bool ExceedsLimits => Issues.Any(issue => issue.ExceedsLimit);
 }
 
 public static class CubaseExportValidation
@@ -168,21 +173,7 @@ public static class CubaseExportValidation
             foreach (var hall in result.Tracks.Select(track => TrackRouting.ActiveHall(result, track)).OfType<HallChannel>().DistinctBy(hall => hall.Id))
                 issues.Add(new(hall.Name, CubaseExportIssueKind.ReverbReplaced, hall.Program));
         }
-        var usage = CubaseChannelUsage.OfExported(result);
-        var limits = CubaseLimits.For(target);
-        CheckLimit(CubaseExportIssueKind.TooManyTracks, usage.Tracks, limits.Tracks);
-        CheckLimit(CubaseExportIssueKind.TooManyGroups, usage.Groups, limits.Groups);
-        CheckLimit(CubaseExportIssueKind.TooManyHalls, usage.Halls, limits.Halls);
-        foreach (var (channel, count) in usage.InsertsAbove(limits))
-            issues.Add(new(channel, CubaseExportIssueKind.TooManyInserts, Number(count), limits.Inserts));
+        issues.AddRange(CubaseChannelUsage.OfExported(result).Exceeded(CubaseLimits.For(target), template.Name));
         return new(result, issues.AsReadOnly(), exportable.Tracks.Count, opusLibraryRoot);
-
-        void CheckLimit(CubaseExportIssueKind kind, int count, int? limit)
-        {
-            if (count > limit)
-                issues.Add(new(template.Name, kind, Number(count), limit));
-        }
-
-        static string Number(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 }

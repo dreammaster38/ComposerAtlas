@@ -76,9 +76,10 @@ public sealed partial class MainWindow
         Add("EditionTracks", usage.Tracks, limits.Tracks);
         Add("EditionGroups", usage.Groups, limits.Groups);
         Add("EditionHalls", usage.Halls, limits.Halls);
-        if (usage.InsertsAbove(limits).Select(item => item.Channel).ToArray() is { Length: > 0 } channels)
+        var issues = usage.Exceeded(limits, viewModel.Editor.Current.Name);
+        if (issues.Where(issue => issue.Kind == CubaseExportIssueKind.TooManyInserts).Select(issue => issue.TrackName).ToArray() is { Length: > 0 } channels)
             parts.Add(Format("EditionInserts", string.Join(", ", channels)));
-        var exceeded = usage.Exceeds(limits);
+        var exceeded = issues.Count != 0;
         if (exceeded)
             parts.Add(Text("EditionExceeded"));
         EditionSummary.Text = $"{EditorViewModel.EditionName}: {string.Join(" · ", parts)}";

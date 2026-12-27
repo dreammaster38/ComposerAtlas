@@ -13,7 +13,7 @@ namespace ComposerAtlas.Core.Export;
 public enum CubaseExportTarget { Pro, Artist, Elements }
 
 /// <summary>
-/// The channels that an edition imports. Cubase leaves out everything above and shows a message for each item. Null means no known limit.
+/// The channels that an edition imports. Cubase would leave out everything above and show a message for each item. Null means no known limit.
 /// </summary>
 public sealed record CubaseLimits(int? Tracks, int? Groups, int? Halls, int Inserts)
 {
@@ -49,8 +49,49 @@ public sealed record CubaseChannelUsage(int Tracks, int Groups, int Halls, IRead
         ]);
     }
 
-    public IEnumerable<(string Channel, int Count)> InsertsAbove(CubaseLimits limits) => Inserts.Where(item => item.Count > limits.Inserts);
+    /// <summary>One issue for each limit that is exceeded, and for each channel with too many inserts.</summary>
+    public IReadOnlyList<CubaseExportIssue> Exceeded(CubaseLimits limits, string templateName)
+    {
+        var issues = new List<CubaseExportIssue>();
+        Add(templateName, CubaseExportIssueKind.TooManyTracks, Tracks, limits.Tracks);
+        Add(templateName, CubaseExportIssueKind.TooManyGroups, Groups, limits.Groups);
+        Add(templateName, CubaseExportIssueKind.TooManyHalls, Halls, limits.Halls);
+        foreach (var (channel, count) in Inserts)
+            Add(channel, CubaseExportIssueKind.TooManyInserts, count, limits.Inserts);
+        return issues;
 
-    public bool Exceeds(CubaseLimits limits) => Tracks > limits.Tracks || Groups > limits.Groups || Halls > limits.Halls
-        || InsertsAbove(limits).Any();
+        void Add(string name, CubaseExportIssueKind kind, int count, int? limit)
+        {
+            if (count > limit)
+                issues.Add(new(name, kind, count.ToString(System.Globalization.CultureInfo.InvariantCulture), limit));
+        }
+    }
+
+    /// <summary>
+    /// Rejects a change that goes above a limit, or further above it. A template that is already too large can still be edited and reduced.
+    /// </summary>
+    public static void CheckChange(Template current, Template next, CubaseLimits limits)
+    {
+        var (before, after) = (Of(current), Of(next));
+        var issues = after.Exceeded(limits, next.Name).Where(issue => after.Excess(issue.Kind, limits) > before.Excess(issue.Kind, limits)).ToArray();
+        if (issues.Length != 0)
+            throw new CubaseLimitException(issues);
+    }
+
+    private int Excess(CubaseExportIssueKind kind, CubaseLimits limits) => kind switch
+    {
+        CubaseExportIssueKind.TooManyTracks => Above(Tracks, limits.Tracks),
+        CubaseExportIssueKind.TooManyGroups => Above(Groups, limits.Groups),
+        CubaseExportIssueKind.TooManyHalls => Above(Halls, limits.Halls),
+        _ => Inserts.Sum(item => Above(item.Count, limits.Inserts))
+    };
+
+    private static int Above(int count, int? limit) => limit is { } most ? Math.Max(0, count - most) : 0;
+}
+
+/// <summary>The template would exceed the limits of the chosen Cubase edition.</summary>
+public sealed class CubaseLimitException(IReadOnlyList<CubaseExportIssue> issues)
+    : InvalidOperationException("The limits of the Cubase edition are exceeded.")
+{
+    public IReadOnlyList<CubaseExportIssue> Issues { get; } = issues;
 }

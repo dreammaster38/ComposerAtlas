@@ -343,10 +343,10 @@
   <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>{2} has no expression maps. The assigned map is left out. {0}</value></data>
   <data name="ExportReviewMidiChannelOmitted" xml:space="preserve"><value>DAWproject does not store the MIDI channel. Set channel {0} in Cubase.</value></data>
   <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>{2} has no REVerence. The hall channel gets RoomWorks SE with its default setting instead of the program {0}.</value></data>
-  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>{2} imports only the first {1} of {0} instrument tracks. It leaves out the others and reports this during the import.</value></data>
-  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>{2} imports only the first {1} of {0} groups. Tracks of the missing groups go to Stereo Out.</value></data>
-  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>{2} imports only the first {1} of {0} hall channels.</value></data>
-  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>{2} loads only {1} of the {0} insert effects on this channel.</value></data>
+  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>{2} allows at most {1} instrument tracks, but {0} would be needed.</value></data>
+  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>{2} allows at most {1} groups, but {0} would be needed.</value></data>
+  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>{2} allows at most {1} hall channels, but {0} would be needed.</value></data>
+  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>{2} allows at most {1} insert effects per channel, but {0} would be needed. The reverb counts as one.</value></data>
   <data name="QuickPickImportHintDawProject" xml:space="preserve"><value>In Cubase: File → Import → DAWproject</value></data>
   <data name="Edition" xml:space="preserve"><value>Cubase edition</value></data>
   <data name="EditionTitle" xml:space="preserve"><value>Which Cubase edition do you use?</value></data>
@@ -361,4 +361,8 @@
   <data name="EditionHallLimit" xml:space="preserve"><value>{0} imports at most {1} hall channels.</value></data>
   <data name="EditionInsertLimit" xml:space="preserve"><value>{0} allows at most {1} effects here.</value></data>
   <data name="RoutingHallsHelpDawProject" xml:space="preserve"><value>{0} gets each hall channel as an FX channel with RoomWorks SE as soon as a track sends to it. REVerence programs are only available in Cubase Pro.</value></data>
+  <data name="LimitTitle" xml:space="preserve"><value>Limit of {0} reached</value></data>
+  <data name="LimitUnchanged" xml:space="preserve"><value>The template stays as it is. To make room, remove tracks or defer them under “Resources”.</value></data>
+  <data name="LimitSelection" xml:space="preserve"><value>Reduce the selection or change the routing.</value></data>
+  <data name="LimitExport" xml:space="preserve"><value>The template exceeds the limits of the edition and cannot be exported like this. Remove items or defer tracks under “Resources”.</value></data>
 </root>

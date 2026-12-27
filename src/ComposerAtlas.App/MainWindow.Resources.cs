@@ -85,8 +85,8 @@ public sealed partial class MainWindow
     {
         if (fileOperation)
             return;
-        viewModel.Editor.SetInstanceDeferred(Tracks.SelectedItems.OfType<InstrumentTrack>().Select(track => track.Id), deferred);
-        RenderTracks(SelectedTrack?.Id);
+        if (TryChange(() => viewModel.Editor.SetInstanceDeferred(Tracks.SelectedItems.OfType<InstrumentTrack>().Select(track => track.Id), deferred)))
+            RenderTracks(SelectedTrack?.Id);
     }
 
     private async Task<Template?> ResourceExportSnapshotAsync(Template snapshot)

@@ -202,7 +202,10 @@ internal sealed partial class EditorViewModel
 
     private void ReplaceDocument(Template template, string? path)
     {
-        Editor = new TemplateEditor(template);
+        Editor = new TemplateEditor(template)
+        {
+            BeforeChange = (current, next) => CubaseChannelUsage.CheckChange(current, next, CubaseLimits.For(ExportTarget))
+        };
         Saved = template;
         FilePath = path;
     }
