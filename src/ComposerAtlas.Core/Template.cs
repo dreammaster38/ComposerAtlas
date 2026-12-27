@@ -19,7 +19,10 @@ public sealed record Template(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     ResourceBudget? Budget = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<HallChannel>? Halls = null);
+    IReadOnlyList<HallChannel>? Halls = null,
+    // Only groups with settings of their own are listed.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<GroupChannel>? Groups = null);
 
 public sealed record InstrumentInstance(string Id, string PluginId);
 
@@ -45,7 +48,9 @@ public sealed record InstrumentTrack(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     NativeInstrumentSource? NativeSource = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? Folder = null)
+    string? Folder = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    Setting<InsertChain>? Inserts = null)
 {
     [JsonIgnore]
     public string PatchDescription => (Folder is null ? "" : $"[{Folder}] ") + (NativeSource?.PluginName ?? Patch.RelativePath);

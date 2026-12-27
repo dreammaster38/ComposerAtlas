@@ -6,7 +6,7 @@ Composer Atlas speichert den Katalog standardmäßig in `%LOCALAPPDATA%\Composer
 
 ## Favoriten und eigene Einträge
 
-Die folgenden Befehle laufen aus dem Verzeichnis `Cubase`. Verwende für einen Favoriten den relativen Pfad aus den Suchergebnissen.
+Die folgenden Befehle laufen aus dem Projektordner. Verwende für einen Favoriten den relativen Pfad aus den Suchergebnissen.
 
 ```powershell
 dotnet run --project src/ComposerAtlas.Cli -- catalog --favorite '1st Violins/02 Short/1st Violins Stac RRx14.oib' --favorites
@@ -32,7 +32,7 @@ Wiederholtes Speichern derselben Aufnahme unter demselben Namen und MIDI-Kanal v
 
 ## Nucleus und Plugin Atlas
 
-Plugin Atlas veröffentlicht nach einer Ordneranalyse die gefundenen VST3-Instrumente im versionierten, lokalen Inventar `%LOCALAPPDATA%/PluginAtlas/instrument-inventory.json`. Composer Atlas liest dieses Inventar unter **Plugin Atlas · VST3** und aktualisiert die Ansicht nach einem Wechsel zurück zu Composer Atlas oder mit **Aktualisieren**. Sampler werden als VST3-Instrumente geführt. Welche Bibliotheks-Patches darin verfügbar sind, liefert jeweils der Bibliotheksadapter.
+Plugin Atlas veröffentlicht nach einer Ordneranalyse die gefundenen VST3-Instrumente und VST3-Effekte im versionierten, lokalen Inventar `%LOCALAPPDATA%/PluginAtlas/instrument-inventory.json`. Composer Atlas liest dieses Inventar unter **Plugin Atlas · VST3** und aktualisiert die Ansicht nach einem Wechsel zurück zu Composer Atlas oder mit **Aktualisieren**. Sampler werden als VST3-Instrumente geführt. Welche Bibliotheks-Patches darin verfügbar sind, liefert jeweils der Bibliotheksadapter.
 
 Im Bibliotheksmenü **Audio Imperia · Nucleus** auswählen. Composer Atlas liest die installierten `.nki`-Instrumente der registrierten Nucleus-Bibliothek. Der integrierte Plugin-Atlas-Scanner identifiziert Kontakt 8 und Opus aus der Oberfläche. **Alle Instrumente** durchsucht das Plugin-Atlas-Inventar, Nucleus, die Opus-Bibliothek, Retrologue und eigene VST3-Presets gemeinsam. Mehrere Einträge mit Strg oder Umschalt markieren und über **Spuren hinzufügen** übernehmen oder zusammen in die Spurliste ziehen. Eine Aktion **Rückgängig** entfernt die gesamte Hinzufügung.
 

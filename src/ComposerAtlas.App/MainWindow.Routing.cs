@@ -23,6 +23,7 @@ public sealed partial class MainWindow
         TrackRoutingItem.Content = Text("RoutingTrack");
         HallChannelsItem.Content = Text("RoutingHalls");
         ExpressionMapItem.Content = Text("RoutingMap");
+        InsertsItem.Content = Text("Inserts");
     }
 
     private void RenderRoutingFields(InstrumentTrack track)
@@ -31,6 +32,8 @@ public sealed partial class MainWindow
         RoutingSummary.Text = track.Send is { } send
             ? Format("RoutingSummary", destination, HallName(send.TargetId), send.Level.Value)
             : Format("RoutingOutputSummary", destination);
+        InsertSummary.Text = Format("InsertsSummary", track.Inserts is { Value.Effects.Count: > 0 } inserts
+            ? inserts.Value.ToString() : Text("InsertsNone"));
         var mapName = track.Articulations?.Map?.Name ?? Text("RoutingMapNone");
         MapSummary.Text = Format("RoutingMapSummary", mapName);
         if (track.Articulations?.Missing() is { Count: > 0 } missing)
@@ -82,7 +85,7 @@ public sealed partial class MainWindow
         var fields = new StackPanel { Spacing = 8, Children = { groupBox, groupMode, hallBox, level, hallMode } };
         var dialog = ProductionDialog(Text("RoutingTrack"), Scrollable(fields), Text("Apply"));
         if (groupLocked || sendLocked)
-            dialog.SecondaryButtonText = Text("Unlock");
+            OfferUnlock(dialog);
         string? group = null;
         CheckBeforeClosing(dialog, () =>
         {
@@ -106,14 +109,14 @@ public sealed partial class MainWindow
     private async void HallChannelsClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
     {
         var rows = new StackPanel { Spacing = 10 };
-        var entries = new List<(string Id, TextBox Name, ComboBox Program)>();
+        var entries = new List<(HallChannel Hall, TextBox Name, ComboBox Program)>();
         void Add(HallChannel hall, bool focus)
         {
             var name = new TextBox { Header = Text("RoutingHallName"), Text = hall.Name, MaxLength = TrackRouting.MaxNameLength };
             var program = new ComboBox { Header = Text("RoutingHallProgram"), ItemsSource = CubaseHallPrograms.Names,
                 SelectedItem = hall.Program, HorizontalAlignment = HorizontalAlignment.Stretch };
             var row = new StackPanel { Spacing = 6, Children = { TwoColumns(name, program) } };
-            var entry = (hall.Id, name, program);
+            var entry = (hall, name, program);
             entries.Add(entry);
             if (viewModel.Editor.IsHallUsed(hall.Id))
                 row.Children.Add(ComparisonText(Text("RoutingHallUsed")));
@@ -142,7 +145,8 @@ public sealed partial class MainWindow
         HallChannel[] halls = [];
         CheckBeforeClosing(dialog, () =>
         {
-            halls = entries.Select(entry => new HallChannel(entry.Id, entry.Name.Text.Trim(), (string)entry.Program.SelectedItem)).ToArray();
+            halls = entries.Select(entry => entry.Hall with
+                { Name = entry.Name.Text.Trim(), Program = (string)entry.Program.SelectedItem }).ToArray();
             if (halls.Any(hall => hall.Name.Length == 0)
                 || halls.DistinctBy(hall => hall.Name, StringComparer.OrdinalIgnoreCase).Count() != halls.Length)
                 throw new InvalidDataException(Text("RoutingHallNames"));
@@ -253,6 +257,13 @@ public sealed partial class MainWindow
     {
         fields.Padding = new Thickness(0, 0, 16, 0);
         return new() { Content = fields };
+    }
+
+    private void OfferUnlock(ContentDialog dialog)
+    {
+        dialog.SecondaryButtonText = Text("UnlockSettings");
+        // The default width cuts off the German labels of three buttons.
+        dialog.Resources["ContentDialogMinWidth"] = dialog.Resources["ContentDialogMaxWidth"] = 620d;
     }
 
     /// <summary>Keeps the dialog open and shows the reason while its input is invalid.</summary>

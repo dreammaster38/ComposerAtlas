@@ -12,18 +12,21 @@ using ComposerAtlas.Core.Export;
 
 namespace ComposerAtlas.App;
 
-/// <summary>Reads the state of an installed VST3 instrument in a separate process.</summary>
+/// <summary>Reads the state of an installed VST3 plug-in in a separate process.</summary>
 internal static class Vst3StateCapture
 {
     public static Task<CapturedVst3State> CaptureAsync(string module, string classId, string? preset, CancellationToken cancellation) =>
         CaptureAsync(module, classId, preset is null ? "default" : "preset", preset ?? "", TimeSpan.FromSeconds(60), cancellation);
+
+    public static Task<CapturedVst3State> CaptureEffectAsync(string module, string classId, CancellationToken cancellation) =>
+        CaptureAsync(module, classId, "default", "", TimeSpan.FromSeconds(60), cancellation, effect: true);
 
     /// <summary>Loads a patch file that the plug-in only accepts by drag and drop, in an editor outside the desktop.</summary>
     public static Task<CapturedVst3State> CapturePatchAsync(string module, string classId, string patchFile, CancellationToken cancellation) =>
         CaptureAsync(module, classId, "drop", patchFile, TimeSpan.FromMinutes(4), cancellation);
 
     private static async Task<CapturedVst3State> CaptureAsync(string module, string classId, string mode, string input, TimeSpan limit,
-        CancellationToken cancellation)
+        CancellationToken cancellation, bool effect = false)
     {
         var executable = Path.Combine(AppContext.BaseDirectory, "ComposerAtlas.Preview.exe");
         if (!File.Exists(executable) || !Path.Exists(module))
@@ -51,7 +54,7 @@ internal static class Vst3StateCapture
                 if (!lines.Contains("READY"))
                     throw new InvalidOperationException((await errors).Trim());
                 return CapturedVst3State.Parse(lines, await File.ReadAllBytesAsync(target + ".component", cancellation),
-                    await File.ReadAllBytesAsync(target + ".controller", cancellation));
+                    await File.ReadAllBytesAsync(target + ".controller", cancellation), effect);
             }
             catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
             {

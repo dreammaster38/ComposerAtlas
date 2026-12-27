@@ -1,5 +1,7 @@
 # 008 – Opus-Spuren im WinUI-Editor zusammenstellen
 
+**Stand** Umgesetzt, Abnahme offen. Die [Abnahmekriterien](#abnahme) nennen die fehlenden Prüfungen.
+
 Das Menü am linken Rand enthält Schnellauswahl, Neu, Öffnen, Export prüfen sowie Untermenüs für Module, Varianten, Routing und Ressourcen. Unten im Menü öffnet **Einstellungen** die Auswahl für Sprache (Wie System, Deutsch, English) und Design (Wie System, Hell, Dunkel). Beides wirkt sofort und gilt auch beim nächsten Start. Eingebaute Beschriftungen von Windows-Bedienelementen, etwa in der Farbpalette, wechseln erst beim nächsten Start. Speichern, Importieren, Exportieren, Rückgängig und Wiederholen stehen als Schaltflächen oben. In schmalen Fenstern klappt das Menü auf Symbole ein.
 
 Der Editor zeigt links die SQLite-Patch-Bibliothek mit Suche und Favoritenfilter. Bei **Alle Instrumente**, Plugin Atlas und den eigenen Presets grenzt eine Herstellerauswahl mit Trefferzahl die Liste ein. Die Hersteller entsprechen denen der Schnellauswahl. Die Patches stehen wie dort in aufklappbaren Gruppen, Opus- und Nucleus-Patches je Library-Ordner, Plug-ins je Hersteller. Bei mehr als 200 Treffern sind Patch-Gruppen anfangs zugeklappt. Ein Klick, Eingabe- oder Leertaste klappen eine Gruppe um, Pfeil rechts öffnet und Pfeil links schließt sie. Der Editor zeigt mittig die Spuren mit einem Streifen in ihrer Farbe und rechts die Eigenschaften einer ausgewählten Spur. Per Schaltfläche, Doppelklick, Eingabetaste oder Drag-and-drop lässt sich aus einem Patch eine Instrumentenspur mit eigener Opus-Instanz anlegen. Mehrfach ausgewählte Spuren lassen sich gemeinsam entfernen.
@@ -8,7 +10,7 @@ Spurname, MIDI-Kanal, Farbe und ihr Einstellungszustand werden über **Änderung
 
 ## Start
 
-Aus dem Ordner `Cubase` unter Windows mit dem .NET 11 SDK ausführen.
+Aus dem Projektordner unter Windows mit dem .NET 11 SDK ausführen.
 
 ```powershell
 dotnet run --project src/ComposerAtlas.App/ComposerAtlas.App.csproj -p:Platform=x64
@@ -47,6 +49,19 @@ Plug-ins werden im Standardzustand übernommen, außer es wurde eine Cubase-Spur
 
 Der gesamte Import oder Versionswechsel lässt sich in einem Schritt rückgängig machen. Nach **Abbrechen** bleiben die Spuren und der Änderungsverlauf unverändert. Die `.ctemplate`-Datei speichert die Modulzugehörigkeit für spätere Vergleiche. Die referenzierten Opus-Patches müssen auf dem Zielrechner installiert sein.
 
+## Insert-Effekte
+
+1. Eine Spur auswählen und **Routing → Insert-Effekte…** öffnen. Unter **Kanal** stehen die ausgewählte Spur, alle Gruppen und alle Hallkanäle.
+2. Einen Effekt nach Name oder Hersteller suchen und mit **Hinzufügen**, Doppelklick oder der Eingabetaste anhängen. Die Liste stammt aus Plugin Atlas.
+3. Die Reihenfolge mit **Nach oben** und **Nach unten** ändern. **Auswahl entfernen** oder die Taste Entfernen nimmt einen Effekt heraus.
+4. **Änderungen übernehmen** speichert alle Kanäle als einen rückgängig machbaren Schritt.
+
+Die Kette einer Spur ist geerbt, individuell oder gesperrt. Eine gesperrte Kette muss zuerst entsperrt werden. Module und Varianten enthalten die Effekte. Beim Einfügen eines Moduls behält eine schon vorhandene Gruppe ihre Kette.
+
+Neue Effekte stehen im Standardzustand. Eigene Einstellungen kommen nur über den Import eines Cubase-Spurarchivs in das Template. Presets und Bypass lassen sich in Composer Atlas nicht wählen, und eine Kette gilt jeweils für einen Kanal.
+
+Am 27.12.2026 wurden Auswahl, Reihenfolge, Sperren und Entsperren in der deutschen Oberfläche geprüft, größtenteils per Tastatur. In der englischen Oberfläche wurden Anzeige, Hinzufügen und Sperren geprüft. Ohne Effektliste erscheint ein Hinweis, und vorhandene Ketten bleiben sichtbar. Ein Modulupdate mit Effekten wurde nur automatisiert geprüft.
+
 ## Produktionsprofile und Varianten
 
 1. Über **Varianten → Neue Variante…** ein Produktionsprofil wählen und die Variante benennen. Der Editor übernimmt die aktuelle Besetzung mit denselben Spur-IDs. Spuren können in den Varianten getrennt bearbeitet werden.
@@ -55,7 +70,7 @@ Der gesamte Import oder Versionswechsel lässt sich in einem Schritt rückgängi
 4. Über **Varianten → Varianten und Stände vergleichen…** zwei Stände auswählen. Der Vergleich zeigt Änderungen unter anderem an Spuren, Instanzen, Patch, MIDI-Kanal, Farbe, Send und Exportteilnahme. **Rechten Stand wiederherstellen** sichert den bisherigen Arbeitsstand und übernimmt den ausgewählten Stand. Ein Konflikt mit gesperrten Einstellungen erfordert vorheriges Entsperren.
 5. Über **Varianten → Fehlende Spuren in Varianten ergänzen…** neue Spuren an mehrere Varianten weitergeben. Vorhandene Spuren und ihre Einstellungen bleiben erhalten.
 
-Ausgeschlossene Spuren bleiben im Editor sichtbar und fehlen im XML-Spurarchiv. Der Export erzeugt in Cubase keine deaktivierten Instanzen. Gruppen, Hallkanäle und zugeordnete Expression Maps schreibt der Export in die XML-Datei. Die Bedienung steht unter [Cubase-Export](009-cubase-export.md). Weitere Effektketten und zusätzliche Artikulationen werden noch nicht automatisch erzeugt.
+Ausgeschlossene Spuren bleiben im Editor sichtbar und fehlen im XML-Spurarchiv. Der Export erzeugt in Cubase keine deaktivierten Instanzen. Gruppen, Hallkanäle und zugeordnete Expression Maps schreibt der Export in die XML-Datei. Die Bedienung steht unter [Cubase-Export](009-cubase-export.md). Zusätzliche Artikulationen werden noch nicht automatisch erzeugt.
 
 ## Verifikation
 
@@ -86,3 +101,21 @@ Der native Vorschauprozess wird aus `native/CMakeLists.txt` mit einem vollständ
 Die installierten VST3-Module von Retrologue und Opus wurden initialisiert und haben je einen stillen Audioblock verarbeitet. Opus hat den Zustand aus dem Phase-6-Testarchiv angenommen. Ein separater Test prüft Notenereignisse, Sustain, Panic und das Weiterspielen nach Panic.
 
 Im manuellen Test klang die Retrologue-Bildschirmtaste C mit der neuen Audiopufferung deutlich besser. Panic beendete den gehaltenen Ton sofort und C war danach wieder spielbar. Die hörbare Opus-Vorschau und der physische MIDI-Eingang stehen noch aus.
+
+## Abnahme
+
+„Automatisiert“ bezeichnet das Testprogramm `ComposerAtlas.Core.Tests`, zuletzt am 27.12.2026 ohne Fehler ausgeführt.
+
+| Kriterium | Stand |
+| --- | --- |
+| Spuren anlegen, bearbeiten, entfernen, rückgängig machen und wiederholen | Erfüllt, automatisiert und im Desktopfenster |
+| Template speichern und nach einem Neustart unverändert öffnen | Erfüllt, automatisiert und im Desktopfenster |
+| Modulupdate erhält eigene und gesperrte Werte, Abbruch erhält den Ausgangsstand | Erfüllt, automatisiert und im Desktopfenster |
+| Insert-Effekte wählen, ordnen, sperren und entsperren | Erfüllt, automatisiert und im Desktopfenster |
+| Varianten vergleichen und wiederherstellen | Erfüllt, automatisiert und im Desktopfenster |
+| Ressourcenvorschlag übernehmen, abbrechen und rückgängig machen | Erfüllt, automatisiert |
+| Deutsche und englische Texte sind vollständig | Erfüllt, automatisiert |
+| Englische Oberfläche ist im Desktopfenster geprüft | Offen |
+| Retrologue ist in der Hörvorschau spielbar, Panic beendet den Ton | Erfüllt, manuell mit den Bildschirmtasten |
+| Opus ist in der Hörvorschau hörbar | Offen |
+| Hörvorschau reagiert auf ein MIDI-Keyboard | Offen |

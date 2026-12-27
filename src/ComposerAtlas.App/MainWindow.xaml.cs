@@ -127,6 +127,7 @@ public sealed partial class MainWindow : Window
             case nameof(SelectionRoutingItem): SelectionRoutingClicked(sender, routed); break;
             case nameof(TrackRoutingItem): TrackRoutingClicked(sender, routed); break;
             case nameof(HallChannelsItem): HallChannelsClicked(sender, routed); break;
+            case nameof(InsertsItem): InsertsClicked(sender, routed); break;
             case nameof(ExpressionMapItem): ExpressionMapClicked(sender, routed); break;
             case nameof(ResourceBudgetItem): ResourceBudgetClicked(sender, routed); break;
             case nameof(ResourcePreviewItem): ResourcePreviewClicked(sender, routed); break;
@@ -311,6 +312,7 @@ public sealed partial class MainWindow : Window
         ResourceActivateItem.IsEnabled = selection.Any(item => item.Deferred);
         TrackRoutingItem.IsEnabled = track is not null;
         ExpressionMapItem.IsEnabled = track is not null;
+        InsertsItem.IsEnabled = InsertChannels().Count != 0;
         UpdateModuleItem.IsEnabled = track?.ModuleOrigin is not null;
         Fields.Visibility = track is null ? Visibility.Collapsed : Visibility.Visible;
         ApplyButton.Visibility = Fields.Visibility;
@@ -471,16 +473,19 @@ public sealed partial class MainWindow : Window
         Status.Text = result.SkippedTracks.Count == 0
             ? Format("CubaseImported", result.Template.Tracks.Count)
             : Format("CubaseImportedPartial", result.Template.Tracks.Count, string.Join(", ", result.SkippedTracks));
+        if (result.UnreadInserts.Count != 0)
+            Status.Text += " " + Format("InsertsUnread", string.Join(", ", result.UnreadInserts));
     });
     private async void ExportClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
     {
         var snapshot = await ResourceExportSnapshotAsync(viewModel.Editor.Current);
         if (snapshot is not null)
-            snapshot = await LoadMissingInstrumentsAsync(snapshot);
+            snapshot = await LoadMissingPluginsAsync(snapshot);
         if (snapshot is null)
             return;
         var review = await viewModel.ReviewCubaseExportAsync(snapshot);
-        if (review.Issues.Any(issue => issue.Kind != ComposerAtlas.Core.Export.CubaseExportIssueKind.UnverifiedVst3)
+        if (review.Issues.Any(issue => issue.Kind is not (ComposerAtlas.Core.Export.CubaseExportIssueKind.UnverifiedVst3
+                or ComposerAtlas.Core.Export.CubaseExportIssueKind.UnverifiedEffect))
             && !await ConfirmExportReviewAsync(review))
             return;
         var package = ComposerAtlas.Core.Export.CubaseSetupPackage.IsNeeded(review.ReadyTemplate);

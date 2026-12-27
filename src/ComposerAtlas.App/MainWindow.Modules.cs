@@ -104,6 +104,8 @@ public sealed partial class MainWindow
     {
         Setting<string> { Value: "" } output => Format("ModuleSetting", "Stereo Out", Text(output.Mode.ToString())),
         Setting<string> color => Format("ModuleSetting", color.Value, Text(color.Mode.ToString())),
+        Setting<InsertChain> inserts => Format("ModuleSetting", inserts.Value.Effects.Count == 0 ? Text("InsertsNone") : inserts.Value,
+            Text(inserts.Mode.ToString())),
         Setting<bool> flag => Format("ModuleSetting", Text(flag.Value ? "RoutingYes" : "RoutingNo"), Text(flag.Mode.ToString())),
         TrackArticulations articulations => Format("RoutingMapComparison", articulations.Map?.Name ?? Text("RoutingMapNone"),
             articulations.Requirements.ReplaceLineEndings(", ")),

@@ -11,7 +11,7 @@ namespace ComposerAtlas.Core;
 public enum ProductionField
 {
     Profile, Track, TrackOrder, Name, MidiChannel, Patch, Instance, Plugin, Color, Send, Role, Inclusion, ModuleVersion,
-    Group, Articulations, Deferred
+    Group, Articulations, Inserts, Deferred
 }
 
 public sealed record ProductionDifference(string Subject, ProductionField Field, object? Left, object? Right);
@@ -46,6 +46,7 @@ public static class ProductionComparison
             CompareValue(subject, ProductionField.Send, a.track.Send, b.track.Send);
             CompareValue(subject, ProductionField.Group, a.track.Group, b.track.Group);
             CompareValue(subject, ProductionField.Articulations, a.track.Articulations, b.track.Articulations);
+            CompareValue(subject, ProductionField.Inserts, a.track.Inserts, b.track.Inserts);
             CompareValue(subject, ProductionField.Deferred, a.track.Deferred, b.track.Deferred);
             CompareValue(subject, ProductionField.Role, a.track.Production?.Role ?? ProductionRole.Core,
                 b.track.Production?.Role ?? ProductionRole.Core);

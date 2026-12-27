@@ -101,13 +101,19 @@ public static class CubaseSetupPackage
         // Tracks.xml already sets up routing and maps for the tracks that it contains.
         var byHand = tracks.Where(MissingInstruments.IsMissing).ToArray();
         foreach (var group in byHand.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal))
+        {
             writer.WriteLine(Local(
                 $"Falls die Stereo-Gruppe {group} fehlt, lege sie an. Ihr Ausgang ist Stereo Out.",
                 $"Create the stereo group {group} if absent. Its output is Stereo Out."));
+            WriteInserts("", TrackRouting.GroupInserts(template, group));
+        }
         foreach (var hall in byHand.Select(track => TrackRouting.ActiveHall(template, track)).OfType<HallChannel>().Distinct())
+        {
             writer.WriteLine(Local(
                 $"Falls der Effektkanal {hall.Name} fehlt, lege ihn mit REVerence, dem Programm {hall.Program} und 100 % Mix an. Aktiviere die Sends mit den folgenden Pegeln.",
                 $"If the FX channel {hall.Name} is absent, create it with REVerence, the program {hall.Program} and 100% mix. Activate the sends at the following levels."));
+            WriteInserts("", hall.Inserts);
+        }
         if (maps.Count > 0)
             writer.WriteLine(Local(
                 "Die Map-Dateien im Expression Map Setup importieren und im Inspector der jeweils genannten Spur zuordnen.",
@@ -143,6 +149,8 @@ public static class CubaseSetupPackage
                 writer.WriteLine($"   {Local("Spurfarbe", "Track color")} → {track.Color.Value}");
             if (manual && TrackRouting.GroupName(track) is { } group)
                 writer.WriteLine($"   {Local("Ausgang", "Output")} → {group}");
+            if (manual)
+                WriteInserts("   ", track.Inserts?.Value);
             if (manual && TrackRouting.ActiveHall(template, track) is { } hall)
             {
                 var db = TrackRouting.ToDecibels(track.Send!.Level.Value).ToString("0.00", CultureInfo.InvariantCulture);
@@ -154,6 +162,12 @@ public static class CubaseSetupPackage
                 writer.WriteLine($"   Expression Map → {maps[map]} ({map.Name.ReplaceLineEndings(" ")})");
             if (manual && track.Articulations?.Missing() is { Count: > 0 } missing)
                 writer.WriteLine($"   {Local("Fehlende Artikulationen", "Missing articulations")} → {string.Join(", ", missing)}");
+        }
+
+        void WriteInserts(string indent, InsertChain? inserts)
+        {
+            if (inserts is { Effects.Count: > 0 })
+                writer.WriteLine($"{indent}{Local("Insert-Effekte", "Insert effects")} → {inserts}");
         }
     }
 }

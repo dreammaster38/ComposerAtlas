@@ -12,19 +12,23 @@ namespace ComposerAtlas.Core;
 
 public sealed record TemplateModule(string Id, string Name, int Version, IReadOnlyList<InstrumentTrack> Tracks,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<HallChannel>? Halls = null);
+    IReadOnlyList<HallChannel>? Halls = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<GroupChannel>? Groups = null);
 
 public sealed record ModuleTrackOrigin(
     string ModuleId, string PlacementId, string SourceTrackId, int Version, ModuleTrackValues Baseline);
 
 public sealed record ModuleTrackValues(string Name, int MidiChannel, PatchReference Patch, Setting<string> Color, TrackSend? Send,
-    TrackProduction? Production = null, Setting<string>? Group = null, TrackArticulations? Articulations = null)
+    TrackProduction? Production = null, Setting<string>? Group = null, TrackArticulations? Articulations = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    Setting<InsertChain>? Inserts = null)
 {
     internal static ModuleTrackValues From(InstrumentTrack track) =>
-        new(track.Name, track.MidiChannel, track.Patch, track.Color, track.Send, track.Production, track.Group, track.Articulations);
+        new(track.Name, track.MidiChannel, track.Patch, track.Color, track.Send, track.Production, track.Group, track.Articulations, track.Inserts);
 }
 
-public enum ModuleField { Name, MidiChannel, Patch, Color, Send, ProductionRole, ProductionInclusion, Group, Articulations, NewTrack }
+public enum ModuleField { Name, MidiChannel, Patch, Color, Send, ProductionRole, ProductionInclusion, Group, Articulations, Inserts, NewTrack }
 
 public enum ModuleChangeMode { Inherited, Individual, Locked, Addition }
 

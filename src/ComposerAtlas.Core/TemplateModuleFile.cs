@@ -13,7 +13,7 @@ namespace ComposerAtlas.Core;
 
 public static class TemplateModuleFile
 {
-    private const int FormatVersion = 2;
+    private const int FormatVersion = 3;
 
     public static Task SaveAsync(string path, TemplateModule module, CancellationToken cancellationToken = default)
     {
@@ -31,7 +31,7 @@ public static class TemplateModuleFile
             TemplateFile.NameStringsGroups(json);
         var document = json.Deserialize<Document>(TemplateFile.Options)
             ?? throw new InvalidDataException("This file is not a Composer Atlas module.");
-        if (!oldFormat && document.FormatVersion != FormatVersion)
+        if (document.FormatVersion is < 1 or > FormatVersion)
             throw new NotSupportedException($"Module file format {document.FormatVersion} is not supported.");
         Validate(document.Module);
         return document.Module;
@@ -46,10 +46,13 @@ public static class TemplateModuleFile
 
         if (module.Halls is { } halls)
             TrackRouting.ValidateHalls(halls);
+        if (module.Groups is { } groups)
+            TrackRouting.ValidateGroups(groups);
         foreach (var track in module.Tracks)
         {
             if (TrackRouting.GroupName(track) is { } group)
                 TrackRouting.ValidateName(group);
+            track.Inserts?.Value.Validate();
             if (string.IsNullOrWhiteSpace(track.Id) || string.IsNullOrWhiteSpace(track.Name)
                 || track.MidiChannel is < 1 or > 16 || track.ModuleOrigin is not null
                 || track.Patch.Library.ManufacturerId != "eastwest"

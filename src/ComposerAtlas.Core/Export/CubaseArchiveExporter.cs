@@ -72,7 +72,7 @@ public static class CubaseArchiveExporter
                 channel.SetAttributeValue("value", track.MidiChannel - 1);
 
             routing.WriteInstrument(entry, track, 1000 + tracks.Elements().Count());
-            if (tracks.HasElements || track.NativeSource is not null)
+            if (tracks.HasElements || track.NativeSource is not null || track.Inserts is not null)
                 RemapIds(entry, ref objectId, ref runtimeId);
             if (track.Articulations?.Map is { } expressionMap)
             {

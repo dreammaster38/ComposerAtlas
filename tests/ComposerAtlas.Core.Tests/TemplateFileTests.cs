@@ -21,6 +21,7 @@ internal static class TemplateFileTests
         TranslationTests.Run();
         CubaseArchiveTests.Run();
         await RoutingTests.RunAsync();
+        await InsertTests.RunAsync();
         InstrumentPickerTests.Run();
         await TemplateModuleTests.RunAsync();
         await ProductionTests.RunAsync();
@@ -49,7 +50,7 @@ internal static class TemplateFileTests
             await TemplateFile.SaveAsync(path, original);
 
             using var json = JsonDocument.Parse(await File.ReadAllTextAsync(path));
-            Check(json.RootElement.GetProperty("formatVersion").GetInt32() == 2, "The file must declare format version 2.");
+            Check(json.RootElement.GetProperty("formatVersion").GetInt32() == 3, "The file must declare format version 3.");
 
             var reopened = await TemplateFile.LoadAsync(path);
             Check(reopened.Name == "Streicher", "The template name must survive reopening.");

@@ -58,6 +58,12 @@ Eine Klasse verwandter Instrumente wie Streicher oder Blechbläser. Sie bestimmt
 **Hallkanal**  
 Ein Effektkanal mit Hall, an den Spuren einen Teil ihres Signals senden.
 
+**Insert-Effekt**  
+Ein Effekt-Plug-in, durch das das gesamte Signal einer Spur, Gruppe oder eines **Hallkanals** läuft.
+
+**Effektkette**  
+Die geordnete Liste der **Insert-Effekte** eines Kanals.
+
 **Gestaltungsprofil**  
 Eine Sammlung von Regeln für Spurnamen, Farben, Reihenfolge und Ordnerstruktur.
 

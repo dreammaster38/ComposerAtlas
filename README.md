@@ -106,13 +106,14 @@ The instruments and sound libraries themselves are not included.
 - Sends tracks to group channels, chosen automatically by instrument family or by your own group name.
 - Adds a reverb send with an adjustable level. Each group can have its own hall channel.
 - Exports hall channels as FX channels with Cubase's REVerence and the program you choose.
+- Adds insert effects to tracks, groups and hall channels in the order you choose. Pick from the VST3 effects found by Plugin Atlas.
 - Assigns Cubase expression maps and shows which required articulations are missing from a map.
 
 ![Dialog for routing the selected tracks to groups and hall channels](docs/images/routing.png)
 
 ### Cubase export and import
 
-- Exports Cubase track archives (XML) with instruments, track colors, folders, groups, hall channels, send levels and expression maps.
+- Exports Cubase track archives (XML) with instruments, track colors, folders, groups, hall channels, send levels, insert effects and expression maps.
 - Matches track colors to the Cubase palette.
 - Checks the template before export. **Check export…** lists problems such as missing patches or plug-ins, and you can export only the tracks that are ready.
 - Loads instruments in a separate process to save their sound in the archive. The first time, a Nucleus patch takes about 20 to 40 seconds. After that, it comes from the local catalog.
@@ -155,23 +156,25 @@ The app is available in English and German, with a light or dark theme or the Wi
 
 ## Working with Plugin Atlas
 
-[Plugin Atlas](https://github.com/dreammaster38/PluginAtlas) scans your plug-in folders and saves the VST3 instruments it finds. Composer Atlas reads this list:
+[Plugin Atlas](https://github.com/dreammaster38/PluginAtlas) scans your plug-in folders and saves the VST3 instruments and effects it finds. Composer Atlas reads this list:
 
 1. Install Plugin Atlas and select **Analyze all**.
 2. Switch to Composer Atlas. The list is updated when its window becomes active.
-3. Find the instruments in **Quick pick** or in the patch library under **Plugin Atlas · VST3**.
-4. Run the analysis in Plugin Atlas again after you install or remove instruments.
+3. Find the instruments in **Quick pick** or in the patch library under **Plugin Atlas · VST3**. The effects appear under **Routing → Insert effects…**.
+4. Run the analysis in Plugin Atlas again after you install or remove plug-ins.
 
-**Do you need both apps?** No. Composer Atlas includes the Plugin Atlas scanner to check individual plug-ins and works without Plugin Atlas for Hollywood Strings, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments.
+**Do you need both apps?** No. Composer Atlas includes the Plugin Atlas scanner to check individual plug-ins and works without Plugin Atlas for Hollywood Strings, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments and your insert effects. The effect list requires a version of Plugin Atlas that includes effects in its analysis.
 
 ## Limitations
 
 - Cubase Pro is the only supported DAW. Other Cubase editions cannot import track archives, and only version 15 has been tested. See [Cubase compatibility](#cubase-compatibility).
 - Of the EastWest Opus libraries, only Hollywood Strings Diamond can be exported.
 - Each track can have one send.
+- Insert effects are added with their default settings. Your own settings are only kept for effects on instrument tracks imported from a Cubase track archive.
+- Cubase must find an effect itself. If it does not scan the folder the effect is in, the insert stays empty and Cubase shows a warning.
 - Every import into Cubase creates new group and hall channels, even if channels with the same name exist.
 - Track colors can look different if the Cubase project uses its own color palette.
-- **Import XML…** does not read MIDI parts, automation, effects or routing. Nested folders are not kept.
+- **Import XML…** does not read MIDI parts, automation, routing, or group and effect channels. Nested folders are not kept.
 - Instrument preview has not been tested with a MIDI keyboard, and audible playback with Opus has not been confirmed.
 
 ## Development

@@ -29,6 +29,7 @@
   <data name="Color" xml:space="preserve"><value>Farbe (#RRGGBB)</value></data>
   <data name="ColorMode" xml:space="preserve"><value>Farbeinstellung</value></data>
   <data name="Unlock" xml:space="preserve"><value>Farbe entsperren</value></data>
+  <data name="UnlockSettings" xml:space="preserve"><value>Entsperren</value></data>
   <data name="Apply" xml:space="preserve"><value>Änderungen übernehmen</value></data>
   <data name="Inherited" xml:space="preserve"><value>Geerbt</value></data>
   <data name="Individual" xml:space="preserve"><value>Individuell</value></data>
@@ -310,4 +311,30 @@
   <data name="License" xml:space="preserve"><value>Lizenz</value></data>
   <data name="ThirdPartyLicenses" xml:space="preserve"><value>Lizenzen von Drittanbietern</value></data>
   <data name="SourceCode" xml:space="preserve"><value>Quellcode auf GitHub</value></data>
+  <data name="Inserts" xml:space="preserve"><value>Insert-Effekte…</value></data>
+  <data name="InsertsChannel" xml:space="preserve"><value>Kanal</value></data>
+  <data name="InsertsTrack" xml:space="preserve"><value>Spur: {0}</value></data>
+  <data name="InsertsGroup" xml:space="preserve"><value>Gruppe: {0}</value></data>
+  <data name="InsertsHall" xml:space="preserve"><value>Hallkanal: {0}</value></data>
+  <data name="InsertsMode" xml:space="preserve"><value>Effekte der Spur</value></data>
+  <data name="InsertsChain" xml:space="preserve"><value>Effektkette</value></data>
+  <data name="InsertsHelp" xml:space="preserve"><value>Das Signal durchläuft die Effekte von oben nach unten.</value></data>
+  <data name="InsertsHallHelp" xml:space="preserve"><value>Die Effekte folgen auf REVerence, von oben nach unten.</value></data>
+  <data name="InsertsLocked" xml:space="preserve"><value>Die Effekte dieser Spur sind gesperrt. Entsperre sie, um sie zu ändern.</value></data>
+  <data name="InsertsUp" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="InsertsDown" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="InsertsAdd" xml:space="preserve"><value>Effekt hinzufügen</value></data>
+  <data name="InsertsSearch" xml:space="preserve"><value>Name oder Hersteller</value></data>
+  <data name="InsertsAvailable" xml:space="preserve"><value>Installierte Effekte</value></data>
+  <data name="InsertsAddButton" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="InsertsNoEffects" xml:space="preserve"><value>Keine Effekte gefunden. Führe die Analyse in der aktuellen Version von Plugin Atlas aus, damit deine Effekte hier erscheinen.</value></data>
+  <data name="InsertsNone" xml:space="preserve"><value>Keine</value></data>
+  <data name="InsertsSummary" xml:space="preserve"><value>Insert-Effekte: {0}</value></data>
+  <data name="InsertsApplied" xml:space="preserve"><value>Insert-Effekte übernommen.</value></data>
+  <data name="InsertsUnlocked" xml:space="preserve"><value>Insert-Effekte entsperrt.</value></data>
+  <data name="InsertsUnread" xml:space="preserve"><value>Nicht lesbare Insert-Effekte auf: {0}.</value></data>
+  <data name="ModuleFieldInserts" xml:space="preserve"><value>Insert-Effekte</value></data>
+  <data name="ProductionFieldInserts" xml:space="preserve"><value>Insert-Effekte</value></data>
+  <data name="ExportReviewMissingEffect" xml:space="preserve"><value>Der Insert-Effekt ließ sich nicht laden und wird ausgelassen. {0}</value></data>
+  <data name="ExportReviewUnverifiedEffect" xml:space="preserve"><value>Prüfe, ob dieser Insert-Effekt in der Cubase-Zielinstallation verfügbar ist. {0}</value></data>
 </root>

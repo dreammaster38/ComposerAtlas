@@ -144,7 +144,8 @@ internal sealed partial class EditorViewModel
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { }
         return CubaseExportValidation.Review(snapshot, library, OpusCatalog.FindInstallation() is not null,
             Path.Exists(RetrologueCatalog.ModulePath), snapshot.Tracks.Any(NucleusCatalog.NeedsKontaktSetup) ? NucleusCatalog.FindLibrary() : null,
-            Path.Exists(NucleusCatalog.KontaktModule), atlasClasses);
+            Path.Exists(NucleusCatalog.KontaktModule), atlasClasses,
+            Effects().Where(plugin => Path.Exists(plugin.ModulePath)).Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase));
     });
 
     public Task ExportCubaseAsync(Template snapshot, string? library, string path, bool package, bool german)

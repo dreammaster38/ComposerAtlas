@@ -12,14 +12,16 @@ public enum CubaseExportIssueKind
 {
     InvalidInstance, SharedInstance, InvalidMidiChannel, UnsupportedPatch, MissingOpusLibrary, MissingPatch,
     InvalidPatchPath, InvalidExpressionMap, MissingOpusPlugin, MissingRetrologuePlugin, MissingKontaktPlugin,
-    MissingNucleusLibrary, NucleusSetupRequired, AtlasSetupRequired, UnverifiedVst3, MissingArticulations
+    MissingNucleusLibrary, NucleusSetupRequired, AtlasSetupRequired, UnverifiedVst3, MissingArticulations,
+    MissingEffect, UnverifiedEffect
 }
 
 public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind Kind, string? Detail = null)
 {
     public bool BlocksExport => Kind is not (CubaseExportIssueKind.MissingOpusPlugin
         or CubaseExportIssueKind.MissingRetrologuePlugin or CubaseExportIssueKind.MissingKontaktPlugin or CubaseExportIssueKind.UnverifiedVst3
-        or CubaseExportIssueKind.MissingArticulations or CubaseExportIssueKind.NucleusSetupRequired or CubaseExportIssueKind.AtlasSetupRequired);
+        or CubaseExportIssueKind.MissingArticulations or CubaseExportIssueKind.MissingEffect or CubaseExportIssueKind.UnverifiedEffect
+        or CubaseExportIssueKind.NucleusSetupRequired or CubaseExportIssueKind.AtlasSetupRequired);
 }
 
 public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<CubaseExportIssue> Issues,
@@ -31,7 +33,8 @@ public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<Cu
 public static class CubaseExportValidation
 {
     public static CubaseExportReview Review(Template template, string? opusLibraryRoot, bool opusInstalled, bool retrologueInstalled,
-        string? nucleusLibraryRoot = null, bool kontaktInstalled = false, IReadOnlySet<string>? atlasClasses = null)
+        string? nucleusLibraryRoot = null, bool kontaktInstalled = false, IReadOnlySet<string>? atlasClasses = null,
+        IReadOnlySet<string>? effectClasses = null)
     {
         var exportable = ProductionProfiles.ForExport(template);
         var instances = exportable.Instances.ToLookup(instance => instance.Id, StringComparer.Ordinal);
@@ -130,7 +133,14 @@ public static class CubaseExportValidation
         }
 
         var ids = ready.Select(track => track.InstanceId).ToHashSet(StringComparer.Ordinal);
-        return new(exportable with { Tracks = ready.AsReadOnly(), Instances = exportable.Instances
-            .Where(instance => ids.Contains(instance.Id)).ToArray() }, issues.AsReadOnly(), exportable.Tracks.Count, opusLibraryRoot);
+        var result = exportable with { Tracks = ready.AsReadOnly(), Instances = exportable.Instances
+            .Where(instance => ids.Contains(instance.Id)).ToArray() };
+        foreach (var (channel, inserts) in MissingEffects.Channels(result))
+            foreach (var effect in inserts.Effects)
+                if (effect.State is null)
+                    issues.Add(new(channel, CubaseExportIssueKind.MissingEffect, effect.PluginName));
+                else if (effectClasses?.Contains(effect.ClassId) != true)
+                    issues.Add(new(channel, CubaseExportIssueKind.UnverifiedEffect, effect.PluginName));
+        return new(result, issues.AsReadOnly(), exportable.Tracks.Count, opusLibraryRoot);
     }
 }

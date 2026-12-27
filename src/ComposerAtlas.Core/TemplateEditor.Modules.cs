@@ -23,7 +23,7 @@ public sealed partial class TemplateEditor
         }).ToArray();
 
         var module = new TemplateModule(previous?.Id ?? NewId(), name, checked((previous?.Version ?? 0) + 1), tracks,
-            UsedHalls(tracks, TrackRouting.Halls(Current)));
+            UsedHalls(tracks, TrackRouting.Halls(Current)), UsedGroups(tracks, Current.Groups));
         TemplateModuleFile.Validate(module);
         return module;
     }
@@ -34,7 +34,7 @@ public sealed partial class TemplateEditor
         var placement = NewId();
         var copies = module.Tracks.Select(source => CopyModuleTrack(source, module, placement)).ToArray();
         AppendTracks(new Template(module.Name, copies.Select(item => item.Instance).ToArray(),
-            copies.Select(item => item.Track).ToArray(), Halls: module.Halls));
+            copies.Select(item => item.Track).ToArray(), Halls: module.Halls, Groups: module.Groups));
         return copies[0].Track.Id;
     }
 
@@ -93,7 +93,8 @@ public sealed partial class TemplateEditor
 
         if (!tracks.SequenceEqual(Current.Tracks))
             Commit(Current with { Tracks = tracks.ToArray(), Instances = instances.ToArray(),
-                Halls = MergeHalls(tracks, TrackRouting.Halls(new("", [], update.Module.Tracks, Halls: update.Module.Halls))) });
+                Halls = MergeHalls(tracks, TrackRouting.Halls(new("", [], update.Module.Tracks, Halls: update.Module.Halls))),
+                Groups = MergeGroups(tracks, update.Module.Groups) });
     }
 
     private IEnumerable<InstrumentTrack> PlacementTracks(string placementId) =>
@@ -116,6 +117,8 @@ public sealed partial class TemplateEditor
         Compare(ModuleField.Group, track.Group, source.Group,
             ChangeMode(track.Group?.Mode ?? SettingMode.Inherited));
         Compare(ModuleField.Articulations, track.Articulations, source.Articulations, LocalMode(track.Articulations != baseline.Articulations));
+        Compare(ModuleField.Inserts, track.Inserts, source.Inserts, track.Inserts is { } inserts
+            ? ChangeMode(inserts.Mode) : LocalMode(baseline.Inserts is not null));
 
         void Compare<T>(ModuleField field, T current, T proposed, ModuleChangeMode mode)
         {
@@ -143,6 +146,7 @@ public sealed partial class TemplateEditor
         ModuleField.Send => track with { Send = source.Send },
         ModuleField.Group => track with { Group = source.Group },
         ModuleField.Articulations => track with { Articulations = source.Articulations },
+        ModuleField.Inserts => track with { Inserts = source.Inserts },
         ModuleField.ProductionRole => track with
         {
             Production = new(source.Production?.Role ?? ProductionRole.Core, track.Production?.Inclusion)

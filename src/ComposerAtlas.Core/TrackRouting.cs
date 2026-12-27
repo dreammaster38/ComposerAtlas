@@ -6,12 +6,16 @@
 //
 // See the "License" section in README.md for details.
 
+using System.Text.Json.Serialization;
 using ComposerAtlas.Core.Export;
 
 namespace ComposerAtlas.Core;
 
 /// <summary>A reverb return that tracks can send to. The program names a factory program of the reverb.</summary>
-public sealed record HallChannel(string Id, string Name, string Program);
+public sealed record HallChannel(string Id, string Name, string Program,
+    // These effects follow the reverb.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    InsertChain? Inserts = null);
 
 /// <summary>Routing that new tracks get without further input.</summary>
 public enum AutomaticRouting { GroupsAndHalls, Groups, None }
@@ -31,6 +35,9 @@ public static class TrackRouting
     /// <summary>Templates from before the hall list only use the strings hall.</summary>
     public static IReadOnlyList<HallChannel> Halls(Template template) => template.Halls
         ?? (AllTracks(template).Any(track => track.Send?.TargetId == StringsHallId) ? [StringsHall] : []);
+
+    public static InsertChain GroupInserts(Template template, string group) =>
+        template.Groups?.FirstOrDefault(item => item.Name == group)?.Inserts ?? InsertChain.Empty;
 
     public static HallChannel? Hall(Template template, InstrumentTrack track) =>
         track.Send is { } send ? Halls(template).FirstOrDefault(hall => hall.Id == send.TargetId) : null;
@@ -68,6 +75,17 @@ public static class TrackRouting
             throw new InvalidDataException($"Channel names need 1 to {MaxNameLength} characters.");
     }
 
+    internal static void ValidateGroups(IReadOnlyList<GroupChannel> groups)
+    {
+        foreach (var group in groups)
+        {
+            ValidateName(group.Name);
+            group.Inserts.Validate();
+        }
+        if (groups.DistinctBy(group => group.Name, StringComparer.Ordinal).Count() != groups.Count)
+            throw new InvalidDataException("Group channels need unique names.");
+    }
+
     internal static void ValidateHalls(IReadOnlyList<HallChannel> halls)
     {
         foreach (var hall in halls)
@@ -75,6 +93,7 @@ public static class TrackRouting
             ValidateName(hall.Name);
             if (string.IsNullOrWhiteSpace(hall.Id) || !CubaseHallPrograms.Names.Contains(hall.Program))
                 throw new InvalidDataException($"Invalid hall channel {hall.Name}.");
+            hall.Inserts?.Validate(InsertChain.MaxHallEffects);
         }
         if (halls.DistinctBy(hall => hall.Id).Count() != halls.Count
             || halls.DistinctBy(hall => hall.Name, StringComparer.OrdinalIgnoreCase).Count() != halls.Count)

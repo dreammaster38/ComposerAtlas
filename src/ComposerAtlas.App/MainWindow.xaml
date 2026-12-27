@@ -63,6 +63,7 @@
                         <NavigationViewItem x:Name="SelectionRoutingItem" SelectsOnInvoked="False" IsEnabled="False" />
                         <NavigationViewItem x:Name="TrackRoutingItem" SelectsOnInvoked="False" IsEnabled="False" />
                         <NavigationViewItem x:Name="HallChannelsItem" SelectsOnInvoked="False" />
+                        <NavigationViewItem x:Name="InsertsItem" SelectsOnInvoked="False" IsEnabled="False" />
                         <NavigationViewItem x:Name="ExpressionMapItem" SelectsOnInvoked="False" IsEnabled="False" />
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
@@ -286,6 +287,7 @@
                                         <Button x:Name="SaveNativePresetButton" Click="SaveNativePresetClicked" Visibility="Collapsed" />
                                         <TextBlock x:Name="LoadSummary" TextWrapping="Wrap" />
                                         <TextBlock x:Name="RoutingSummary" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="InsertSummary" TextWrapping="Wrap" />
                                         <TextBlock x:Name="MapSummary" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </StackPanel>

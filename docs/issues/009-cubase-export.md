@@ -1,6 +1,8 @@
 # 009 – Opus-Spuren aus WinUI als Cubase-Spurarchiv exportieren
 
-Im Template-Editor gibt **Cubase-Export…** alle Spuren des geöffneten Templates in einem XML-Spurarchiv aus. Gib im Dialog einen Dateinamen mit der Endung `.xml` an. Exportiert werden Opus-Spuren aus Hollywood Strings Diamond mit jeweils eigener Plug-in-Instanz. Der Adapter übernimmt Spurnamen, MIDI-Kanäle und den Klang aus der installierten `.oib`-Datei. Er nutzt Stereo Out aus dem Kontrollarchiv.
+**Stand** Umgesetzt, Abnahme offen. Die [Abnahmekriterien](#abnahme) nennen die fehlenden Prüfungen.
+
+Im Template-Editor gibt **Cubase-Export…** alle Spuren des geöffneten Templates in einem XML-Spurarchiv aus. Gib im Dialog einen Dateinamen mit der Endung `.xml` an. Exportiert werden Opus-Patches aus Hollywood Strings Diamond, Nucleus-Patches, Retrologue und weitere VST3-Instrumente. Der Adapter übernimmt Spurnamen, MIDI-Kanäle und den Klang. Bei Opus stammt dieser aus der installierten `.oib`-Datei. Spuren ohne eingestellte Gruppe gehen auf Stereo Out.
 
 Der Editor bietet neben dem Hex-Feld **Palette** an. Eine Wahl in der Palette oder ein getippter Farbwert stellt die Farbeinstellung von **Geerbt** auf **Individuell** und wird durch **Änderungen übernehmen** zur Spurfarbe und lässt sich rückgängig machen. Eine gesperrte Farbe kann erst nach dem Entsperren geändert werden. Beim Export ordnet Composer Atlas individuelle und gesperrte Farben der nächstliegenden Farbe aus der lokal gespeicherten Cubase-Palette zu. Ist diese Palette nicht verfügbar, verwendet der Editor die Cubase-Standardpalette. Ein Zielprojekt mit eigener Palette kann dieselbe Farbnummer anders anzeigen. Der genaue RGB-Wert, die Farbsperre und eigene Sends bleiben in der `.ctemplate`-Datei.
 
@@ -120,11 +122,24 @@ Retrologue spielt nach dem Import einen Dauerton, weil Cubase den Keyswitch der 
 
 Offen sind der Vergleich mit einem Rückexport aus Cubase, das Umschalten der Artikulationen an einem passenden VSL-Instrument und Maps weiterer Hersteller.
 
+## Insert-Effekte
+
+Der Export schreibt die [Effektketten](008-template-editor.md#insert-effekte) der Spuren, Gruppen und Hallkanäle in das XML-Spurarchiv. Effekte ohne gespeicherte Einstellung lädt Composer Atlas vor dem Export im Standardzustand. Das Ergebnis bleibt im Katalog, bis sich die Version des Effekts ändert.
+
+- **Spur:** Die Kette steht am Kanal und am ersten Ausgang des Instruments, so wie Cubase sie selbst schreibt.
+- **Hallkanal:** REVerence bleibt im ersten Slot, die eigenen Effekte folgen. Dort sind 15 Effekte möglich, sonst 16.
+- **Nicht ladbare Effekte** fehlen im Archiv. Die Exportprüfung nennt Kanal und Effekt. Die Spur wird trotzdem exportiert.
+- **Unbekannte Effekte**, die nicht im Plugin-Atlas-Inventar stehen, werden mit ihrer gespeicherten Einstellung exportiert und in der Exportprüfung als Hinweis genannt.
+
+Cubase muss den Effekt selbst finden. Composer Atlas prüft nicht, welche Ordner Cubase durchsucht.
+
+Am 27.12.2026 importierte Cubase Pro 15 zwei in der App erzeugte Archive in leere Projekte. Reihenfolge und Zuordnung stimmten auf Spur, Gruppe und Hallkanal. Einzelheiten stehen im [Versuchsprotokoll](../research/insert-effekte.md#export-aus-composer-atlas).
+
 ## Rückimport in Composer Atlas
 
 Über **XML importieren…** lässt sich ein natives oder von Composer Atlas erzeugtes Spurarchiv auswählen. Der Editor hängt unterstützte Opus-Spuren mit Name, Patch, MIDI-Kanal und aufgelöster Palettenfarbe an das offene Template an. **Rückgängig** entfernt den gesamten Import in einem Schritt. Übersprungene Spuren werden gemeldet.
 
-Erkannt werden einzelne Patches aus Hollywood Strings Diamond und Hollywood Strings 2 pro Opus-Instanz. Der erneute Export ist für Hollywood Strings Diamond verfügbar. MIDI-Parts, Automation, Effekte, Routing und individuelle Einstellungen innerhalb von Opus werden beim Rückimport ausgelassen.
+Erkannt werden einzelne Patches aus Hollywood Strings Diamond und Hollywood Strings 2 pro Opus-Instanz. Der erneute Export ist für Hollywood Strings Diamond verfügbar. Insert-Effekte der Instrumentenspuren werden mit ihren Einstellungen übernommen. Nicht lesbare Effekte meldet die Statuszeile. MIDI-Parts, Automation, Routing, Gruppen- und Effektkanäle und individuelle Einstellungen innerhalb von Opus werden beim Rückimport ausgelassen.
 
 ## Exportprüfung
 
@@ -141,3 +156,27 @@ Der WinUI-Editor erzeugte das [Testarchiv](../../opus-editor-export-test.xml) mi
 Der automatisierte Rundlauf prüft auch Farbnummern, die Zuordnung zur nächsten Palettenfarbe, Spurfarben beim Rückimport und das Rückgängigmachen. Ein von Cubase Pro 15 exportiertes Archiv wurde im WinUI-Editor geöffnet. **18V Marc Sus LITE** erschien mit Patch und MIDI-Kanal 1 als bearbeitbare Spur. Im Desktop-Test änderte der Color-Picker den Hex-Wert und die Farbvorschau. Die gewählte Farbe wurde im Editor übernommen.
 
 Cubase Pro 15 zeigte beide Opus-Spuren aus dem [Farbtestarchiv](../../opus-editor-color-test.xml) in den vorgesehenen Palettenfarben Orange und Grün. Der Rückimport im WinUI-Editor zeigte `#E57636` und `#35DE5F` in den Spureigenschaften. Ein erneuter Export aus WinUI enthielt dieselben Palettennummern.
+
+## Abnahme
+
+„Automatisiert“ bezeichnet das Testprogramm `ComposerAtlas.Core.Tests`, zuletzt am 27.12.2026 ohne Fehler ausgeführt. Die Cubase-Prüfungen sind in den Abschnitten oben beschrieben.
+
+| Kriterium | Stand |
+| --- | --- |
+| Archiv enthält Namen, Kanäle, Farben und eindeutige IDs | Erfüllt, automatisiert |
+| Fehlende Patches werden gemeldet, Teil-Export und Abbruch erhalten das Template | Erfüllt, automatisiert |
+| Cubase importiert Opus, Nucleus und Retrologue mit dem richtigen Klang | Erfüllt für die geprüften Patches |
+| Ordner, Gruppen, Hallkanäle und Send-Pegel stimmen in Cubase | Erfüllt für die geprüften Archive |
+| Insert-Effekte stehen auf Spur, Gruppe und Hallkanal in der gewählten Reihenfolge | Erfüllt, automatisiert und in Cubase für Pro-Q 4, Crystalline und Raum |
+| Insert-Effekte per Hörprüfung bestätigt | Offen |
+| Sidechain und Mono-Kanäle mit Insert-Effekten | Offen |
+| MIDI-Parts aus der Zeitleiste sind hörbar | Offen |
+| Mehrere Spuren mit verschiedenen MIDI-Kanälen spielen in Cubase | Offen |
+| Expression Map schaltet Artikulationen an einem passenden Instrument um | Offen |
+| Rückexport aus Cubase stimmt mit der ursprünglichen Expression Map überein | Offen |
+| Expression Maps weiterer Hersteller | Offen |
+| Übrige 22 der 25 Hallprogramme laden in Cubase | Offen |
+| Übrige Plug-ins, Nucleus-Patches und Retrologue-Presets in Cubase | Offen |
+| Schnellauswahl und Export ohne Plugin-Atlas-Bericht | Offen |
+| Import in ein Projekt mit vorhandenen Gruppen und Hallkanälen | Offen |
+| Ursache des hängenden Hilfsprozesses ist geklärt | Offen |

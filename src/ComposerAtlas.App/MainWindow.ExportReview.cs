@@ -17,7 +17,7 @@ public sealed partial class MainWindow
 {
     private async void CheckExportClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
     {
-        if (await LoadMissingInstrumentsAsync(viewModel.Editor.Current) is not { } snapshot)
+        if (await LoadMissingPluginsAsync(viewModel.Editor.Current) is not { } snapshot)
             return;
         var review = await viewModel.ReviewCubaseExportAsync(snapshot);
         var dialog = ProductionDialog(Text("CheckExport"), ExportReviewContent(review), "");
@@ -26,9 +26,9 @@ public sealed partial class MainWindow
     });
 
     /// <summary>Returns null if the user cancels.</summary>
-    private async Task<Template?> LoadMissingInstrumentsAsync(Template snapshot)
+    private async Task<Template?> LoadMissingPluginsAsync(Template snapshot)
     {
-        var count = MissingInstruments.Find(snapshot).Length;
+        var count = MissingInstruments.Find(snapshot).Length + MissingEffects.Find(snapshot).Length;
         if (count == 0)
             return snapshot;
         using var cancellation = new CancellationTokenSource();
@@ -39,8 +39,8 @@ public sealed partial class MainWindow
             bar.Value = Math.Max(bar.Value, state.Done);
             step.Text = Format("QuickPickPreparing", state.Name, state.Done, count);
         });
-        var loading = viewModel.LoadMissingInstrumentsAsync(snapshot, progress, cancellation.Token);
-        // Stored instruments are ready at once and need no dialog.
+        var loading = viewModel.LoadMissingPluginsAsync(snapshot, progress, cancellation.Token);
+        // Stored plug-ins are ready at once and need no dialog.
         if (await Task.WhenAny(loading, Task.Delay(400)) != loading)
         {
             var dialog = ProductionDialog(Text("ExportCubase"), new StackPanel { Spacing = 12, MinWidth = 340, Children = { step, bar } }, "");

@@ -11,7 +11,8 @@ using System.Xml.Linq;
 
 namespace ComposerAtlas.Core.Export;
 
-public sealed record CubaseImportResult(Template Template, IReadOnlyList<string> SkippedTracks);
+public sealed record CubaseImportResult(Template Template, IReadOnlyList<string> SkippedTracks,
+    IReadOnlyList<string> UnreadInserts);
 
 public static class CubaseArchiveImporter
 {
@@ -27,6 +28,7 @@ public static class CubaseArchiveImporter
         var instances = new List<InstrumentInstance>();
         var tracks = new List<InstrumentTrack>();
         var skipped = new List<string>();
+        var unread = new List<string>();
         string? failure = null;
         foreach (var (entry, folder) in CubaseFolderTracks.Read(trackList))
         {
@@ -35,7 +37,10 @@ public static class CubaseArchiveImporter
             {
                 var instanceId = Guid.NewGuid().ToString("N");
                 var track = ReadTrack(entry, name, instanceId, palette, preferNativeStates);
-                tracks.Add(track with { Folder = folder });
+                var inserts = CubaseInserts.Read(entry, out var complete);
+                if (!complete)
+                    unread.Add(name);
+                tracks.Add(track with { Folder = folder, Inserts = inserts });
                 instances.Add(new(instanceId, track.NativeSource?.PluginId ?? "eastwest.opus"));
             }
             catch (Exception error) when (error is InvalidDataException or FormatException or InvalidOperationException
@@ -49,7 +54,7 @@ public static class CubaseArchiveImporter
         if (tracks.Count == 0)
             throw new InvalidDataException($"No reusable VST3 instrument tracks were found. {failure}");
 
-        return new CubaseImportResult(new Template(Path.GetFileNameWithoutExtension(path), instances, tracks), skipped);
+        return new CubaseImportResult(new Template(Path.GetFileNameWithoutExtension(path), instances, tracks), skipped, unread);
     }
 
     private static InstrumentTrack ReadTrack(XElement entry, string name, string instanceId, CubaseTrackPalette palette, bool preferNativeStates)

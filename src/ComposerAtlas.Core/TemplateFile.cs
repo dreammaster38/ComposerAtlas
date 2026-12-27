@@ -14,7 +14,7 @@ namespace ComposerAtlas.Core;
 
 public static class TemplateFile
 {
-    private const int CurrentFormatVersion = 2;
+    private const int CurrentFormatVersion = 3;
     internal static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -70,10 +70,44 @@ public static class TemplateFile
         var template = root.Deserialize<Document>(Options)!.Template;
         if (template.Halls is { } halls)
             TrackRouting.ValidateHalls(halls);
+        if (template.Groups is { } groups)
+            TrackRouting.ValidateGroups(groups);
+        if (formatVersion < 3)
+            template = ReadStoredInserts(template);
         foreach (var track in TrackRouting.AllTracks(template))
+        {
             if (TrackRouting.GroupName(track) is { } group)
                 TrackRouting.ValidateName(group);
+            track.Inserts?.Value.Validate();
+        }
         return template;
+    }
+
+    /// <summary>Before format 3, inserts of imported tracks were only part of the stored Cubase track.</summary>
+    private static Template ReadStoredInserts(Template template)
+    {
+        // Saved versions repeat the same instruments.
+        var chains = new Dictionary<string, Setting<InsertChain>?>(StringComparer.Ordinal);
+        return template with
+        {
+            Tracks = Read(template.Tracks),
+            Production = template.Production is { } plan ? plan with
+            {
+                Variants = plan.Variants.Select(variant => variant with
+                {
+                    Revisions = variant.Revisions.Select(revision => revision with { Tracks = Read(revision.Tracks) }).ToArray()
+                }).ToArray()
+            } : null
+        };
+
+        InstrumentTrack[] Read(IReadOnlyList<InstrumentTrack> tracks) => tracks.Select(track =>
+        {
+            if (track.NativeSource is not { ArchiveEntry: var entry } source)
+                return track;
+            if (!chains.TryGetValue(entry, out var inserts))
+                chains.Add(entry, inserts = Export.CubaseInserts.Read(source));
+            return track with { Inserts = inserts };
+        }).ToArray();
     }
 
     /// <summary>Format 1 stored whether a track uses the strings group. Later formats store the name of the group.</summary>

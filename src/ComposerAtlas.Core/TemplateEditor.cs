@@ -38,7 +38,8 @@ public sealed partial class TemplateEditor
     {
         var instance = new InstrumentInstance(Guid.NewGuid().ToString("N"), plugin);
         var track = new InstrumentTrack(Guid.NewGuid().ToString("N"), name, instance.Id, midiChannel, reference,
-            new Setting<string>("#4E79A7", SettingMode.Inherited), NativeSource: source);
+            new Setting<string>("#4E79A7", SettingMode.Inherited), NativeSource: source,
+            Inserts: source is null ? null : Export.CubaseInserts.Read(source));
         Commit(Current with { Instances = [.. Current.Instances, instance], Tracks = [.. Current.Tracks, track] });
         return track.Id;
     }
@@ -47,7 +48,8 @@ public sealed partial class TemplateEditor
     {
         if (source.Tracks.Count != 0)
             Commit(Current with { Instances = [.. Current.Instances, .. source.Instances], Tracks = [.. Current.Tracks, .. source.Tracks],
-                Halls = MergeHalls(source.Tracks, TrackRouting.Halls(source)) });
+                Halls = MergeHalls(source.Tracks, TrackRouting.Halls(source)),
+                Groups = MergeGroups(source.Tracks, source.Groups) });
     }
 
     public void UpdateTrack(string trackId, string name, int midiChannel, Setting<string> color, TrackProduction? production = null)

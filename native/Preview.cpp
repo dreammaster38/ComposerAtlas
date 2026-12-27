@@ -344,6 +344,13 @@ void capture(IComponent* component, IEditController* controller, IAudioProcessor
     audio("audio-out", kOutput);
     events("event-in", kInput);
     events("event-out", kOutput);
+    for (int32 index = 0; controller && index < controller->getParameterCount(); ++index) {
+        ParameterInfo parameter {};
+        if (controller->getParameterInfo(index, parameter) == kResultOk && (parameter.flags & ParameterInfo::kIsBypass)) {
+            std::cout << "bypass " << parameter.id << '\n';
+            break;
+        }
+    }
     std::cout << "READY" << std::endl;
 }
 
@@ -420,7 +427,9 @@ void run(const wchar_t* modulePath, const wchar_t* classId, std::wstring_view mo
     const auto component = provider.getComponentPtr();
     const auto controller = provider.getControllerPtr();
     FUnknownPtr<IAudioProcessor> processor(component.get());
-    if (!processor || component->getBusCount(kAudio, kOutput) < 1 || component->getBusCount(kEvent, kInput) < 1)
+    // Effects can be captured as well. Only playing needs an event input.
+    if (!processor || component->getBusCount(kAudio, kOutput) < 1
+        || captureTarget.empty() && component->getBusCount(kEvent, kInput) < 1)
         throw std::runtime_error("The VST3 instrument has no usable audio or event bus.");
 
     if (mode == L"drop") {

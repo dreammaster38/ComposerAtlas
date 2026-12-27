@@ -126,4 +126,10 @@
   <data name="Channel names need 1 to {0} characters." xml:space="preserve"><value>Kanalnamen brauchen 1 bis {0} Zeichen.</value></data>
   <data name="Invalid hall channel {0}." xml:space="preserve"><value>Ungültiger Hallkanal {0}.</value></data>
   <data name="Hall channels need unique names." xml:space="preserve"><value>Hallkanäle brauchen eindeutige Namen.</value></data>
+  <data name="A channel takes at most {0} insert effects." xml:space="preserve"><value>Ein Kanal nimmt höchstens {0} Insert-Effekte auf.</value></data>
+  <data name="An insert effect needs a name and a valid VST3 class." xml:space="preserve"><value>Ein Insert-Effekt braucht einen Namen und eine gültige VST3-Klasse.</value></data>
+  <data name="Group channels need unique names." xml:space="preserve"><value>Gruppenkanäle brauchen eindeutige Namen.</value></data>
+  <data name="Unlock the insert effects before changing them." xml:space="preserve"><value>Entsperre die Insert-Effekte, bevor du sie änderst.</value></data>
+  <data name="The stored state of the insert effect {0} is invalid." xml:space="preserve"><value>Der gespeicherte Zustand des Insert-Effekts {0} ist ungültig.</value></data>
+  <data name="The VST3 effect has no usable audio input or output." xml:space="preserve"><value>Der VST3-Effekt hat keinen nutzbaren Audioeingang oder -ausgang.</value></data>
 </root>

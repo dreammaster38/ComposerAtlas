@@ -157,6 +157,20 @@ public sealed partial class TemplateEditor
         return halls.Count == count ? Current.Halls : halls;
     }
 
+    private static GroupChannel[]? UsedGroups(IEnumerable<InstrumentTrack> tracks, IReadOnlyList<GroupChannel>? groups)
+    {
+        var names = tracks.Select(TrackRouting.GroupName).ToHashSet();
+        return groups?.Where(group => names.Contains(group.Name)).ToArray() is { Length: > 0 } used ? used : null;
+    }
+
+    /// <summary>Adds the groups that only the new tracks use. The effects of a group that the template already has stay as they are.</summary>
+    private IReadOnlyList<GroupChannel>? MergeGroups(IEnumerable<InstrumentTrack> tracks, IReadOnlyList<GroupChannel>? added)
+    {
+        var known = Current.Tracks.Select(TrackRouting.GroupName).Concat((Current.Groups ?? []).Select(group => group.Name)).ToHashSet();
+        var groups = (UsedGroups(tracks, added) ?? []).Where(group => !known.Contains(group.Name)).ToArray();
+        return groups.Length == 0 ? Current.Groups : [.. Current.Groups ?? [], .. groups];
+    }
+
     private static void ValidateLevel(decimal level)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(level, 0);

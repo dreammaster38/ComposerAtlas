@@ -149,6 +149,7 @@ public sealed partial class TemplateEditor
             if (track.Color.Mode == SettingMode.Locked && track.Color != proposed?.Color
                 || track.Send is { Level.Mode: SettingMode.Locked } && track.Send != proposed?.Send
                 || track.Group is { Mode: SettingMode.Locked } && track.Group != proposed?.Group
+                || track.Inserts is { Mode: SettingMode.Locked } && track.Inserts != proposed?.Inserts
                 || track.Production?.Inclusion is { Mode: SettingMode.Locked } locked && locked != proposed?.Production?.Inclusion)
                 throw new InvalidOperationException($"Unlock the settings on {track.Name} before restoring this version.");
         }

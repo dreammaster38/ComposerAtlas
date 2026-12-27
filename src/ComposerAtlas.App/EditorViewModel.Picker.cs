@@ -38,6 +38,9 @@ internal sealed partial class EditorViewModel
             .Select(patch => PickerEntry.FromPatch(patch, vendors)).ToArray();
     });
 
+    /// <summary>The effects that Plugin Atlas found.</summary>
+    public static PluginAtlasInstrument[] Effects() => Available(() => PluginAtlasInventory.ReadEffects());
+
     public Dictionary<string, string> PluginVendors() => InstrumentPicker.PluginVendors(Available(() => PluginAtlasInventory.Read()));
 
     /// <summary>
@@ -49,7 +52,7 @@ internal sealed partial class EditorViewModel
         IProgress<(int Done, string Name)> progress, CancellationToken cancellation) => Task.Run(async () =>
     {
         var emptyPatches = new ConcurrentDictionary<PatchReference, bool>();
-        using var loader = new InstrumentStateLoader(databasePath, Available(() => PluginAtlasInventory.Read()), cancellation);
+        using var loader = new InstrumentStateLoader(databasePath, Available(() => PluginAtlasInventory.Read()), [], cancellation);
         var prepared = await loader.LoadAllAsync(entries, entry => entry.Patch.Name, PrepareAsync, progress);
 
         var addition = new TemplateEditor(new Template(name, [], []));
@@ -100,17 +103,22 @@ internal sealed partial class EditorViewModel
     }, cancellation);
 
     /// <summary>
-    /// Loads the instruments of all exported tracks that only name one, so that Cubase creates the tracks on import.
+    /// Loads the instruments and insert effects that exported channels only name, so that Cubase creates them on import.
     /// The open template stays unchanged. A track whose instrument cannot be loaded keeps its open setup.
     /// </summary>
-    public Task<Template> LoadMissingInstrumentsAsync(Template snapshot, IProgress<(int Done, string Name)> progress,
+    public Task<Template> LoadMissingPluginsAsync(Template snapshot, IProgress<(int Done, string Name)> progress,
         CancellationToken cancellation) => Task.Run(async () =>
     {
         var missing = MissingInstruments.Find(snapshot);
-        using var loader = new InstrumentStateLoader(databasePath, Available(() => PluginAtlasInventory.Read()), cancellation);
+        using var loader = new InstrumentStateLoader(databasePath, Available(() => PluginAtlasInventory.Read()),
+            Effects(), cancellation);
         var loaded = await loader.LoadAllAsync(missing, track => track.Name, track => loader.LoadAsync(track.Name, track.Patch), progress);
-        return MissingInstruments.Apply(snapshot, missing.Zip(loaded).Where(item => item.Second is not null)
+        var effects = MissingEffects.Find(snapshot);
+        var states = await loader.LoadAllAsync(effects, effect => effect.PluginName, loader.LoadEffectAsync, progress, missing.Length);
+        var complete = MissingInstruments.Apply(snapshot, missing.Zip(loaded).Where(item => item.Second is not null)
             .ToDictionary(item => item.First.Id, item => item.Second!, StringComparer.Ordinal));
+        return MissingEffects.Apply(complete, effects.Zip(states).Where(item => item.Second is not null)
+            .ToDictionary(item => item.First.ClassId, item => item.Second!, StringComparer.OrdinalIgnoreCase));
     }, cancellation);
 
     public async Task<DirectExport> ExportSelectionAsync(PickerSelection selection, bool german)

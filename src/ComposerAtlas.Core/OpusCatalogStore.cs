@@ -71,6 +71,12 @@ public sealed partial class OpusCatalogStore : IDisposable
                     plugin_name TEXT NOT NULL,
                     archive_entry TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS vst3_effect_states (
+                    class_id TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
+                    version TEXT NOT NULL,
+                    plugin_name TEXT NOT NULL,
+                    state TEXT NOT NULL
+                );
                 """);
             command.ExecuteNonQuery();
         }

@@ -17,11 +17,13 @@ internal sealed class CubaseArchiveRouting
     // The channels of the reference archive use the buses 43 to 46, instrument tracks count up from 1000.
     private const int FirstBus = 100_000;
 
+    private readonly Template template;
     private readonly Dictionary<string, int> groups = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (HallChannel Hall, int Bus)> halls = new(StringComparer.Ordinal);
 
     internal CubaseArchiveRouting(Template template)
     {
+        this.template = template;
         var bus = FirstBus;
         foreach (var name in template.Tracks.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal))
             groups.Add(name, bus += 2);
@@ -32,8 +34,11 @@ internal sealed class CubaseArchiveRouting
     internal void WriteInstrument(XElement track, InstrumentTrack settings, int recorderBus)
     {
         var channel = Member(track.Elements("obj").Single(element => (string?)element.Attribute("name") == "Track Device"), "DeviceAttributes");
-        var channels = new[] { channel }.Concat(channel.Descendants("member")
-            .Where(element => (string?)element.Attribute("name") == "Output Channel"));
+        var outputs = channel.Descendants("member").Where(element => (string?)element.Attribute("name") == "Output Channel").ToArray();
+        XElement[] channels = [channel, .. outputs];
+        // The first output is the channel of the track itself. Further outputs of a plug-in have their own inserts.
+        if (settings.Inserts is { } inserts)
+            CubaseInserts.Write(track, [channel, .. outputs.Take(1)], inserts.Value);
         if (settings.NativeSource is not null)
         {
             var device = track.Elements("obj").Single(element => (string?)element.Attribute("name") == "Track Device");
@@ -80,9 +85,7 @@ internal sealed class CubaseArchiveRouting
         if (groups.Count == 0 && halls.Count == 0)
             yield break;
 
-        using var stream = typeof(CubaseArchiveRouting).Assembly.GetManifestResourceStream("ComposerAtlas.Cubase.RoutingReference.xml")
-            ?? throw new InvalidDataException("Cubase routing references are missing.");
-        var references = XDocument.Load(stream).Root!.Elements("obj").ToArray();
+        var references = References();
         var timeline = instrumentReference.Descendants("obj").Where(element => element.Attribute("class") is not null
             && (string?)element.Attribute("name") is "Tempo Track" or "Signature Track")
             .ToDictionary(element => (string)element.Attribute("name")!, element => (string)element.Attribute("ID")!);
@@ -91,7 +94,11 @@ internal sealed class CubaseArchiveRouting
                 reference.SetAttributeValue("ID", id);
 
         foreach (var (name, bus) in groups)
-            yield return Channel(references[0], name, bus);
+        {
+            var entry = Channel(references[0], name, bus);
+            WriteInserts(entry, TrackRouting.GroupInserts(template, name), 0);
+            yield return entry;
+        }
         foreach (var (hall, bus) in halls.Values)
         {
             var entry = Channel(references[1], hall.Name, bus);
@@ -99,9 +106,26 @@ internal sealed class CubaseArchiveRouting
                     (string?)node.Attribute("name") == "Plugin Name" && (string?)node.Attribute("value") == "REVerence"))
                 .Elements("bin").Single(element => (string?)element.Attribute("name") == "audioComponent");
             state.Value = Convert.ToHexString(CubaseHallPrograms.CreateState(Convert.FromHexString(state.Value.Trim()), hall.Program));
+            // The reverb stays in the first slot.
+            WriteInserts(entry, hall.Inserts ?? InsertChain.Empty, 1);
             yield return entry;
         }
     }
+
+    internal static XElement ReverbSlot() => new(References()[1].Descendants("member")
+        .Single(element => (string?)element.Attribute("name") == "InsertFolder").Elements("list").Elements("item").Single(element =>
+        element.Elements("member").Any(member => (string?)member.Attribute("name") == "Plugin")));
+
+    private static XElement[] References()
+    {
+        using var stream = typeof(CubaseArchiveRouting).Assembly.GetManifestResourceStream("ComposerAtlas.Cubase.RoutingReference.xml")
+            ?? throw new InvalidDataException("Cubase routing references are missing.");
+        return XDocument.Load(stream).Root!.Elements("obj").ToArray();
+    }
+
+    private static void WriteInserts(XElement entry, InsertChain chain, int firstSlot) =>
+        CubaseInserts.Write(entry, [Member(entry.Elements("obj").Single(element => (string?)element.Attribute("name") == "Track Device"),
+            "DeviceAttributes")], chain, firstSlot);
 
     /// <summary>Copies a reference channel. It receives on the given bus and sends its output on the bus before it.</summary>
     private static XElement Channel(XElement reference, string name, int bus)

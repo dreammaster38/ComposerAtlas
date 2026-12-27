@@ -170,7 +170,7 @@ internal static class RoutingTests
             && old.Production!.Variants[0].Revisions[0].Tracks.SequenceEqual(old.Tracks)
             && TrackRouting.ActiveHall(old, old.Tracks[0])?.Name == "CA Strings Hall", "Format 1 must keep the strings routing, also in saved versions.");
 
-        json["formatVersion"] = 3;
+        json["formatVersion"] = 4;
         await File.WriteAllTextAsync(path, json.ToJsonString());
         await ThrowsAsync(() => TemplateFile.LoadAsync(path));
 

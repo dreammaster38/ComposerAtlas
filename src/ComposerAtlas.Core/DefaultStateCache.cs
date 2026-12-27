@@ -35,4 +35,29 @@ public sealed partial class OpusCatalogStore
         command.Parameters.AddWithValue("$entry", source.ArchiveEntry);
         command.ExecuteNonQuery();
     }
+
+    /// <summary>Returns the insert effect with its default state for exactly this plug-in version.</summary>
+    public InsertEffect? ReadEffectState(string classId, string version)
+    {
+        using var command = CreateCommand("""
+            SELECT plugin_name, class_id, state FROM vst3_effect_states WHERE class_id = $id AND version = $version;
+            """);
+        command.Parameters.AddWithValue("$id", classId);
+        command.Parameters.AddWithValue("$version", version);
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? new(reader.GetString(0), reader.GetString(1), reader.GetString(2)) : null;
+    }
+
+    public void SaveEffectState(InsertEffect effect, string version)
+    {
+        using var command = CreateCommand("""
+            INSERT INTO vst3_effect_states (class_id, version, plugin_name, state) VALUES ($id, $version, $name, $state)
+            ON CONFLICT(class_id) DO UPDATE SET version = excluded.version, plugin_name = excluded.plugin_name, state = excluded.state;
+            """);
+        command.Parameters.AddWithValue("$id", effect.ClassId);
+        command.Parameters.AddWithValue("$version", version);
+        command.Parameters.AddWithValue("$name", effect.PluginName);
+        command.Parameters.AddWithValue("$state", effect.State ?? throw new ArgumentNullException(nameof(effect)));
+        command.ExecuteNonQuery();
+    }
 }

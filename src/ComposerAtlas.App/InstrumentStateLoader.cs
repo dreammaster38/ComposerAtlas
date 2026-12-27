@@ -14,13 +14,17 @@ namespace ComposerAtlas.App;
 
 /// <summary>
 /// Finds the state of an instrument: a Cubase state assigned by the user, a stored state, or a new one from the installed plug-in.
+/// Insert effects use a stored state or a new one.
 /// </summary>
-internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<PluginAtlasInstrument> inventory, CancellationToken cancellation)
+internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<PluginAtlasInstrument> inventory,
+    IReadOnlyList<PluginAtlasInstrument> effectInventory, CancellationToken cancellation)
     : IDisposable
 {
     private const int ParallelCaptures = 3;
     private readonly Dictionary<string, PluginAtlasInstrument> plugins =
         inventory.ToDictionary(plugin => plugin.ClassId, StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, PluginAtlasInstrument> effects =
+        effectInventory.ToDictionary(plugin => plugin.ClassId, StringComparer.OrdinalIgnoreCase);
     private readonly string? nucleusLibrary = NucleusCatalog.FindLibrary();
     private readonly SemaphoreSlim slots = new(ParallelCaptures);
     private readonly SemaphoreSlim storeAccess = new(1);
@@ -32,11 +36,10 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
     public static bool IsExpected(Exception error) => error is IOException or UnauthorizedAccessException or InvalidOperationException
         or InvalidDataException or Win32Exception or OverflowException;
 
-    /// <summary>Loads several items at once. An item whose instrument cannot be read yields null.</summary>
-    public Task<SavedVst3Preset?[]> LoadAllAsync<T>(IReadOnlyList<T> items, Func<T, string> name, Func<T, Task<SavedVst3Preset?>> load,
-        IProgress<(int Done, string Name)> progress)
+    /// <summary>Loads several items at once. An item whose plug-in cannot be read yields null.</summary>
+    public Task<TResult?[]> LoadAllAsync<T, TResult>(IReadOnlyList<T> items, Func<T, string> name, Func<T, Task<TResult?>> load,
+        IProgress<(int Done, string Name)> progress, int done = 0) where TResult : class
     {
-        var done = 0;
         return Task.WhenAll(items.Select(async item =>
         {
             await slots.WaitAsync(cancellation);
@@ -69,6 +72,19 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         if (patch.Library == NucleusCatalog.Library)
             return new(name, patch, 1, await LoadedPatchAsync(Kontakt, patch));
         return plugins.TryGetValue(patch.Library.LibraryId, out var plugin) ? new(name, patch, 1, await DefaultStateAsync(plugin)) : null;
+    }
+
+    /// <summary>Reads the default state of an effect. Returns null if the plug-in is not installed.</summary>
+    public async Task<InsertEffect?> LoadEffectAsync(InsertEffect effect)
+    {
+        if (!effects.TryGetValue(effect.ClassId, out var plugin))
+            return null;
+        if (await WithStore(store => store.ReadEffectState(plugin.ClassId, plugin.Version)) is { } stored)
+            return stored;
+        var captured = await Vst3StateCapture.CaptureEffectAsync(plugin.ModulePath, plugin.ClassId, cancellation);
+        var loaded = captured.CreateInsert(plugin.Name, plugin.ClassId);
+        await WithStore(store => { store.SaveEffectState(loaded, plugin.Version); return true; });
+        return loaded;
     }
 
     public Task<SavedVst3Preset> ReadNativePresetAsync(PatchReference patch) => WithStore(store => store.ReadNativePreset(patch));
