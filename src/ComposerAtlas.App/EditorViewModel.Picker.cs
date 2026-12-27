@@ -126,16 +126,18 @@ internal sealed partial class EditorViewModel
         var skipped = selection.Failed.ToList();
         if (selection.Template.Tracks.Count == 0)
             return new(null, 0, skipped);
-        var review = await ReviewCubaseExportAsync(selection.Template);
+        var target = ExportTarget;
+        var extension = target == CubaseExportTarget.Artist ? "dawproject" : "xml";
+        var review = await ReviewCubaseExportAsync(selection.Template, target);
         var ready = review.ReadyTemplate.Tracks.Select(track => track.Id).ToHashSet(StringComparer.Ordinal);
         skipped.AddRange(selection.Template.Tracks.Where(track => !ready.Contains(track.Id)).Select(track => track.Name));
         if (ready.Count == 0)
             return new(null, 0, skipped);
         var folder = Directory.CreateDirectory(DirectExportFolder).FullName;
-        var path = Path.Combine(folder, $"{selection.Template.Name}.xml");
+        var path = Path.Combine(folder, $"{selection.Template.Name}.{extension}");
         for (var number = 2; File.Exists(path); number++)
-            path = Path.Combine(folder, $"{selection.Template.Name} ({number}).xml");
-        await ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, path, package: false, german);
+            path = Path.Combine(folder, $"{selection.Template.Name} ({number}).{extension}");
+        await ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, path, target, package: false, german);
         return new(path, ready.Count, skipped);
     }
 

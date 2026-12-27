@@ -60,7 +60,8 @@ Ein Assistent erstellt ein vollständig editierbares Template anhand von Musikri
 
 ## Austausch mit Cubase
 
-- Eine Schnellauswahl zeigt alle Plug-ins und Patches mit Suche, Kategorien und Gruppierung nach Bibliothek, Hersteller oder Typ. Aus den markierten Einträgen entsteht mit einem Klick ein XML-Spurarchiv, ohne das geöffnete Template zu ändern. Alle Bibliotheken werden darin gleich behandelt. Eine als Ganzes markierte Gruppe mit mehreren Einträgen wird zur Ordnerspur. Neue Spuren erhalten je Gruppe eine Farbe aus der Cubase-Palette, der Ordner die Farbe seiner Spuren. Vorhandene Spurfarben bleiben erhalten. Nicht erfassbare Instrumente werden namentlich gemeldet.
+- Eine Schnellauswahl zeigt alle Plug-ins und Patches mit Suche, Kategorien und Gruppierung nach Bibliothek, Hersteller oder Typ. Aus den markierten Einträgen entsteht mit einem Klick eine Importdatei für das gewählte Exportziel, ohne das geöffnete Template zu ändern. Alle Bibliotheken werden darin gleich behandelt. Eine als Ganzes markierte Gruppe mit mehreren Einträgen wird zur Ordnerspur. Neue Spuren erhalten je Gruppe eine Farbe aus der Cubase-Palette, der Ordner die Farbe seiner Spuren. Vorhandene Spurfarben bleiben erhalten. Nicht erfassbare Instrumente werden namentlich gemeldet.
+- Als Exportziel stehen Cubase Pro und Cubase Artist zur Wahl. Cubase Pro erhält ein XML-Spurarchiv, Cubase Artist eine DAWproject-Datei. Nur im Export für Cubase Artist ersetzt RoomWorks SE das Hall-Plug-in REVerence. Expression Maps, Hallprogramme und MIDI-Kanäle entfallen dort. Die Exportprüfung weist darauf hin.
 - Zuerst erzeugt der Generator Dateien zum manuellen Import. Weitere Ziele sind der automatische Start von Cubase mit Importhilfe und die direkte Integration über verfügbare Schnittstellen. Beide Wege erfordern eine technische Prüfung.
 - Ein Importassistent übernimmt konfigurierte Spuren aus Cubase-Spurarchiven und unterstützten Presets in eine persönliche Sammlung. Er soll Instrument, Patch, Mikrofonpositionen, Plug-in-Einstellungen, Inserts, Sends, Routing, Expression Maps, Farbe und Namen erfassen, soweit die Quelle diese Angaben liefert.
 - Die Projektanalyse nutzt zunächst exportierte Spurarchive. Sie soll Ordnerstruktur, Besetzung, Instrumente, Effektketten und Routing rekonstruieren, mögliche Module vorschlagen und auf fehlende oder doppelte Komponenten hinweisen. Die direkte Analyse von `.cpr`-Dateien bleibt offen.
@@ -69,7 +70,7 @@ Ein Assistent erstellt ein vollständig editierbares Template anhand von Musikri
 ## Routing, Gestaltung und Varianten
 
 - Anwender können Routing-Vorlagen für automatische Gruppierung, Signalwege und Effekt-Sends speichern und die erzeugten Verbindungen manuell anpassen.
-- Ausgewählte Spuren lassen sich automatisch nach Instrumentenfamilie an Gruppen leiten. Gruppennamen und Hallkanäle samt Hallprogramm sind frei wählbar und werden vollständig exportiert. Die Schnellauswahl routet neue Spuren in der Vorgabe ebenso, auch im direkt erzeugten XML. Das lässt sich dort abschalten.
+- Ausgewählte Spuren lassen sich automatisch nach Instrumentenfamilie an Gruppen leiten. Gruppennamen und Hallkanäle samt Hallprogramm sind frei wählbar und werden vollständig exportiert. Die Schnellauswahl routet neue Spuren in der Vorgabe ebenso, auch in der direkt erzeugten Datei. Das lässt sich dort abschalten.
 - Wiederverwendbare Gestaltungsprofile regeln Farben, Namenspräfixe, Nummerierung, Spurbenennung, Ordnerhierarchie und Sortierung.
 - Produktionsprofile erzeugen Varianten desselben Templates mit gemeinsamer Besetzung. Änderungen der Besetzung lassen sich in mehrere Varianten übernehmen.
 

@@ -19,6 +19,15 @@ internal static class NativeCubaseInstrument
         return new(name, classId, entry.ToString(SaveOptions.DisableFormatting));
     }
 
+    /// <summary>The stored plug-in with its state.</summary>
+    internal static XElement Plugin(NativeInstrumentSource source)
+    {
+        var entry = XElement.Parse(source.ArchiveEntry);
+        if (Prepare(entry).ClassId != source.ClassId)
+            throw new InvalidDataException("The native VST3 identifier does not match the stored instrument.");
+        return EntryPlugin(entry);
+    }
+
     private static (string Name, string ClassId) Prepare(XElement entry)
     {
         var plugin = EntryPlugin(entry);

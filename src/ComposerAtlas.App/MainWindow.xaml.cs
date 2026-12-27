@@ -8,6 +8,7 @@
 
 using System.Globalization;
 using ComposerAtlas.Core;
+using ComposerAtlas.Core.Export;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -62,6 +63,8 @@ public sealed partial class MainWindow : Window
         ImportButton.Content = Text("ImportCubase");
         SaveButton.Content = Text("Save");
         ExportButton.Content = Text("ExportCubase");
+        ExportProItem.Text = Text("ExportTargetPro");
+        ExportArtistItem.Text = Text("ExportTargetArtist");
         CheckExportItem.Content = Text("CheckExport");
         ModulesItem.Content = Text("Modules");
         SaveModuleItem.Content = Text("SaveModule");
@@ -476,28 +479,34 @@ public sealed partial class MainWindow : Window
         if (result.UnreadInserts.Count != 0)
             Status.Text += " " + Format("InsertsUnread", string.Join(", ", result.UnreadInserts));
     });
-    private async void ExportClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
+    private async void ExportProClicked(object sender, RoutedEventArgs args) => await ExportAsync(CubaseExportTarget.Pro);
+    private async void ExportArtistClicked(object sender, RoutedEventArgs args) => await ExportAsync(CubaseExportTarget.Artist);
+
+    private Task ExportAsync(CubaseExportTarget target) => WithFileOperation(async () =>
     {
+        EditorViewModel.ExportTarget = target;
         var snapshot = await ResourceExportSnapshotAsync(viewModel.Editor.Current);
         if (snapshot is not null)
             snapshot = await LoadMissingPluginsAsync(snapshot);
         if (snapshot is null)
             return;
-        var review = await viewModel.ReviewCubaseExportAsync(snapshot);
-        if (review.Issues.Any(issue => issue.Kind is not (ComposerAtlas.Core.Export.CubaseExportIssueKind.UnverifiedVst3
-                or ComposerAtlas.Core.Export.CubaseExportIssueKind.UnverifiedEffect))
+        var review = await viewModel.ReviewCubaseExportAsync(snapshot, target);
+        if (review.Issues.Any(issue => issue.Kind is not (CubaseExportIssueKind.UnverifiedVst3
+                or CubaseExportIssueKind.UnverifiedEffect))
             && !await ConfirmExportReviewAsync(review))
             return;
-        var package = ComposerAtlas.Core.Export.CubaseSetupPackage.IsNeeded(review.ReadyTemplate);
+        var artist = target == CubaseExportTarget.Artist;
+        var package = !artist && CubaseSetupPackage.IsNeeded(review.ReadyTemplate);
         var picker = new FileSavePicker { SuggestedFileName = snapshot.Name };
-        picker.FileTypeChoices.Add(Text(package ? "RoutingPackage" : "CubaseArchive"), package ? [".zip"] : [".xml"]);
+        picker.FileTypeChoices.Add(Text(artist ? "DawProjectFile" : package ? "RoutingPackage" : "CubaseArchive"),
+            [artist ? ".dawproject" : package ? ".zip" : ".xml"]);
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
         var file = await picker.PickSaveFileAsync();
         if (file is null)
             return;
-        await viewModel.ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, file.Path, package,
+        await viewModel.ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, file.Path, target, package,
             AppLanguage.IsGerman);
-        Status.Text = Text(package ? "RoutingPackageSaved" : "CubaseExported");
+        Status.Text = Text(artist ? "DawProjectExported" : package ? "RoutingPackageSaved" : "CubaseExported");
         if (review.HasBlockedTracks)
             Status.Text += " " + Format("ExportReviewSkipped", review.RequestedTracks - review.ReadyTemplate.Tracks.Count);
     });

@@ -19,7 +19,7 @@ public sealed partial class MainWindow
     {
         if (await LoadMissingPluginsAsync(viewModel.Editor.Current) is not { } snapshot)
             return;
-        var review = await viewModel.ReviewCubaseExportAsync(snapshot);
+        var review = await viewModel.ReviewCubaseExportAsync(snapshot, EditorViewModel.ExportTarget);
         var dialog = ProductionDialog(Text("CheckExport"), ExportReviewContent(review), "");
         dialog.CloseButtonText = Text("ExportReviewClose");
         await dialog.ShowAsync();
@@ -64,6 +64,7 @@ public sealed partial class MainWindow
     private static ScrollViewer ExportReviewContent(CubaseExportReview review)
     {
         var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(ComparisonText(Text(EditorViewModel.ExportTarget == CubaseExportTarget.Artist ? "ExportTargetArtist" : "ExportTargetPro")));
         panel.Children.Add(ComparisonText(Format("ExportReviewCount", review.ReadyTemplate.Tracks.Count, review.RequestedTracks)));
         if (review.RequestedTracks == 0)
             panel.Children.Add(ComparisonText(Text("ResourceEmptyExport")));

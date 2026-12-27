@@ -143,7 +143,7 @@
   <data name="RoutingHallPerGroup" xml:space="preserve"><value>Eigener Hall je Gruppe</value></data>
   <data name="RoutingHallNeedsGroup" xml:space="preserve"><value>Der Stereo-Ausgang hat keinen eigenen Hall. Wähle eine Gruppe oder einen vorhandenen Hallkanal.</value></data>
   <data name="RoutingHalls" xml:space="preserve"><value>Hallkanäle bearbeiten…</value></data>
-  <data name="RoutingHallsHelp" xml:space="preserve"><value>Jeder Hallkanal wird in Cubase als Effektkanal mit REVerence und dem gewählten Programm angelegt, sobald eine Spur an ihn sendet.</value></data>
+  <data name="RoutingHallsHelp" xml:space="preserve"><value>Jeder Hallkanal wird in Cubase als Effektkanal mit REVerence und dem gewählten Programm angelegt, sobald eine Spur an ihn sendet. Der Export für Cubase Artist verwendet stattdessen RoomWorks SE.</value></data>
   <data name="RoutingHallProgram" xml:space="preserve"><value>REVerence-Programm</value></data>
   <data name="RoutingHallName" xml:space="preserve"><value>Name des Hallkanals</value></data>
   <data name="RoutingHallRemove" xml:space="preserve"><value>Hallkanal entfernen</value></data>
@@ -234,7 +234,7 @@
   <data name="ExportReviewBlocked" xml:space="preserve"><value>Blockiert</value></data>
   <data name="ExportReviewAdvisory" xml:space="preserve"><value>Hinweis</value></data>
   <data name="ExportReviewInvalidInstance" xml:space="preserve"><value>Der Spur fehlt eine passende Plug-in-Instanz.</value></data>
-  <data name="ExportReviewSharedInstance" xml:space="preserve"><value>Das Spurarchiv benötigt eine eigene Plug-in-Instanz je Spur.</value></data>
+  <data name="ExportReviewSharedInstance" xml:space="preserve"><value>Der Export benötigt eine eigene Plug-in-Instanz je Spur.</value></data>
   <data name="ExportReviewInvalidMidiChannel" xml:space="preserve"><value>Der MIDI-Kanal muss zwischen 1 und 16 liegen.</value></data>
   <data name="ExportReviewUnsupportedPatch" xml:space="preserve"><value>Dieser Patch braucht ein natives Cubase-Spurarchiv als Quelle. {0}</value></data>
   <data name="ExportReviewMissingOpusLibrary" xml:space="preserve"><value>Der Instrumentenordner von Hollywood Strings Diamond wurde nicht gefunden.</value></data>
@@ -274,7 +274,7 @@
   <data name="QuickPickPlugins" xml:space="preserve"><value>Plug-ins</value></data>
   <data name="QuickPickSelectAll" xml:space="preserve"><value>Alle Treffer markieren</value></data>
   <data name="QuickPickClear" xml:space="preserve"><value>Auswahl aufheben</value></data>
-  <data name="QuickPickCreate" xml:space="preserve"><value>Cubase-XML erstellen ({0})</value></data>
+  <data name="QuickPickCreate" xml:space="preserve"><value>Cubase-Datei erstellen ({0})</value></data>
   <data name="QuickPickAdd" xml:space="preserve"><value>Zum Template hinzufügen ({0})</value></data>
   <data name="QuickPickLoading" xml:space="preserve"><value>Instrumente werden geladen…</value></data>
   <data name="QuickPickNoResults" xml:space="preserve"><value>Keine Treffer.</value></data>
@@ -285,7 +285,7 @@
   <data name="QuickPickMissing" xml:space="preserve"><value>Datei fehlt</value></data>
   <data name="QuickPickPreparing" xml:space="preserve"><value>{0} wird vorbereitet ({1} von {2} fertig)</value></data>
   <data name="QuickPickFileName" xml:space="preserve"><value>Auswahl</value></data>
-  <data name="QuickPickCreated" xml:space="preserve"><value>Cubase-XML mit {0} Spuren erstellt</value></data>
+  <data name="QuickPickCreated" xml:space="preserve"><value>Cubase-Datei mit {0} Spuren erstellt</value></data>
   <data name="QuickPickImportHint" xml:space="preserve"><value>In Cubase: Datei → Importieren → Spurarchiv…</value></data>
   <data name="QuickPickSkipped" xml:space="preserve"><value>Ausgelassen: {0}.</value></data>
   <data name="QuickPickNothing" xml:space="preserve"><value>Es wurden keine Spuren erstellt.</value></data>
@@ -319,7 +319,7 @@
   <data name="InsertsMode" xml:space="preserve"><value>Effekte der Spur</value></data>
   <data name="InsertsChain" xml:space="preserve"><value>Effektkette</value></data>
   <data name="InsertsHelp" xml:space="preserve"><value>Das Signal durchläuft die Effekte von oben nach unten.</value></data>
-  <data name="InsertsHallHelp" xml:space="preserve"><value>Die Effekte folgen auf REVerence, von oben nach unten.</value></data>
+  <data name="InsertsHallHelp" xml:space="preserve"><value>Die Effekte folgen auf den Hall, von oben nach unten.</value></data>
   <data name="InsertsLocked" xml:space="preserve"><value>Die Effekte dieser Spur sind gesperrt. Entsperre sie, um sie zu ändern.</value></data>
   <data name="InsertsUp" xml:space="preserve"><value>Nach oben</value></data>
   <data name="InsertsDown" xml:space="preserve"><value>Nach unten</value></data>
@@ -337,4 +337,14 @@
   <data name="ProductionFieldInserts" xml:space="preserve"><value>Insert-Effekte</value></data>
   <data name="ExportReviewMissingEffect" xml:space="preserve"><value>Der Insert-Effekt ließ sich nicht laden und wird ausgelassen. {0}</value></data>
   <data name="ExportReviewUnverifiedEffect" xml:space="preserve"><value>Prüfe, ob dieser Insert-Effekt in der Cubase-Zielinstallation verfügbar ist. {0}</value></data>
+  <data name="ExportTargetPro" xml:space="preserve"><value>Cubase Pro (Spurarchiv)</value></data>
+  <data name="ExportTargetArtist" xml:space="preserve"><value>Cubase Artist (DAWproject)</value></data>
+  <data name="DawProjectFile" xml:space="preserve"><value>DAWproject für Cubase Artist</value></data>
+  <data name="DawProjectExported" xml:space="preserve"><value>DAWproject gespeichert. In Cubase: Datei → Importieren → DAWproject.</value></data>
+  <data name="QuickPickImportHintArtist" xml:space="preserve"><value>In Cubase: Datei → Importieren → DAWproject</value></data>
+  <data name="ExportReviewInstrumentNotLoaded" xml:space="preserve"><value>Das Instrument ließ sich nicht laden. Für Cubase Artist kann die Spur deshalb nicht exportiert werden. {0}</value></data>
+  <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>Cubase Artist hat keine Expression Maps. Die zugewiesene Map entfällt. {0}</value></data>
+  <data name="ExportReviewMidiChannelOmitted" xml:space="preserve"><value>DAWproject speichert keinen MIDI-Kanal. Stelle in Cubase Kanal {0} ein.</value></data>
+  <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>Cubase Artist hat kein REVerence. Der Hallkanal erhält RoomWorks SE mit Standardeinstellung statt des Programms {0}.</value></data>
+  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>Cubase Artist unterstützt 32 Gruppenkanäle. Der Export enthält {0}.</value></data>
 </root>

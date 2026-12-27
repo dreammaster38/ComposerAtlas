@@ -17,20 +17,7 @@ public static class CubaseArchiveExporter
 
     public static void Export(Template template, string? libraryRoot, string destination, CubaseTrackPalette? palette = null)
     {
-        if (template.Tracks.Count == 0)
-            throw new InvalidDataException("Add at least one instrument track before exporting.");
-        template = ProductionProfiles.ForExport(template);
-        if (template.Tracks.Count == 0)
-            throw new InvalidDataException("No tracks are included by the production profile and load settings.");
-
-        var instances = template.Instances.ToLookup(instance => instance.Id, StringComparer.Ordinal);
-        if (template.Tracks.Any(track => instances[track.InstanceId].Count() != 1 || (track.NativeSource is { } source
-                ? instances[track.InstanceId].Single().PluginId != source.PluginId
-                : instances[track.InstanceId].Single().PluginId != "eastwest.opus" || track.Patch.Library != OpusCatalog.Library)))
-            throw new InvalidDataException("Each track must have a matching Opus patch or a native Cubase VST3 reference.");
-        if (template.Tracks.Select(track => track.InstanceId).Distinct(StringComparer.Ordinal).Count() != template.Tracks.Count)
-            throw new InvalidDataException("The current Cubase export requires a separate plug-in instance per track.");
-
+        template = Prepare(template);
         var requiresLibrary = template.Tracks.Any(track => track.NativeSource is null);
         var instrumentRoot = requiresLibrary
             ? Path.GetFullPath(Path.Combine(libraryRoot ?? throw new InvalidDataException("The Opus library is missing."),
@@ -64,8 +51,6 @@ public static class CubaseArchiveExporter
             }
             palette.Write(entry, track.Color);
 
-            if (track.MidiChannel is < 1 or > 16)
-                throw new InvalidDataException($"Invalid MIDI channel on track {track.Name}.");
             var trackDevice = entry.Elements("obj").Single(element => (string?)element.Attribute("class") == "MInstrumentTrack");
             foreach (var channel in trackDevice.Elements("int").Where(element =>
                 (string?)element.Attribute("name") is "MidiChannel" or "Midi Channel"))
@@ -91,6 +76,27 @@ public static class CubaseArchiveExporter
 
         CubaseFolderTracks.Write(tracks, template.Tracks, palette, ref objectId);
         SaveArchive(archive, destination);
+    }
+
+    /// <summary>Returns the tracks to export after checking that each has its own matching instrument.</summary>
+    internal static Template Prepare(Template template)
+    {
+        if (template.Tracks.Count == 0)
+            throw new InvalidDataException("Add at least one instrument track before exporting.");
+        template = ProductionProfiles.ForExport(template);
+        if (template.Tracks.Count == 0)
+            throw new InvalidDataException("No tracks are included by the production profile and load settings.");
+
+        var instances = template.Instances.ToLookup(instance => instance.Id, StringComparer.Ordinal);
+        if (template.Tracks.Any(track => instances[track.InstanceId].Count() != 1 || (track.NativeSource is { } source
+                ? instances[track.InstanceId].Single().PluginId != source.PluginId
+                : instances[track.InstanceId].Single().PluginId != "eastwest.opus" || track.Patch.Library != OpusCatalog.Library)))
+            throw new InvalidDataException("Each track must have a matching Opus patch or a native Cubase VST3 reference.");
+        if (template.Tracks.Select(track => track.InstanceId).Distinct(StringComparer.Ordinal).Count() != template.Tracks.Count)
+            throw new InvalidDataException("The current Cubase export requires a separate plug-in instance per track.");
+        if (template.Tracks.FirstOrDefault(track => track.MidiChannel is < 1 or > 16) is { } invalid)
+            throw new InvalidDataException($"Invalid MIDI channel on track {invalid.Name}.");
+        return template;
     }
 
     internal static XElement ReferenceTrack()

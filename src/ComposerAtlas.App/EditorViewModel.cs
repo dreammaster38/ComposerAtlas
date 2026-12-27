@@ -130,7 +130,14 @@ internal sealed partial class EditorViewModel
         Saved = snapshot;
     }
 
-    public Task<CubaseExportReview> ReviewCubaseExportAsync(Template snapshot) => Task.Run(() =>
+    /// <summary>The edition chosen last. The export check and the quick pick use it as well.</summary>
+    public static CubaseExportTarget ExportTarget
+    {
+        get => Preference.Load("cubase") == nameof(CubaseExportTarget.Artist) ? CubaseExportTarget.Artist : CubaseExportTarget.Pro;
+        set => Preference.Save("cubase", value.ToString());
+    }
+
+    public Task<CubaseExportReview> ReviewCubaseExportAsync(Template snapshot, CubaseExportTarget target) => Task.Run(() =>
     {
         string? library = null;
         if (CubaseSetupPackage.RequiresOpusLibrary(snapshot))
@@ -145,14 +152,17 @@ internal sealed partial class EditorViewModel
         return CubaseExportValidation.Review(snapshot, library, OpusCatalog.FindInstallation() is not null,
             Path.Exists(RetrologueCatalog.ModulePath), snapshot.Tracks.Any(NucleusCatalog.NeedsKontaktSetup) ? NucleusCatalog.FindLibrary() : null,
             Path.Exists(NucleusCatalog.KontaktModule), atlasClasses,
-            Effects().Where(plugin => Path.Exists(plugin.ModulePath)).Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            Effects().Where(plugin => Path.Exists(plugin.ModulePath)).Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase),
+            target);
     });
 
-    public Task ExportCubaseAsync(Template snapshot, string? library, string path, bool package, bool german)
+    public Task ExportCubaseAsync(Template snapshot, string? library, string path, CubaseExportTarget target, bool package, bool german)
     {
         return Task.Run(() =>
         {
-            if (package)
+            if (target == CubaseExportTarget.Artist)
+                CubaseDawProjectExporter.Export(snapshot, library, path);
+            else if (package)
                 CubaseSetupPackage.Export(snapshot, library, path, ReadCubasePalette(), german);
             else
                 CubaseArchiveExporter.Export(snapshot, library, path, ReadCubasePalette());

@@ -13,7 +13,9 @@ public enum CubaseExportIssueKind
     InvalidInstance, SharedInstance, InvalidMidiChannel, UnsupportedPatch, MissingOpusLibrary, MissingPatch,
     InvalidPatchPath, InvalidExpressionMap, MissingOpusPlugin, MissingRetrologuePlugin, MissingKontaktPlugin,
     MissingNucleusLibrary, NucleusSetupRequired, AtlasSetupRequired, UnverifiedVst3, MissingArticulations,
-    MissingEffect, UnverifiedEffect
+    MissingEffect, UnverifiedEffect,
+    // These only concern Cubase Artist.
+    InstrumentNotLoaded, ExpressionMapOmitted, MidiChannelOmitted, ReverbReplaced, TooManyGroups
 }
 
 public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind Kind, string? Detail = null)
@@ -21,7 +23,9 @@ public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind K
     public bool BlocksExport => Kind is not (CubaseExportIssueKind.MissingOpusPlugin
         or CubaseExportIssueKind.MissingRetrologuePlugin or CubaseExportIssueKind.MissingKontaktPlugin or CubaseExportIssueKind.UnverifiedVst3
         or CubaseExportIssueKind.MissingArticulations or CubaseExportIssueKind.MissingEffect or CubaseExportIssueKind.UnverifiedEffect
-        or CubaseExportIssueKind.NucleusSetupRequired or CubaseExportIssueKind.AtlasSetupRequired);
+        or CubaseExportIssueKind.NucleusSetupRequired or CubaseExportIssueKind.AtlasSetupRequired
+        or CubaseExportIssueKind.ExpressionMapOmitted or CubaseExportIssueKind.MidiChannelOmitted
+        or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.TooManyGroups);
 }
 
 public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<CubaseExportIssue> Issues,
@@ -34,8 +38,9 @@ public static class CubaseExportValidation
 {
     public static CubaseExportReview Review(Template template, string? opusLibraryRoot, bool opusInstalled, bool retrologueInstalled,
         string? nucleusLibraryRoot = null, bool kontaktInstalled = false, IReadOnlySet<string>? atlasClasses = null,
-        IReadOnlySet<string>? effectClasses = null)
+        IReadOnlySet<string>? effectClasses = null, CubaseExportTarget target = CubaseExportTarget.Pro)
     {
+        var artist = target == CubaseExportTarget.Artist;
         var exportable = ProductionProfiles.ForExport(template);
         var instances = exportable.Instances.ToLookup(instance => instance.Id, StringComparer.Ordinal);
         var counts = exportable.Tracks.ToLookup(track => track.InstanceId, StringComparer.Ordinal);
@@ -71,14 +76,16 @@ public static class CubaseExportValidation
             }
             else if (atlas)
             {
-                Add(CubaseExportIssueKind.AtlasSetupRequired, track.Patch.RelativePath);
+                if (!artist)
+                    Add(CubaseExportIssueKind.AtlasSetupRequired, track.Patch.RelativePath);
                 if (atlasClasses?.Contains(track.Patch.Library.LibraryId) != true)
                     Add(CubaseExportIssueKind.UnverifiedVst3, track.Patch.RelativePath);
             }
             else if (nucleus)
             {
                 CheckInstallation(kontaktInstalled, CubaseExportIssueKind.MissingKontaktPlugin);
-                Add(CubaseExportIssueKind.NucleusSetupRequired);
+                if (!artist)
+                    Add(CubaseExportIssueKind.NucleusSetupRequired);
                 if (nucleusLibraryRoot is null)
                     Add(CubaseExportIssueKind.MissingNucleusLibrary);
                 else
@@ -101,9 +108,16 @@ public static class CubaseExportValidation
                 else
                     CheckPatch(() => CubaseArchiveExporter.ResolvePatch(root, track.Patch.RelativePath));
             }
+            // The setup package for instruments without a state builds on track archives.
+            if (artist && MissingInstruments.IsMissing(track))
+                Add(CubaseExportIssueKind.InstrumentNotLoaded, track.Patch.RelativePath);
+            if (artist && track.MidiChannel is > 1 and <= 16)
+                Add(CubaseExportIssueKind.MidiChannelOmitted, track.MidiChannel.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (artist && track.Articulations?.Map is { } map)
+                Add(CubaseExportIssueKind.ExpressionMapOmitted, map.Name);
             try
             {
-                if (track.Articulations?.Missing() is { Count: > 0 } missing)
+                if (!artist && track.Articulations?.Missing() is { Count: > 0 } missing)
                     Add(CubaseExportIssueKind.MissingArticulations, string.Join(", ", missing));
             }
             catch (Exception error) when (error is InvalidDataException or FormatException or System.Xml.XmlException)
@@ -141,6 +155,14 @@ public static class CubaseExportValidation
                     issues.Add(new(channel, CubaseExportIssueKind.MissingEffect, effect.PluginName));
                 else if (effectClasses?.Contains(effect.ClassId) != true)
                     issues.Add(new(channel, CubaseExportIssueKind.UnverifiedEffect, effect.PluginName));
+        if (artist)
+        {
+            foreach (var hall in result.Tracks.Select(track => TrackRouting.ActiveHall(result, track)).OfType<HallChannel>().DistinctBy(hall => hall.Id))
+                issues.Add(new(hall.Name, CubaseExportIssueKind.ReverbReplaced, hall.Program));
+            var groups = result.Tracks.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal).Count();
+            if (groups > CubaseDawProjectExporter.MaxArtistGroups)
+                issues.Add(new(template.Name, CubaseExportIssueKind.TooManyGroups, groups.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
         return new(result, issues.AsReadOnly(), exportable.Tracks.Count, opusLibraryRoot);
     }
 }

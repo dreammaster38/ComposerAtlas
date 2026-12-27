@@ -1,0 +1,180 @@
+// Copyright (c) 2026 Thomas Guenther
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// See the "License" section in README.md for details.
+
+
+using System.IO.Compression;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Xml.Linq;
+using System.Xml.Schema;
+using ComposerAtlas.Core.Export;
+
+namespace ComposerAtlas.Core.Tests;
+
+/// <summary>Checks the export for Cubase Artist and that the export for Cubase Pro does not change with it.</summary>
+internal static class DawProjectTests
+{
+    private const string SynthClass = "CC3695D88FE74881B46E6CCFFB291CFF";
+    private const string EqClass = "ED57BD725C60467EA64DD2F400758B6F";
+
+    public static void Run([CallerFilePath] string source = "")
+    {
+        var schemas = Path.Combine(Path.GetDirectoryName(source)!, "DawProject");
+        var directory = Directory.CreateTempSubdirectory("composer-atlas-dawproject-");
+        try
+        {
+            var template = CreateTemplate(directory.FullName);
+            CheckProject(template, directory.FullName, schemas);
+            CheckReview(template, directory.FullName);
+        }
+        finally { directory.Delete(recursive: true); }
+        Console.WriteLine("PASS: DAWproject for Cubase Artist with folders, groups, halls, sends, inserts and plug-in states. Cubase Pro keeps REVerence.");
+    }
+
+    /// <summary>Three tracks. The first and the last share a folder, the synthesizer has its own state.</summary>
+    private static Template CreateTemplate(string directory)
+    {
+        var instruments = Directory.CreateDirectory(Path.Combine(directory, OpusCatalog.InstrumentFolder)).FullName;
+        using (var file = File.Create(Path.Combine(instruments, "Short.oib")))
+        {
+            file.Write(new byte[20]);
+            using var gzip = new GZipStream(file, CompressionMode.Compress);
+            gzip.Write(Encoding.UTF8.GetBytes("""{"class":"Instrument","name":"Short","locator":"//com.eastwest.8010/Short.oit"}"""));
+        }
+        var synth = CapturedVst3State.Parse(["audio-out 3", "event-in 16 MIDI", "READY"], [1, 2, 3], [4, 5]).CreateInstrument("Synth", SynthClass);
+        var eq = CapturedVst3State.Parse(["audio-in 3", "audio-out 3", "READY"], [6], [], effect: true).CreateInsert("EQ & Co", EqClass);
+        var patch = new PatchReference(OpusCatalog.Library, "Short.oib");
+        var red = new Setting<string>("#D94A4A", SettingMode.Individual);
+        var chain = new InsertChain([new("Open", "ABCDEF01234567890011223344556677"), eq]);
+        return new("Artist <Test>", [new("a", "eastwest.opus"), new("b", $"vst3:{SynthClass}"), new("c", "eastwest.opus")],
+        [
+            new("1", "Violins", "a", 1, patch, red, new("hall", new(0.5m, SettingMode.Individual)), Group: new("Strings", SettingMode.Individual),
+                Folder: "Orchestra", Inserts: new(chain, SettingMode.Individual)),
+            new("2", "Synth", "b", 3, patch, new("#000000", SettingMode.Inherited), new("quiet", new(0m, SettingMode.Individual)), NativeSource: synth),
+            new("3", "Violas", "c", 1, patch, red, Group: new("Strings", SettingMode.Individual), Folder: "Orchestra")
+        ], Halls: [new("hall", "Strings Hall", CubaseHallPrograms.Default, new([eq])), new("quiet", "Unused Hall", CubaseHallPrograms.Default)],
+            Groups: [new("Strings", new([eq]))]);
+    }
+
+    private static void CheckProject(Template template, string directory, string schemas)
+    {
+        var output = Path.Combine(directory, "artist.dawproject");
+        File.WriteAllText(output, "previous");
+        CubaseDawProjectExporter.Export(template, directory, output);
+        using var zip = ZipFile.OpenRead(output);
+        var project = Load(zip, "project.xml", Path.Combine(schemas, "Project.xsd"));
+        Check((string?)Load(zip, "metadata.xml", Path.Combine(schemas, "MetaData.xsd")).Element("Title") == "Artist <Test>", "The title must be stored.");
+
+        var structure = project.Element("Structure")!.Elements().ToArray();
+        Check(structure.Select(node => $"{node.Name} {node.Attribute("name")!.Value}").SequenceEqual(
+            ["Track Orchestra", "Track Synth", "Channel Strings", "Track Strings Hall", "Channel Stereo Out"]),
+            "Groups and the master must be channels without a track. A hall without an audible send must be left out.");
+        Check((string?)structure[0].Attribute("contentType") == "tracks" && (string?)structure[0].Attribute("color") == "#D94A4Aff"
+            && structure[0].Elements("Track").Select(track => (string)track.Attribute("name")!).SequenceEqual(["Violins", "Violas"]),
+            "A folder must hold all of its tracks and take their color.");
+        var (violins, violas, synth) = (structure[0].Elements("Track").First(), structure[0].Elements("Track").Last(), structure[1]);
+        var (group, hall, master) = (structure[2], structure[3].Element("Channel")!, structure[4]);
+        Check(synth.Attribute("color") is null && (string?)violins.Attribute("color") == "#D94A4Aff", "An inherited color must stay open.");
+        Check(Destination(violins.Element("Channel")!) == Identifier(group) && Destination(violas.Element("Channel")!) == Identifier(group)
+            && new[] { synth.Element("Channel")!, group, hall }.All(channel => Destination(channel) == Identifier(master)), "Outputs must follow the routing.");
+        Check(((string?)group.Attribute("role"), (string?)hall.Attribute("role"), (string?)master.Attribute("role")) == ("submix", "effect", "master"),
+            "Channels need their role.");
+        var send = project.Descendants("Send").Single();
+        Check(send.Ancestors("Track").First() == violins && Destination(send) == Identifier(hall) && (string?)send.Attribute("type") == "post"
+            && (string?)send.Element("Volume")!.Attribute("value") == "0.5", "Only an audible send must be written, with its level.");
+
+        Check(Devices(violins.Element("Channel")!).SequenceEqual(["Opus", "EQ & Co"]) && Devices(group).SequenceEqual(["EQ & Co"])
+            && Devices(hall).SequenceEqual(["RoomWorks SE", "EQ & Co"]) && Devices(master).Length == 0,
+            "RoomWorks SE must replace REVerence and come before the hall effects. Effects without a state are left out.");
+        Check(!project.ToString().Contains("REVerence"), "Cubase Artist has no REVerence.");
+        var reverb = hall.Descendants("Vst3Plugin").First();
+        Check(reverb.Element("State") is null && (string?)reverb.Attribute("deviceID") == "56535452655642726F6F6D776F726B73", "The reverb is only named.");
+        var preset = Read(zip, (string)synth.Descendants("State").Single().Attribute("path")!);
+        Check(preset.SequenceEqual((byte[])[.. "VST3"u8, 1, 0, 0, 0, .. Encoding.ASCII.GetBytes(SynthClass), 53, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5,
+            .. "List"u8, 2, 0, 0, 0, .. "Comp"u8, 48, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0,
+            .. "Cont"u8, 51, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0]), "The preset must hold both states of the plug-in.");
+        Check(zip.Entries.Count == 2 + project.Descendants("State").Count() && project.Descendants("State").All(state => zip.GetEntry((string)state.Attribute("path")!) is not null),
+            "Each state must be stored once.");
+        Check(Directory.GetFiles(directory, "*.tmp").Length == 0, "No temporary file may stay.");
+
+        var archive = Path.Combine(directory, "pro.xml");
+        CubaseArchiveExporter.Export(template, directory, archive);
+        var pro = File.ReadAllText(archive);
+        Check(pro.Contains("REVerence") && !pro.Contains("RoomWorks"), "Cubase Pro must keep REVerence.");
+
+        Throws(() => CubaseDawProjectExporter.Export(template with { Tracks = [template.Tracks[0] with { MidiChannel = 17 }] }, directory, output));
+        Throws(() => CubaseDawProjectExporter.Export(template, null, output));
+        Throws(() => CubaseDawProjectExporter.Export(template with { Tracks = [] }, directory, output));
+    }
+
+    private static void CheckReview(Template template, string directory)
+    {
+        var map = new ExpressionMap("Broken map", "not a map");
+        var waiting = new InstrumentTrack("4", "Waiting", "d", 1, new(new("plugin-atlas", EqClass), "Piano"), new("#000000", SettingMode.Inherited));
+        var full = template with
+        {
+            Instances = [.. template.Instances, new("d", $"vst3:{EqClass}")],
+            Tracks = [template.Tracks[0] with { Articulations = new(map, "Legato") }, template.Tracks[1], template.Tracks[2], waiting]
+        };
+        var artist = Review(full, CubaseExportTarget.Artist);
+        Check(artist.ReadyTemplate.Tracks.Select(track => track.Name).SequenceEqual(["Violins", "Synth", "Violas"])
+            && Has(artist, "Violins", CubaseExportIssueKind.ExpressionMapOmitted, "Broken map") && Has(artist, "Synth", CubaseExportIssueKind.MidiChannelOmitted, "3")
+            && Has(artist, "Waiting", CubaseExportIssueKind.InstrumentNotLoaded, "Piano")
+            && Has(artist, "Strings Hall", CubaseExportIssueKind.ReverbReplaced, CubaseHallPrograms.Default)
+            && !artist.Issues.Any(issue => issue.TrackName == "Unused Hall" || issue.Kind is CubaseExportIssueKind.AtlasSetupRequired),
+            "The review for Artist must name what is left out and block instruments without a state.");
+        var pro = Review(full, CubaseExportTarget.Pro);
+        Check(pro.ReadyTemplate.Tracks.Select(track => track.Name).SequenceEqual(["Synth", "Violas", "Waiting"])
+            && pro.Issues.All(issue => issue.Kind < CubaseExportIssueKind.InstrumentNotLoaded), "The review for Pro must stay as it was.");
+
+        var many = Enumerable.Range(0, CubaseDawProjectExporter.MaxArtistGroups + 1).ToArray();
+        Template Groups(int count) => new("Many", many.Take(count).Select(index => new InstrumentInstance($"{index}", "eastwest.opus")).ToArray(),
+            many.Take(count).Select(index => template.Tracks[2] with { Id = $"{index}", InstanceId = $"{index}", Group = new($"Group {index}", SettingMode.Individual) }).ToArray());
+        Check(Has(Review(Groups(33), CubaseExportTarget.Artist), "Many", CubaseExportIssueKind.TooManyGroups, "33")
+            && !Review(Groups(32), CubaseExportTarget.Artist).Issues.Any(issue => issue.Kind == CubaseExportIssueKind.TooManyGroups), "Artist takes 32 groups.");
+
+        CubaseExportReview Review(Template value, CubaseExportTarget target) => CubaseExportValidation.Review(value, directory, true, true, target: target);
+        static bool Has(CubaseExportReview review, string name, CubaseExportIssueKind kind, string detail) => review.Issues.Contains(new(name, kind, detail));
+    }
+
+    private static XElement Load(ZipArchive zip, string name, string schema)
+    {
+        var document = XDocument.Load(new MemoryStream(Read(zip, name)));
+        var schemas = new XmlSchemaSet();
+        schemas.Add(null, schema);
+        document.Validate(schemas, null);
+        return document.Root!;
+    }
+
+    private static byte[] Read(ZipArchive zip, string name)
+    {
+        using var stream = zip.GetEntry(name)!.Open();
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
+    }
+
+    private static string? Identifier(XElement element) => (string?)element.Attribute("id");
+
+    private static string? Destination(XElement element) => (string?)element.Attribute("destination");
+
+    private static string[] Devices(XElement channel) => channel.Element("Devices")!.Elements().Select(device => (string)device.Attribute("deviceName")!).ToArray();
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException(message);
+    }
+
+    private static void Throws(Action action)
+    {
+        try { action(); }
+        catch (InvalidDataException) { return; }
+        throw new InvalidOperationException("Invalid data must be rejected.");
+    }
+}

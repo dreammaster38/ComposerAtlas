@@ -34,10 +34,7 @@ internal static class CubaseFolderTracks
                 new XElement("obj", new XAttribute("class", "MTrack"), new XAttribute("name", "Track Device"), new XAttribute("ID", ++objectId),
                     Value("int", "Connection Type", "2")),
                 Value("int", "Expanded", "1"), Value("int", "Solo", "0"));
-            // The folder takes the most common color of its tracks.
-            var color = group.Where(member => member.Color.Mode != SettingMode.Inherited)
-                .GroupBy(member => member.Color.Value, StringComparer.OrdinalIgnoreCase).MaxBy(uses => uses.Count())?.Key;
-            if (color is not null)
+            if (Color(group.Select(member => member.Color)) is { } color)
                 palette.WriteFolder(folder, color);
             children[0].AddBeforeSelf(folder);
             foreach (var child in children)
@@ -46,6 +43,10 @@ internal static class CubaseFolderTracks
             folder.AddAfterSelf(children.Select(child => new XElement("item", new XAttribute("value", child.Attribute("ID")!.Value))));
         }
     }
+
+    /// <summary>A folder takes the most common color of its tracks.</summary>
+    internal static string? Color(IEnumerable<Setting<string>> colors) => colors.Where(color => color.Mode != SettingMode.Inherited)
+        .GroupBy(color => color.Value, StringComparer.OrdinalIgnoreCase).MaxBy(uses => uses.Count())?.Key;
 
     /// <summary>Returns all tracks with the name of the folder that directly contains them.</summary>
     internal static IEnumerable<(XElement Entry, string? Folder)> Read(XElement trackList, string? folder = null)
