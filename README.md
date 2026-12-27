@@ -1,47 +1,267 @@
 # Composer Atlas
 
-Composer Atlas soll unter Windows aus Instrumenten und Effekten verschiedener Hersteller wiederverwendbare Templates erstellen. Das erste Ziel ist eine spielbereite EastWest-Opus-Spur in Cubase.
+Composer Atlas is a Windows app for building reusable Cubase templates. Choose instruments and patches from different vendors, arrange them as tracks, set colors and routing, and export the result as a track archive that Cubase Pro can import.
 
-**Stand** Der WinUI-Editor liest den SQLite-Katalog, legt Opus-Spuren an, speichert `.ctemplate`-Dateien und tauscht Opus-Spuren über XML-Spurarchive mit Cubase aus. Für den Export ordnet er Spurfarben der Cubase-Palette zu. Ein Export mit zwei Opus-Spuren wurde in Cubase importiert. Beide Patches erzeugten nach dem automatischen Laden Signal. Die [Schnellauswahl](docs/issues/008-template-editor.md#schnellauswahl) erstellt aus markierten Plug-ins und Patches direkt ein Cubase-XML.
+**You need Cubase Pro to import the exported tracks.** Cubase Artist, Elements, AI and LE do not support track archives. See [Cubase compatibility](#cubase-compatibility).
 
-## Einstieg
+Its companion app, [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas), finds the VST3 instruments installed on your computer and makes them available here. See [Working with Plugin Atlas](#working-with-plugin-atlas).
 
-1. Den [WinUI-Editor](docs/issues/008-template-editor.md) starten.
-2. Den Speichertest aus [Arbeitspaket 005](docs/issues/005-projektdatei.md) ausführen.
-3. Die installierte Opus-Bibliothek mit der [Katalogsuche](docs/issues/006-opus-bibliothekskatalog.md) durchsuchen.
-4. [Favoriten und eigene Einträge](docs/issues/007-katalog-speichern.md) im lokalen SQLite-Katalog verwalten.
-5. Im [Versuchsprotokoll](docs/research/opus.md) die Ergebnisse und Grenzen der Cubase-Tests nachlesen.
-6. [Opus-Spuren zwischen Composer Atlas und Cubase austauschen](docs/issues/009-cubase-export.md).
+**[Download the latest release](https://github.com/dreammaster38/ComposerAtlas/releases/latest)**
 
-## Setup erstellen
+![Template editor with the patch library, eight string tracks and the properties of the selected track](docs/images/editor.png)
+
+## Contents
+
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Cubase compatibility](#cubase-compatibility)
+- [Supported instruments](#supported-instruments)
+- [Features](#features)
+- [Working with Plugin Atlas](#working-with-plugin-atlas)
+- [Limitations](#limitations)
+- [Development](#development)
+- [License](#license)
+
+## Installation
+
+Composer Atlas runs on 64-bit Windows (x64), version 10 1809 or later. To use an exported template, you need [Cubase Pro](#cubase-compatibility) and the instruments it contains. Export was tested with Cubase Pro 15, Opus 1.6.7 and Kontakt 8.15.2.
+
+1. Open the [latest release](https://github.com/dreammaster38/ComposerAtlas/releases/latest).
+2. Download and run `ComposerAtlasApp-win-Setup.exe`. To use the app without installing it, download `ComposerAtlasApp-win-Portable.zip` instead.
+3. Optional: install [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas/releases/latest) to use your other VST3 instruments as well.
+
+The setup does not need administrator rights and installs to `%LocalAppData%\ComposerAtlasApp`. It is not code-signed, so Windows SmartScreen may show a warning when you start it.
+
+**Updates:** At startup, the installed app looks for a newer release on GitHub and downloads it in the background. You can then restart right away from the bar at the top. Otherwise, the update is installed the next time you open the app.
+
+**Your data:** The catalog and settings are stored in `%LocalAppData%\ComposerAtlas`. They are kept when you uninstall the app.
+
+## Quick start
+
+The fastest way from a list of instruments to Cubase tracks:
+
+1. Press **T** or select **Quick pick…**.
+2. Tick the instruments and patches you want.
+3. Select **Create Cubase XML**. The file is saved in `Documents\Composer Atlas\Cubase-Import`.
+4. In Cubase Pro, open **File → Import → Track Archive…** and choose the file.
+5. Select the tracks, keep **New Track** and **Channel and Inspector Settings**, and confirm with **OK**.
+
+To keep working on the selection, choose **Add to template** instead. You can then edit the tracks, save the template and export it later.
+
+## Cubase compatibility
+
+Composer Atlas passes its tracks to Cubase as a track archive, and only Cubase Pro can import this format. Expression maps and the REVerence effect used for hall channels are also limited to Cubase Pro.
+
+| Cubase feature | Used for | Pro | Artist | Elements | AI / LE |
+| --- | --- | --- | --- | --- | --- |
+| Track archives | Every export from Composer Atlas | Yes | No | No | No |
+| Expression maps | Articulations assigned to tracks | Yes | No | No | No |
+| REVerence | Reverb in hall channels | Yes | No | No | No |
+
+Source: [Steinberg's edition comparison](https://www.steinberg.net/cubase/compare-editions/) for Cubase 16, as of December 2026.
+
+| Cubase Pro version | Status |
+| --- | --- |
+| 15 | Tested |
+| 16 | Not tested yet |
+| 14 and earlier | Not tested |
+
+You can build and save templates in Composer Atlas without Cubase, but the other editions cannot import the exported XML file. For hall channels, the REVerence content supplied with Cubase Pro must be installed.
+
+## Supported instruments
+
+| Source | What you can choose |
+| --- | --- |
+| EastWest Hollywood Strings Diamond | Individual patches, loaded in Opus |
+| Audio Imperia Nucleus | Individual patches, loaded in Kontakt 8 |
+| Steinberg Retrologue | The synthesizer as an instrument track |
+| Other VST3 instruments | Every instrument found by Plugin Atlas, with its default sound |
+| Your own VST3 presets | Presets you saved to the catalog |
+
+The instruments and sound libraries themselves are not included.
+
+## Features
+
+### Quick pick
+
+- Searches all available instruments by name, vendor or folder.
+- Groups them by vendor or type and lets you select several at once, or all search results.
+- Puts tracks in a Cubase folder when you tick a whole group.
+- Sets up groups and reverb by instrument family, groups only, or no routing.
+- Creates the Cubase XML directly or adds the tracks to the open template.
+
+![Quick pick with three selected Steinberg instruments](docs/images/quick-pick.png)
+
+### Template editor
+
+- Shows the patch library, the tracks and the properties of the selected track side by side.
+- Finds patches by search text, vendor or favorites.
+- Adds tracks by button, double-click, **Enter** or drag and drop.
+- Edits track name, MIDI channel, color, role and export setting.
+- Marks values as inherited, individual or locked, so later changes do not overwrite your own decisions.
+- Supports undo and redo, and saves templates as `.ctemplate` files.
+
+### Routing and reverb
+
+- Sends tracks to group channels, chosen automatically by instrument family or by your own group name.
+- Adds a reverb send with an adjustable level. Each group can have its own hall channel.
+- Exports hall channels as FX channels with Cubase's REVerence and the program you choose.
+- Assigns Cubase expression maps and shows which required articulations are missing from a map.
+
+![Dialog for routing the selected tracks to groups and hall channels](docs/images/routing.png)
+
+### Cubase export and import
+
+- Exports Cubase track archives (XML) with instruments, track colors, folders, groups, hall channels, send levels and expression maps.
+- Matches track colors to the Cubase palette.
+- Checks the template before export. **Check export…** lists problems such as missing patches or plug-ins, and you can export only the tracks that are ready.
+- Loads instruments in a separate process to save their sound in the archive. The first time, a Nucleus patch takes about 20 to 40 seconds. After that, it comes from the local catalog.
+- Creates a setup package with instructions if an instrument cannot be loaded automatically.
+- Imports track archives from Cubase with **Import XML…**.
+
+### Modules
+
+Save a group of tracks, such as a string section, as a reusable module (`.cmodule`). Modules have versions. When you update one in a template, you see the changes first and choose which to apply. Locked values stay as they are.
+
+### Variants and checkpoints
+
+- Keep several variants of a template for sketching, composing, orchestration, mixing or low memory. The variant determines which tracks are exported by default.
+- Save checkpoints, compare them with other variants and restore an earlier state.
+- Add tracks that are missing from other variants without changing their existing tracks.
+
+### Resources
+
+Set limits for the number of active instruments and for memory use. Composer Atlas warns you when a template exceeds them and suggests tracks to defer. Deferred tracks stay in the template but are left out of the Cubase archive. Memory use can only be estimated if you enter a value per instrument.
+
+### Instrument preview
+
+Load an instrument without opening Cubase and play it with the on-screen keys or a MIDI input. **Panic** stops all notes. This feature is still being tested, see [Limitations](#limitations).
+
+### Language and appearance
+
+The app is available in English and German, with a light or dark theme or the Windows setting.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| **T** | Open Quick pick |
+| **Ctrl+Enter** | Create the Cubase XML in Quick pick |
+| **Ctrl+F** | Go to the search box in Quick pick |
+| **Enter** | Add the selected patch |
+| **Del** | Remove the selected tracks |
+| **Ctrl+O** / **Ctrl+S** | Open / save a template |
+| **Ctrl+Z** / **Ctrl+Y** | Undo / redo |
+
+## Working with Plugin Atlas
+
+[Plugin Atlas](https://github.com/dreammaster38/PluginAtlas) scans your plug-in folders and saves the VST3 instruments it finds. Composer Atlas reads this list:
+
+1. Install Plugin Atlas and select **Analyze all**.
+2. Switch to Composer Atlas. The list is updated when its window becomes active.
+3. Find the instruments in **Quick pick** or in the patch library under **Plugin Atlas · VST3**.
+4. Run the analysis in Plugin Atlas again after you install or remove instruments.
+
+**Do you need both apps?** No. Composer Atlas includes the Plugin Atlas scanner to check individual plug-ins and works without Plugin Atlas for Hollywood Strings, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments.
+
+## Limitations
+
+- Cubase Pro is the only supported DAW. Other Cubase editions cannot import track archives, and only version 15 has been tested. See [Cubase compatibility](#cubase-compatibility).
+- Of the EastWest Opus libraries, only Hollywood Strings Diamond can be exported.
+- Each track can have one send.
+- Every import into Cubase creates new group and hall channels, even if channels with the same name exist.
+- Track colors can look different if the Cubase project uses its own color palette.
+- **Import XML…** does not read MIDI parts, automation, effects or routing. Nested folders are not kept.
+- Instrument preview has not been tested with a MIDI keyboard, and audible playback with Opus has not been confirmed.
+
+## Development
+
+Composer Atlas is written in C# with .NET 11 and WinUI 3. It stores its catalog in SQLite. Instrument preview is a separate C++ program based on the Steinberg VST3 SDK.
+
+### Prerequisites
+
+- .NET SDK 11.0.101 or a later 11.0.1xx patch
+- Visual Studio 2026 with the WinUI and C++ build tools
+- Windows SDK
+- Git
+- CMake 3.25 or later
+- A checkout of [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas), including its native scanner
+
+The project expects Plugin Atlas at `../VST/PluginManager`, relative to this repository:
+
+```powershell
+git clone https://github.com/dreammaster38/PluginAtlas ../VST/PluginManager
+../VST/PluginManager/build-native.ps1
+```
+
+### Build and run
+
+Build the native preview, using the VST3 SDK that the Plugin Atlas script downloaded:
+
+```powershell
+cmake -S native -B native/build -G "Visual Studio 18 2026" -A x64 -DVST3_SDK_ROOT="$((Resolve-Path ../VST/PluginManager/.cache/vst3sdk).Path)"
+cmake --build native/build --config Release --target ComposerAtlas.Preview
+```
+
+Start the app:
+
+```powershell
+dotnet run --project src/ComposerAtlas.App/ComposerAtlas.App.csproj -p:Platform=x64
+```
+
+Search the patch catalog from the command line:
+
+```powershell
+dotnet run --project src/ComposerAtlas.Cli -- catalog --search "violins legato"
+```
+
+### Tests
+
+```powershell
+dotnet run --project tests/ComposerAtlas.Core.Tests
+```
+
+### Build the setup
 
 ```powershell
 .\build-setup.ps1 -Version 1.0.0
 ```
 
-Voraussetzung sind die Release-Builds von `ComposerAtlas.Preview` und des Plugin-Atlas-Scanners. [Velopack](https://velopack.io) erzeugt
-`dist/setup/ComposerAtlasApp-win-Setup.exe`. Das Setup enthält beide Programme und braucht kein installiertes Plugin Atlas. Es installiert ohne Administratorrechte nach `%LocalAppData%\ComposerAtlasApp`. Katalog und Einstellungen unter `%LocalAppData%\ComposerAtlas` bleiben bei der Deinstallation erhalten.
-Die installierte App sucht beim Start nach einem neueren GitHub-Release und lädt es im Hintergrund. Eine Leiste bietet den Neustart an, sonst wird die neue Version beim nächsten Start installiert.
-Das Setup ist nicht signiert, SmartScreen kann deshalb beim Start warnen.
+This needs the release builds of `ComposerAtlas.Preview` and the Plugin Atlas scanner. [Velopack](https://velopack.io) creates `dist/setup/ComposerAtlasApp-win-Setup.exe`, which includes both programs.
 
-### Release auf GitHub
+### Publish a release
 
-Ein Versions-Tag startet den Workflow [release.yml](.github/workflows/release.yml). Er baut, testet und veröffentlicht
-ein Release mit Setup und portabler ZIP-Datei. Der manuelle Start unter **Actions** legt nur ein Test-Setup als Artefakt ab.
-Den Plugin-Atlas-Scanner baut er aus dem aktuellen Stand von `main` im Repository [PluginAtlas](https://github.com/dreammaster38/PluginAtlas).
+A version tag starts the [release workflow](.github/workflows/release.yml). It builds and tests the app, then publishes a release with the setup and a portable ZIP file. The Plugin Atlas scanner is built from the current `main` branch of the [PluginAtlas repository](https://github.com/dreammaster38/PluginAtlas). Starting the workflow manually under **Actions** only stores a test setup as an artifact.
 
 ```powershell
 git tag v1.0.1
 git push origin v1.0.1
 ```
 
-## Projektunterlagen
+### Project documents
 
-| Dokument | Inhalt |
+These documents are in German.
+
+| Document | Content |
 | --- | --- |
-| [Produktanforderungen](PRD.md) | Bedienung, Funktionsumfang und Konfliktregeln |
-| [Glossar](GLOSSARY.md) | Gemeinsame Begriffe |
-| [Architektur](ARCHITECTURE.md) | Zuständigkeiten, Datenfluss und Entscheidungen |
-| [Roadmap](ROADMAP.md) | Phasen und prüfbare Ergebnisse |
-| [Arbeitspakete](docs/issues/README.md) | Reihenfolge, Abhängigkeiten und Abnahme |
-| [Entwicklungsrichtlinien](AGENTS.md) | Vorgehen für Änderungen im Projekt |
+| [Product requirements](PRD.md) | Operation, scope and conflict rules |
+| [Glossary](GLOSSARY.md) | Shared terms |
+| [Architecture](ARCHITECTURE.md) | Responsibilities, data flow and decisions |
+| [Roadmap](ROADMAP.md) | Phases and verifiable results |
+| [Work packages](docs/issues/README.md) | Order, dependencies and acceptance |
+| [Template editor](docs/issues/008-template-editor.md) | Details of the editor and Quick pick |
+| [Cubase export](docs/issues/009-cubase-export.md) | Exchanging tracks with Cubase |
+| [Opus test log](docs/research/opus.md) | Results and limits of the Cubase tests |
+| [Development guidelines](AGENTS.md) | How changes are made in this project |
+
+## License
+
+Copyright (c) 2026 Thomas Guenther
+
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. This notice applies to all files in this repository unless stated otherwise.
+
+In short: you may use, modify and share Composer Atlas, also commercially. If you distribute a modified version, you must make the source code of the changed files available under the same license. The [license text](LICENSE) is what counts.
+
+If you improve something, I'd be happy if you shared it back as a [pull request](CONTRIBUTING.md). This is a request, not a requirement.
+
+The components used by the app have their own licenses, listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
