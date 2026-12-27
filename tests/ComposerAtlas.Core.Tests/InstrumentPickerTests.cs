@@ -200,7 +200,7 @@ internal static class InstrumentPickerTests
             var reference = new PatchReference(new("plugin-atlas", ClassId), "Synth & Co");
             editor.AddSavedVst3Preset(new("Lead", reference, 1, source));
             editor.AddSavedVst3Preset(new("Bass", reference, 1, source));
-            Check(!CubaseSetupPackage.IsNeeded(editor.Current) && !CubaseSetupPackage.RequiresOpusLibrary(editor.Current),
+            Check(!CubaseSetupPackage.IsNeeded(editor.Current),
                 "Captured instruments must export as plain XML without the Opus library.");
             CubaseArchiveExporter.Export(editor.Current, null, output);
 

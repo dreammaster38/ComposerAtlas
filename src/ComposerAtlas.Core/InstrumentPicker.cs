@@ -33,7 +33,7 @@ public sealed record PickerEntry(StoredPatch Patch, PickerKind Kind, string Vend
     public static PickerEntry FromPatch(StoredPatch patch, IReadOnlyDictionary<string, string> pluginVendors)
     {
         var source = patch.Reference.Library;
-        var (kind, library) = source == OpusCatalog.Library ? (PickerKind.Opus, "Hollywood Strings Diamond")
+        var (kind, library) = OpusCatalog.IsPatch(patch.Reference) ? (PickerKind.Opus, patch.LibraryName ?? source.LibraryId)
             : source == NucleusCatalog.Library ? (PickerKind.Nucleus, "Nucleus")
             : source == RetrologueCatalog.Library ? (PickerKind.Retrologue, "Retrologue")
             : PluginAtlasInventory.IsDiscovered(patch.Reference) ? (PickerKind.Plugin, patch.Name)
@@ -74,7 +74,7 @@ public static class InstrumentPicker
     public static string VendorOf(StoredPatch patch, IReadOnlyDictionary<string, string> pluginVendors)
     {
         var library = patch.Reference.Library;
-        return library == OpusCatalog.Library ? "EastWest"
+        return OpusCatalog.IsPatch(patch.Reference) ? "EastWest"
             : library == NucleusCatalog.Library ? "Audio Imperia"
             : library == RetrologueCatalog.Library ? "Steinberg Media Technologies"
             : pluginVendors.GetValueOrDefault(library.LibraryId, patch.NativePluginName ?? "");
@@ -87,8 +87,10 @@ public static class InstrumentPicker
     public static PickerGroup[] Group(IEnumerable<PickerEntry> entries, PickerGrouping grouping) => grouping == PickerGrouping.Type
         ? entries.GroupBy(entry => entry.Type).OrderBy(group => group.Key)
             .Select(group => new PickerGroup("", group.Key, Sort(group))).ToArray()
-        : entries.GroupBy(entry => grouping == PickerGrouping.Vendor || entry.Folder.Length == 0
-                ? entry.Vendor : $"{entry.Vendor} · {entry.Library} · {entry.Folder}", StringComparer.OrdinalIgnoreCase)
+        : entries.GroupBy(entry => grouping == PickerGrouping.Vendor ? entry.Vendor
+                : entry.Folder.Length != 0 ? $"{entry.Vendor} · {entry.Library} · {entry.Folder}"
+                // Patches outside of a folder still belong to their library.
+                : entry.Kind == PickerKind.Opus ? $"{entry.Vendor} · {entry.Library}" : entry.Vendor, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => new PickerGroup(group.Key, null, Sort(group))).ToArray();
 

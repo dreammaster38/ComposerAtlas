@@ -32,7 +32,7 @@ internal static class CubaseArchiveTests
             editor.AddOpusTrack(new CatalogPatch("Short & tight", new PatchReference(OpusCatalog.Library, "Short.oib")));
             var second = editor.AddOpusTrack(new CatalogPatch("Long", new PatchReference(OpusCatalog.Library, "Long.oib")));
             editor.UpdateTrack(second, "Long", 3, new Setting<string>("#E77A37", SettingMode.Locked));
-            CubaseArchiveExporter.Export(editor.Current, directory.FullName, output);
+            CubaseArchiveExporter.Export(editor.Current, OpusCatalogTests.Libraries(directory.FullName), output);
 
             var archive = XDocument.Load(output);
             var tracks = archive.Root!.Elements("list").Single(element => (string?)element.Attribute("name") == "track")
@@ -71,7 +71,7 @@ internal static class CubaseArchiveTests
             var profilePath = Path.Combine(directory.FullName, "sketch.xml");
             try
             {
-                CubaseArchiveExporter.Export(profileEditor.Current, directory.FullName, profilePath);
+                CubaseArchiveExporter.Export(profileEditor.Current, OpusCatalogTests.Libraries(directory.FullName), profilePath);
                 var sketch = CubaseArchiveImporter.Import(profilePath).Template;
                 Check(sketch.Tracks.Single().Name == "Short & tight" && sketch.Instances.Count == 1
                     && profileEditor.Current.Tracks.Count == 2, "Profile export must keep only the selected tracks without editing the template.");
@@ -82,7 +82,7 @@ internal static class CubaseArchiveTests
             var optimized = ResourcePlanning.Preview(resourceEditor.Current, null).OptimizedTemplate();
             try
             {
-                CubaseArchiveExporter.Export(optimized, directory.FullName, profilePath);
+                CubaseArchiveExporter.Export(optimized, OpusCatalogTests.Libraries(directory.FullName), profilePath);
                 var archiveTracks = CubaseArchiveImporter.Import(profilePath).Template.Tracks;
                 Check(archiveTracks.Single().Name == "Short & tight" && resourceEditor.Current.Tracks.All(track => !track.Deferred),
                     "The optimized export must omit the deferred Opus track without altering the working template.");
@@ -102,7 +102,7 @@ internal static class CubaseArchiveTests
             File.Delete(secondFile);
             try
             {
-                CubaseArchiveExporter.Export(editor.Current, directory.FullName, output);
+                CubaseArchiveExporter.Export(editor.Current, OpusCatalogTests.Libraries(directory.FullName), output);
                 throw new InvalidOperationException("Export should fail when an instrument goes missing.");
             }
             catch (FileNotFoundException)
@@ -143,11 +143,11 @@ internal static class CubaseArchiveTests
             var editor = new TemplateEditor(opus);
             var added = editor.AddInstrumentTrack(new(discovered.Name, discovered.Reference));
             editor.UpdateTrack(added, discovered.Name, 1, new("#5E81EB", SettingMode.Individual));
-            var review = CubaseExportValidation.Review(editor.Current, directory, true, true,
+            var review = CubaseExportValidation.Review(editor.Current, OpusCatalogTests.Libraries(directory), true, true,
                 atlasClasses: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { discovered.ClassId });
             Check(review.Issues.Single().Kind == CubaseExportIssueKind.AtlasSetupRequired && !review.HasBlockedTracks,
                 "The shared inventory must produce a generic instrument with its own VST3 class and an explicit setup status.");
-            CubaseSetupPackage.Export(review.ReadyTemplate, directory, output, CubaseTrackPalette.Default, true);
+            CubaseSetupPackage.Export(review.ReadyTemplate, OpusCatalogTests.Libraries(directory), output, CubaseTrackPalette.Default, true);
             using var zip = ZipFile.OpenRead(output);
             using var instructions = new StreamReader(zip.GetEntry("Cubase-Setup.txt")!.Open());
             Check(zip.GetEntry("Tracks.xml") is not null && instructions.ReadToEnd() is var steps && steps.Contains("Fixture Synth") && steps.Contains("Spurfarbe → #5E81EB"),
@@ -178,7 +178,7 @@ internal static class CubaseArchiveTests
         editor.AddInstrumentTrack(files[0], 1);
         editor.AddInstrumentTrack(files[1], 2);
         editor.AddInstrumentTrack(files[1], 1);
-        var review = CubaseExportValidation.Review(editor.Current, directory, true, true, nucleusRoot, true);
+        var review = CubaseExportValidation.Review(editor.Current, OpusCatalogTests.Libraries(directory), true, true, nucleusRoot, true);
         Check(review.Issues.Count == 3 && review.Issues.All(issue => issue.Kind == CubaseExportIssueKind.NucleusSetupRequired)
             && review.ReadyTemplate.Tracks.Count == opus.Tracks.Count + 3,
             "Installed Nucleus and Opus selections should both pass export review.");
@@ -187,7 +187,7 @@ internal static class CubaseArchiveTests
         var database = Path.Combine(directory, "nucleus-test.sqlite3");
         try
         {
-            CubaseSetupPackage.Export(review.ReadyTemplate, directory, output, CubaseTrackPalette.Default, true, nucleusRoot);
+            CubaseSetupPackage.Export(review.ReadyTemplate, OpusCatalogTests.Libraries(directory), output, CubaseTrackPalette.Default, true, nucleusRoot);
             using (var zip = ZipFile.OpenRead(output))
             {
                 var scripts = zip.Entries.Where(entry => entry.Name.EndsWith(".lua")).ToArray();
@@ -250,7 +250,7 @@ internal static class CubaseArchiveTests
             Tracks = editor.Current.Tracks.Select(track => track.Id == ready.Id
                 ? track with { Articulations = new(null, "Pizzicato") } : track).ToArray()
         };
-        var review = CubaseExportValidation.Review(template, directory, opusInstalled: false, retrologueInstalled: true);
+        var review = CubaseExportValidation.Review(template, OpusCatalogTests.Libraries(directory), opusInstalled: false, retrologueInstalled: true);
         Check(review.RequestedTracks == 4 && review.ReadyTemplate.Tracks.Count == 2 && review.HasBlockedTracks
             && review.ReadyTemplate.Instances.Count == 2, "Validation must return the ready tracks and their instances.");
         Check(review.Issues.Count(issue => issue.Kind == CubaseExportIssueKind.MissingPatch) == 1
@@ -263,7 +263,7 @@ internal static class CubaseArchiveTests
         var path = Path.Combine(directory, "review-ready.xml");
         try
         {
-            CubaseArchiveExporter.Export(review.ReadyTemplate, directory, path);
+            CubaseArchiveExporter.Export(review.ReadyTemplate, OpusCatalogTests.Libraries(directory), path);
             Check(CubaseArchiveImporter.Import(path).Template.Tracks.Count == 2, "Export after confirmation must omit blocked tracks.");
         }
         finally { File.Delete(path); }
@@ -299,7 +299,7 @@ internal static class CubaseArchiveTests
             editor.AppendTracks(original);
             TemplateFile.SaveAsync(saved, editor.Current).GetAwaiter().GetResult();
             var reopened = TemplateFile.LoadAsync(saved).GetAwaiter().GetResult();
-            CubaseArchiveExporter.Export(reopened, directory, output);
+            CubaseArchiveExporter.Export(reopened, OpusCatalogTests.Libraries(directory), output);
             var combined = XDocument.Load(output);
             var tracks = combined.Root!.Elements("list").Single(element => (string?)element.Attribute("name") == "track")
                 .Elements("obj").ToArray();
@@ -315,7 +315,6 @@ internal static class CubaseArchiveTests
                     .Attributes("ID").All(attribute => ids.Contains(attribute.Value)),
                 "A native track at the start of a mixed archive must keep unique and resolvable IDs, including the returns.");
             var nativeOnly = reopened with { Tracks = [reopened.Tracks[0]], Instances = [reopened.Instances[0]] };
-            Check(!CubaseSetupPackage.RequiresOpusLibrary(nativeOnly), "Native VST3 tracks must not require an Opus library.");
             CubaseArchiveExporter.Export(nativeOnly, null, output);
             Check(CubaseArchiveImporter.Import(output).Template.Tracks.Single().NativeSource?.PluginName == "Native Test Instrument",
                 "A native-only template must export without an Opus library.");
@@ -366,7 +365,7 @@ internal static class CubaseArchiveTests
                     "Undo must remove only the last placement.");
             }
             fresh.AppendTracks(opus);
-            CubaseArchiveExporter.Export(fresh.Current, libraryRoot, output);
+            CubaseArchiveExporter.Export(fresh.Current, OpusCatalogTests.Libraries(libraryRoot), output);
             var tracks = XDocument.Load(output).Root!.Elements("list")
                 .Single(element => (string?)element.Attribute("name") == "track").Elements("obj").ToArray();
             var state = tracks[0].Descendants("member").Single(element => (string?)element.Attribute("name") == "Synth Slot")
@@ -390,10 +389,9 @@ internal static class CubaseArchiveTests
         var output = Path.Combine(directory, "retrologue-test.zip");
         try
         {
-            CubaseSetupPackage.Export(editor.Current, directory, output, CubaseTrackPalette.Default, german: true);
+            CubaseSetupPackage.Export(editor.Current, OpusCatalogTests.Libraries(directory), output, CubaseTrackPalette.Default, german: true);
             VerifyPackage(hasArchive: true);
             var steinbergOnly = editor.Current with { Instances = [instance], Tracks = [track] };
-            Check(!CubaseSetupPackage.RequiresOpusLibrary(steinbergOnly), "Retrologue-only export must work without EastWest.");
             CubaseSetupPackage.Export(steinbergOnly, null, output, CubaseTrackPalette.Default, german: false);
             VerifyPackage(hasArchive: false);
         }
@@ -428,7 +426,7 @@ internal static class CubaseArchiveTests
             _ => Preset(track, "Retrologue", RetrologueCatalog.ClassId)
         });
         var complete = MissingInstruments.Apply(shared, loaded);
-        var review = CubaseExportValidation.Review(complete, directory, true, true, kontaktInstalled: true,
+        var review = CubaseExportValidation.Review(complete, OpusCatalogTests.Libraries(directory), true, true, kontaktInstalled: true,
             atlasClasses: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { discovered.ClassId });
         Check(review.Issues.Count == 0 && !CubaseSetupPackage.IsNeeded(complete),
             "Loaded instruments must need neither a setup package nor manual steps.");
@@ -439,7 +437,7 @@ internal static class CubaseArchiveTests
         var archive = Path.Combine(directory, "atlas-loaded.xml");
         try
         {
-            CubaseArchiveExporter.Export(complete, directory, archive, CubaseTrackPalette.Default);
+            CubaseArchiveExporter.Export(complete, OpusCatalogTests.Libraries(directory), archive, CubaseTrackPalette.Default);
             Check(CubaseArchiveImporter.Import(archive).Template.Tracks.Select(track => track.Name)
                 .SequenceEqual(shared.Tracks.Select(track => track.Name)), "All tracks must be part of the track archive.");
         }
@@ -493,7 +491,7 @@ internal static class CubaseArchiveTests
             Check(reopened.Tracks.SequenceEqual(editor.Current.Tracks), "Routing and map assignments must survive re-opening.");
 
             Check(!CubaseSetupPackage.IsNeeded(reopened), "Routing, sends and maps must not need a setup package.");
-            CubaseArchiveExporter.Export(reopened, directory, archivePath, CubaseTrackPalette.Default);
+            CubaseArchiveExporter.Export(reopened, OpusCatalogTests.Libraries(directory), archivePath, CubaseTrackPalette.Default);
             var archive = XDocument.Load(archivePath);
             var tracks = archive.Root!.Elements("list").Single(element => (string?)element.Attribute("name") == "track")
                 .Elements("obj").ToArray();
@@ -548,7 +546,7 @@ internal static class CubaseArchiveTests
 
             var first = reopened.Tracks[0];
             var other = reopened with { Tracks = [first with { Send = first.Send! with { TargetId = "other" } }, .. reopened.Tracks.Skip(1)] };
-            CubaseSetupPackage.Export(other, directory, packagePath, CubaseTrackPalette.Default, german: true);
+            CubaseSetupPackage.Export(other, OpusCatalogTests.Libraries(directory), packagePath, CubaseTrackPalette.Default, german: true);
             using var zip = ZipFile.OpenRead(packagePath);
             using var reader = new StreamReader(zip.GetEntry("Cubase-Setup.txt")!.Open());
             var setup = reader.ReadToEnd();

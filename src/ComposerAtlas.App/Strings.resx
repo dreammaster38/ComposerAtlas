@@ -237,7 +237,7 @@
   <data name="ExportReviewSharedInstance" xml:space="preserve"><value>The export requires a separate plug-in instance per track.</value></data>
   <data name="ExportReviewInvalidMidiChannel" xml:space="preserve"><value>The MIDI channel must be between 1 and 16.</value></data>
   <data name="ExportReviewUnsupportedPatch" xml:space="preserve"><value>This patch needs a native Cubase track archive as its source. {0}</value></data>
-  <data name="ExportReviewMissingOpusLibrary" xml:space="preserve"><value>The Hollywood Strings Diamond instrument folder could not be found.</value></data>
+  <data name="ExportReviewMissingOpusLibrary" xml:space="preserve"><value>The instrument folder of the EastWest library could not be found. {0}</value></data>
   <data name="ExportReviewMissingPatch" xml:space="preserve"><value>The patch file could not be found. {0}</value></data>
   <data name="ExportReviewInvalidPatchPath" xml:space="preserve"><value>The patch path is invalid. {0}</value></data>
   <data name="ExportReviewInvalidExpressionMap" xml:space="preserve"><value>The assigned Expression Map cannot be read. {0}</value></data>
@@ -365,4 +365,8 @@
   <data name="LimitUnchanged" xml:space="preserve"><value>The template stays as it is. To make room, remove tracks or defer them under “Resources”.</value></data>
   <data name="LimitSelection" xml:space="preserve"><value>Reduce the selection or change the routing.</value></data>
   <data name="LimitExport" xml:space="preserve"><value>The template exceeds the limits of the edition and cannot be exported like this. Remove items or defer tracks under “Resources”.</value></data>
+  <data name="LibraryFilter" xml:space="preserve"><value>Library</value></data>
+  <data name="AllLibraries" xml:space="preserve"><value>All libraries</value></data>
+  <data name="OpusScanning" xml:space="preserve"><value>Searching for EastWest libraries…</value></data>
+  <data name="ExportReviewOpusSetupRequired" xml:space="preserve"><value>Opus could not load this patch automatically. The ZIP package includes instructions to add this track in Cubase. {0}</value></data>
 </root>

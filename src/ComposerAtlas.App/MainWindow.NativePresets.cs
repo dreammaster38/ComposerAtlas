@@ -14,6 +14,7 @@ namespace ComposerAtlas.App;
 
 public sealed partial class MainWindow
 {
+    private const int OpusSourceIndex = 0;
     private const int RetrologueSourceIndex = 1;
     private const int NativePresetSourceIndex = 2;
 

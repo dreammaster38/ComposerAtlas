@@ -147,6 +147,7 @@ public sealed partial class MainWindow : Window
         RenderTracks();
         Browse();
         _ = ScanCatalogSourceAsync(refresh: false);
+        _ = ScanOpusLibrariesAsync(refresh: false);
         await AskForEditionAsync();
     }
 
@@ -155,7 +156,31 @@ public sealed partial class MainWindow : Window
     private async void RefreshClicked(object sender, RoutedEventArgs args)
     {
         Browse(refresh: true);
+        if (CatalogSource.SelectedIndex is OpusSourceIndex or AllInstrumentsSourceIndex)
+            await ScanOpusLibrariesAsync(refresh: true);
         await ScanCatalogSourceAsync(refresh: true);
+    }
+
+    /// <summary>Finds the EastWest libraries on first use and on request. This can take a while on a slow drive.</summary>
+    private async Task ScanOpusLibrariesAsync(bool refresh)
+    {
+        try
+        {
+            if (!refresh && !viewModel.NeedsOpusScan())
+                return;
+            RefreshButton.IsEnabled = false;
+            Status.Text = Text("OpusScanning");
+            await viewModel.ScanOpusAsync();
+            if (CatalogSource.SelectedIndex is OpusSourceIndex or AllInstrumentsSourceIndex)
+                Browse();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException
+            or System.Text.Json.JsonException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            // The other sources work without EastWest.
+            Status.Text = refresh || CatalogSource.SelectedIndex == OpusSourceIndex ? Format("CatalogError", ErrorText.Describe(error)) : "";
+        }
+        finally { RefreshButton.IsEnabled = true; }
     }
 
     private void Browse(bool refresh = false)
@@ -169,7 +194,7 @@ public sealed partial class MainWindow : Window
                 NucleusSourceIndex => viewModel.BrowseNucleus(SearchBox.Text, refresh).Select(NucleusDisplay).ToArray(),
                 PluginAtlasSourceIndex => viewModel.BrowsePluginAtlas(SearchBox.Text).Select(AtlasDisplay).ToArray(),
                 AllInstrumentsSourceIndex => BrowseAllInstruments(SearchBox.Text, refresh),
-                _ => viewModel.Browse(SearchBox.Text, FavoritesBox.IsChecked == true, refresh)
+                _ => viewModel.Browse(SearchBox.Text, FavoritesBox.IsChecked == true)
             };
             RenderVendors();
             ShowPatches();
@@ -310,7 +335,7 @@ public sealed partial class MainWindow : Window
         SelectionRoutingItem.IsEnabled = RemoveButton.IsEnabled;
         SaveModuleItem.IsEnabled = RemoveButton.IsEnabled
             && Tracks.SelectedItems.OfType<InstrumentTrack>().All(item =>
-                item.NativeSource is null && item.Patch.Library == OpusCatalog.Library);
+                item.NativeSource is null && OpusCatalog.IsPatch(item.Patch));
         var track = SelectedTrack;
         SaveNativePresetButton.Visibility = track?.NativeSource is null ? Visibility.Collapsed : Visibility.Visible;
         var selection = Tracks.SelectedItems.OfType<InstrumentTrack>();
@@ -506,7 +531,7 @@ public sealed partial class MainWindow : Window
         var file = await picker.PickSaveFileAsync();
         if (file is null)
             return;
-        await viewModel.ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, file.Path, target, package,
+        await viewModel.ExportCubaseAsync(review.ReadyTemplate, file.Path, target, package,
             AppLanguage.IsGerman);
         Status.Text = Text(dawProject ? "DawProjectExported" : package ? "RoutingPackageSaved" : "CubaseExported");
         if (review.HasBlockedTracks)

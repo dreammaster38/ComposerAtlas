@@ -27,11 +27,9 @@ public sealed partial class MainWindow
 
     private StoredPatch[] BrowseAllInstruments(string query, bool refresh)
     {
-        StoredPatch[] opus;
-        try { opus = viewModel.Browse("", favoritesOnly: false, refresh); }
-        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { opus = []; }
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        return opus.Select(patch => patch with { CatalogDetail = $"Opus · {patch.Reference.RelativePath}" })
+        return viewModel.Browse("", favoritesOnly: false)
+            .Select(patch => patch with { CatalogDetail = $"Opus · {patch.LibraryName} · {patch.Reference.RelativePath}" })
             .Concat(viewModel.BrowseNucleus("", refresh).Select(NucleusDisplay))
             .Concat(RetrologueCatalog.Search("").Select(patch => patch with { CatalogDetail = $"Steinberg · {patch.Description}" }))
             .Concat(viewModel.BrowseNativePresets(""))

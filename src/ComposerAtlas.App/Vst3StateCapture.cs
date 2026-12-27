@@ -8,6 +8,7 @@
 
 using System.Diagnostics;
 using System.Text;
+using ComposerAtlas.Core;
 using ComposerAtlas.Core.Export;
 
 namespace ComposerAtlas.App;
@@ -15,6 +16,10 @@ namespace ComposerAtlas.App;
 /// <summary>Reads the state of an installed VST3 plug-in in a separate process.</summary>
 internal static class Vst3StateCapture
 {
+    private static readonly TimeSpan UnloadLimit = TimeSpan.FromSeconds(10);
+    // Opus instances that start or end at the same time fight over their settings files. They crash, hang or lose settings.
+    private static readonly SemaphoreSlim opusAccess = new(1);
+
     public static Task<CapturedVst3State> CaptureAsync(string module, string classId, string? preset, CancellationToken cancellation) =>
         CaptureAsync(module, classId, preset is null ? "default" : "preset", preset ?? "", TimeSpan.FromSeconds(60), cancellation);
 
@@ -27,6 +32,16 @@ internal static class Vst3StateCapture
 
     private static async Task<CapturedVst3State> CaptureAsync(string module, string classId, string mode, string input, TimeSpan limit,
         CancellationToken cancellation, bool effect = false)
+    {
+        if (!classId.Equals(OpusCatalog.OpusClassId, StringComparison.OrdinalIgnoreCase))
+            return await RunAsync(module, classId, mode, input, limit, cancellation, effect);
+        await opusAccess.WaitAsync(cancellation);
+        try { return await RunAsync(module, classId, mode, input, limit, cancellation, effect); }
+        finally { opusAccess.Release(); }
+    }
+
+    private static async Task<CapturedVst3State> RunAsync(string module, string classId, string mode, string input, TimeSpan limit,
+        CancellationToken cancellation, bool effect)
     {
         var executable = Path.Combine(AppContext.BaseDirectory, "ComposerAtlas.Preview.exe");
         if (!File.Exists(executable) || !Path.Exists(module))
@@ -48,11 +63,16 @@ internal static class Vst3StateCapture
             try
             {
                 var errors = process.StandardError.ReadToEndAsync(timeout.Token);
-                var report = await process.StandardOutput.ReadToEndAsync(timeout.Token);
-                await process.WaitForExitAsync(timeout.Token);
-                var lines = report.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                var lines = new List<string>();
+                while (!lines.Contains("READY") && await process.StandardOutput.ReadLineAsync(timeout.Token) is { } line)
+                    lines.Add(line.Trim());
                 if (!lines.Contains("READY"))
                     throw new InvalidOperationException((await errors).Trim());
+                // The state is complete. Some plug-ins hang while they are unloaded.
+                using var unloading = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
+                unloading.CancelAfter(UnloadLimit);
+                try { await process.WaitForExitAsync(unloading.Token); }
+                catch (OperationCanceledException) when (!timeout.IsCancellationRequested) { }
                 return CapturedVst3State.Parse(lines, await File.ReadAllBytesAsync(target + ".component", cancellation),
                     await File.ReadAllBytesAsync(target + ".controller", cancellation), effect);
             }

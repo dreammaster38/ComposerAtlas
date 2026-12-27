@@ -1,8 +1,8 @@
-# 006 – Hollywood Strings Diamond durchsuchen
+# 006 – EastWest-Bibliotheken durchsuchen
 
-Der Katalog findet über die EastWest-Konfiguration den Ordner `EW Hollywood Strings Diamond`. Ein expliziter Bibliothekspfad unterstützt abweichende Installationen. Die Suche gleicht Wörter ohne Beachtung der Groß- und Kleinschreibung mit den relativen Pfaden der nativen Opus-Patches ab. So lassen sich Patchnamen und Ordner wie `1st Violins` kombinieren. Die relativen Pfade beginnen im Unterordner `Hollywood Strings Opus Instruments` und entsprechen den Patch-Verweisen in `.ctemplate`.
+Der Katalog liest alle Bibliotheken aus den Ordnern der EastWest-Konfiguration `LibraryFolders.json`. Nicht verbundene Laufwerke werden übergangen. Ein expliziter Bibliothekspfad unterstützt abweichende Installationen. Die Suche gleicht Wörter ohne Beachtung der Groß- und Kleinschreibung mit den relativen Pfaden der nativen Opus-Patches ab. So lassen sich Patchnamen und Ordner wie `1st Violins` kombinieren. Auch der Bibliotheksname wird durchsucht. Die relativen Pfade beginnen im Instrumentenordner der Bibliothek, etwa `Hollywood Strings Opus Instruments`, und entsprechen den Patch-Verweisen in `.ctemplate`. Gleiche Pfade in zwei Bibliotheken bleiben getrennte Einträge.
 
-Der Katalog listet einzelne `.oib`-Instrumente. Opus-Performances (`.opb`) und ältere PLAY-Instrumentdateien (`.ewi`) sind für diesen Umfang ausgenommen. Es werden Dateinamen und Verzeichnisse gelesen. Der Katalog lädt die Patches nicht zur Wiedergabe.
+Der Katalog listet einzelne `.oib`-Instrumente. Enthält eine Bibliothek keine, listet er ihre älteren PLAY-Instrumente (`.ewi`), etwa bei Stormdrum, Ra und Silk. Opus-Performances (`.opb`) sind ausgenommen, deshalb fehlen Hollywood Orchestrator und Hollywood Fantasy Orchestrator. Es werden Dateinamen und Verzeichnisse gelesen. Der Katalog lädt die Patches nicht zur Wiedergabe.
 
 ## Ohne Plugin Atlas
 
@@ -12,7 +12,7 @@ Im Projektordner ausführen. Ohne Suchbegriff gibt der Befehl alle Einträge aus
 dotnet run --project src/ComposerAtlas.Cli -- catalog --search '1st violins RRx14'
 ```
 
-Mit `--library-root` kann der Ordner `EW Hollywood Strings Diamond` direkt angegeben werden. `--json` liefert die Suchergebnisse einschließlich der relativen Patch-Verweise als JSON. Die lokale Opus-Erkennung sucht das Modul im Windows-Standardordner für VST3.
+Mit `--library-root` kann ein einzelner Bibliotheksordner wie `EW Stormdrum 3` direkt angegeben werden. `--library 'Stormdrum 3'` begrenzt die Ausgabe auf eine Bibliothek. `--json` liefert die Suchergebnisse einschließlich der relativen Patch-Verweise als JSON. Die lokale Opus-Erkennung sucht das Modul im Windows-Standardordner für VST3.
 
 ## Mit Plugin Atlas
 

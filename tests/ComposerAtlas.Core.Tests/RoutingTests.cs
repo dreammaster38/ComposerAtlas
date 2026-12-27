@@ -205,7 +205,7 @@ internal static class RoutingTests
         var template = editor.Current with { Tracks = editor.Current.Tracks.Select(track => track with { Patch = new(OpusCatalog.Library, "Short.oib") }).ToArray() };
         Check(InstrumentFamilies.Detect(template.Tracks[4]) == InstrumentFamily.Strings, "The library name must help to find the family.");
         Check(!CubaseSetupPackage.IsNeeded(template), "Own groups and halls must not need a setup package.");
-        CubaseArchiveExporter.Export(template, directory, path);
+        CubaseArchiveExporter.Export(template, OpusCatalogTests.Libraries(directory), path);
         var archive = XDocument.Load(path);
         var tracks = archive.Root!.Elements("list").Single(node => (string?)node.Attribute("name") == "track").Elements("obj").ToArray();
         Check(tracks.Skip(5).Select(CubaseArchiveTests.Name).SequenceEqual(["CA Strings", "CA Brass", "CA Woodwinds", "Raum", "Platte"]),

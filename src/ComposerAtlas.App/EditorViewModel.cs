@@ -16,6 +16,7 @@ internal sealed partial class EditorViewModel
 {
     private readonly string databasePath;
     private CatalogPatch[]? nucleus;
+    private Task? opusScan;
 
     public EditorViewModel(string initialName)
     {
@@ -31,12 +32,29 @@ internal sealed partial class EditorViewModel
 
     public void New(string name) => ReplaceDocument(new Template(name, [], []), null);
 
-    public StoredPatch[] Browse(string query, bool favoritesOnly, bool refresh)
+    public StoredPatch[] Browse(string query, bool favoritesOnly)
     {
         using var store = new OpusCatalogStore(databasePath);
-        if (refresh || store.LibraryRoot is null && store.Count == 0)
-            store.Refresh(OpusCatalog.Open());
         return store.Search(query, favoritesOnly);
+    }
+
+    public bool NeedsOpusScan()
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        return store.Libraries().Length == 0;
+    }
+
+    /// <summary>Searches the EastWest folders in the background. Callers share a scan that is already running. Called on the UI thread.</summary>
+    public Task ScanOpusAsync()
+    {
+        if (opusScan is not { IsCompleted: false })
+            opusScan = Task.Run(() =>
+            {
+                var catalog = OpusCatalog.Open();
+                using var store = new OpusCatalogStore(databasePath);
+                store.Refresh(catalog);
+            });
+        return opusScan;
     }
 
     public StoredPatch[] BrowseNativePresets(string query)
@@ -107,12 +125,21 @@ internal sealed partial class EditorViewModel
         store.BindCatalogPresets(assignments);
     }
 
-    public string OpusLibraryRoot()
+    /// <summary>Waits for the first scan. Without EastWest the other instruments stay usable.</summary>
+    public async Task EnsureOpusLibrariesAsync()
+    {
+        try
+        {
+            if (NeedsOpusScan())
+                await ScanOpusAsync();
+        }
+        catch (Exception error) when (IsUnavailable(error)) { }
+    }
+
+    public Dictionary<LibraryReference, string> OpusLibraries()
     {
         using var store = new OpusCatalogStore(databasePath);
-        var stored = store.LibraryRoot;
-        return stored is not null && Directory.Exists(Path.Combine(stored, OpusCatalog.InstrumentFolder))
-            ? stored : OpusCatalog.Open().LibraryRoot;
+        return store.InstrumentRoots();
     }
 
     public async Task OpenAsync(string path)
@@ -149,29 +176,31 @@ internal sealed partial class EditorViewModel
     public static string[] EditionNames { get; } = Enum.GetNames<CubaseExportTarget>().Select(name => $"Cubase {name}").ToArray();
     public static string EditionName => EditionNames[(int)ExportTarget];
 
-    public Task<CubaseExportReview> ReviewCubaseExportAsync(Template snapshot, CubaseExportTarget target) => Task.Run(() =>
+    public async Task<CubaseExportReview> ReviewCubaseExportAsync(Template snapshot, CubaseExportTarget target)
     {
-        string? library = null;
-        if (CubaseSetupPackage.RequiresOpusLibrary(snapshot))
-        {
-            try { library = OpusLibraryRoot(); }
-            catch (IOException error) when (error is DirectoryNotFoundException or FileNotFoundException) { }
-        }
+        if (snapshot.Tracks.Any(track => OpusCatalog.IsPatch(track.Patch)))
+            await EnsureOpusLibrariesAsync();
+        return await Task.Run(() => ReviewCubaseExport(snapshot, target));
+    }
+
+    private CubaseExportReview ReviewCubaseExport(Template snapshot, CubaseExportTarget target)
+    {
         IReadOnlySet<string>? atlasClasses = null;
         try { atlasClasses = PluginAtlasInventory.Read().Where(plugin => Path.Exists(plugin.ModulePath))
             .Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { }
-        return CubaseExportValidation.Review(snapshot, library, OpusCatalog.FindInstallation() is not null,
+        return CubaseExportValidation.Review(snapshot, OpusLibraries(), OpusCatalog.FindInstallation() is not null,
             Path.Exists(RetrologueCatalog.ModulePath), snapshot.Tracks.Any(NucleusCatalog.NeedsKontaktSetup) ? NucleusCatalog.FindLibrary() : null,
             Path.Exists(NucleusCatalog.KontaktModule), atlasClasses,
             Effects().Where(plugin => Path.Exists(plugin.ModulePath)).Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase),
             target);
-    });
+    }
 
-    public Task ExportCubaseAsync(Template snapshot, string? library, string path, CubaseExportTarget target, bool package, bool german)
+    public Task ExportCubaseAsync(Template snapshot, string path, CubaseExportTarget target, bool package, bool german)
     {
         return Task.Run(() =>
         {
+            var library = OpusLibraries();
             if (target != CubaseExportTarget.Pro)
                 CubaseDawProjectExporter.Export(snapshot, library, path);
             else if (package)

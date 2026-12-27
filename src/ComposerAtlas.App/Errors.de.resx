@@ -95,11 +95,10 @@
   <data name="Plugin Atlas scanner error: {0}" xml:space="preserve"><value>Fehler des Plugin-Atlas-Scanners: {0}</value></data>
   <data name="The Plugin Atlas report does not identify an installed Opus VST3 module." xml:space="preserve"><value>Der Plugin-Atlas-Bericht enthält kein installiertes Opus-VST3-Modul.</value></data>
   <data name="EastWest library configuration not found. Use --library-root." xml:space="preserve"><value>Die EastWest-Bibliothekskonfiguration wurde nicht gefunden. Verwende --library-root.</value></data>
-  <data name="No {0} Opus installation is listed in {1}. Use --library-root." xml:space="preserve"><value>In {1} ist keine Opus-Installation von {0} eingetragen. Verwende --library-root.</value></data>
-  <data name="Multiple {0} installations found. Select one with --library-root." xml:space="preserve"><value>Es wurden mehrere Installationen von {0} gefunden. Wähle eine mit --library-root aus.</value></data>
+  <data name="No EastWest library with patches was found. Use --library-root." xml:space="preserve"><value>Es wurde keine EastWest-Bibliothek mit Patches gefunden. Verwende --library-root.</value></data>
   <data name="The selected path is already indexed as an installed patch." xml:space="preserve"><value>Der gewählte Pfad ist bereits als installierter Patch im Katalog.</value></data>
   <data name="Patch not found: {0}" xml:space="preserve"><value>Patch nicht gefunden: {0}</value></data>
-  <data name="Expected a relative .oib path within the Opus instrument folder." xml:space="preserve"><value>Es wurde ein relativer .oib-Pfad innerhalb des Opus-Instrumentenordners erwartet.</value></data>
+  <data name="Expected a relative .oib or .ewi path within the Opus instrument folder." xml:space="preserve"><value>Es wurde ein relativer .oib- oder .ewi-Pfad innerhalb des Opus-Instrumentenordners erwartet.</value></data>
   <data name="Unsupported Plugin Atlas instrument inventory." xml:space="preserve"><value>Das Plugin-Atlas-Instrumentenverzeichnis wird nicht unterstützt.</value></data>
   <data name="Invalid Retrologue preset path." xml:space="preserve"><value>Ungültiger Retrologue-Presetpfad.</value></data>
   <data name="Retrologue preset not found: {0}" xml:space="preserve"><value>Retrologue-Preset nicht gefunden: {0}</value></data>

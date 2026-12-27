@@ -61,7 +61,7 @@ public sealed partial class MainWindow
             var key = $"{CatalogSource.SelectedIndex}/{group.Name}";
             var expanded = groupExpansion.TryGetValue(key, out var chosen) ? chosen
                 : patches.Length <= ExpandLimit || group.Entries.Any(entry => entry.Kind == PickerKind.Plugin);
-            var heading = new PatchGroup(folder.Length == 0 ? group.Name : HasVendors ? $"{library} · {folder}" : folder, key, expanded,
+            var heading = new PatchGroup(folder.Length == 0 ? group.Name : HasVendors || HasLibraries && vendor is null ? $"{library} · {folder}" : folder, key, expanded,
                 group.Entries.Select(entry => entry.Patch).ToArray());
             rows.Add(heading);
             if (expanded)

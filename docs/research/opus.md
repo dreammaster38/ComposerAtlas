@@ -62,6 +62,22 @@ Pro Lauf Datum, Cubase- und Opus-Version, Bibliothek, Archivname und verwendete 
 | B ohne passende Referenz | 1st Violins Staccatissimo RRx9 | 1st Violins Staccatissimo RRx9 | Composer Atlas Test B - Staccatissimo RRx9, Opus | C4 im Ziel hörbar | Manueller Archivimport, kein Nachladen | Bestanden, nach geschätzt 5–7 Sekunden spielbereit |
 | B mit zweitem Patch | 1st Violins Stac RRx14 | 1st Violins Stac RRx14 | Composer Atlas Test B - Stac RRx14, Opus | C4 im Ziel hörbar | Manueller Archivimport, kein Nachladen | Bestanden, nach geschätzt 2 Sekunden spielbereit |
 
+## Weitere EastWest-Bibliotheken
+
+Geprüft am 27. und 28.12.2026 mit Opus 1.6.7.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Dateifund | 24 Bibliotheken mit 5.912 Patches in etwa 2 Sekunden. Hollywood Orchestrator und Hollywood Fantasy Orchestrator enthalten nur `.opb`-Performances und fehlen. |
+| Laden und Pegel im Hilfsprozess | Aus allen 24 Bibliotheken gab mindestens ein Patch Pegel. Gespielt wurden die Noten 24 bis 96 in Viererschritten. Dafür diente eine Testkopie des Hilfsprozesses mit Ladezeit. |
+| Stille Patches | `Timpani Flt Rolls`, `Solo Cello Sus NV NV VB`, `Solo Violin Sus NV VB VB` und `Chuck the Snake`. Andere Patches derselben Bibliotheken klangen. Die Ursache ist offen. |
+| Export aus der Schnellauswahl | 13 Shaker-Patches aus Stormdrum 3 als 13 Spuren. |
+| Cubase | Der Anwender hat eine in Cubase vorbereitete Spur mit `Remo 22in Ocean Drum` importiert, wieder exportiert und ihre Wiedergabe bestätigt. Von der App geladene `.ewi`-Patches und die weiteren Bibliotheken sind in Cubase ungeprüft. |
+
+Ältere `.ewi`-Patches übernimmt Opus per Drag and drop. Ein Patch dauert etwa 8 Sekunden. Opus speichert danach keinen Patchpfad im Zustand, der Adapter ergänzt ihn.
+
+Drei gleichzeitige Opus-Prozesse stritten um `Preferences.json` und `Catalog.txt_server` unter `C:\ProgramData\East West`. Ein Prozess stürzte beim Start ab (`0xc0000409`), andere hingen beim Beenden. Opus warnte einmal, dass unbekannte Einträge der Einstellungen verloren gehen. Composer Atlas lädt Opus-Patches deshalb nacheinander und wartet nach dem fertigen Zustand höchstens 10 Sekunden auf das Prozessende. Danach gelangen sechs von sechs Ladevorgängen ohne Dateikonflikt.
+
 ## Auswertung
 
 Cubase stellte in der Kontrolle das Original wieder her. Test A bestätigte, dass der geänderte Spurname die Patch-Wiederherstellung nicht beeinträchtigt. In beiden B-Läufen übernahm Opus die Instrumentendaten aus der jeweils installierten `.oib`-Datei, ohne dass für den gewählten Klang eine vorbereitete Referenzspur nötig war.

@@ -51,6 +51,10 @@ public sealed record CapturedVst3State(IReadOnlyList<ulong> AudioInputs, IReadOn
         return new(audioInputs, audioOutputs, eventInputs, eventOutputs, component, controller, bypass);
     }
 
+    /// <summary>Adds the patch path that Opus leaves out after loading a patch file.</summary>
+    public CapturedVst3State WithOpusPatch(PatchReference patch) =>
+        this with { Component = OpusInstrumentState.CompleteLocator(Component, patch.RelativePath) };
+
     /// <summary>Builds a Cubase instrument track that loads the plug-in with this state.</summary>
     public NativeInstrumentSource CreateInstrument(string pluginName, string classId)
     {

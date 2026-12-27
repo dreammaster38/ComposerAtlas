@@ -11,7 +11,7 @@ using Microsoft.Data.Sqlite;
 namespace ComposerAtlas.Core;
 
 public sealed record StoredPatch(string Name, PatchReference Reference, bool Favorite, bool Custom, bool? Available,
-    string? NativePluginName = null, bool HasBoundState = false, string? CatalogDetail = null)
+    string? NativePluginName = null, bool HasBoundState = false, string? CatalogDetail = null, string? LibraryName = null)
 {
     public string Description => CatalogDetail ?? NativePluginName ?? Reference.RelativePath;
 
@@ -35,18 +35,8 @@ public sealed partial class OpusCatalogStore : IDisposable
         try
         {
             connection.Open();
+            CreateLibraryTables();
             using var command = CreateCommand("""
-                CREATE TABLE IF NOT EXISTS opus_patches (
-                    relative_path TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
-                    name TEXT NOT NULL,
-                    favorite INTEGER NOT NULL DEFAULT 0,
-                    custom INTEGER NOT NULL DEFAULT 0,
-                    available INTEGER
-                );
-                CREATE TABLE IF NOT EXISTS opus_scan (
-                    id INTEGER PRIMARY KEY CHECK (id = 1),
-                    library_root TEXT NOT NULL
-                );
                 CREATE TABLE IF NOT EXISTS native_vst3_presets (
                     id TEXT NOT NULL PRIMARY KEY,
                     name TEXT NOT NULL COLLATE NOCASE,
@@ -90,76 +80,140 @@ public sealed partial class OpusCatalogStore : IDisposable
         }
     }
 
-    public string? LibraryRoot
+    // Earlier versions knew only one library. Its favorites and custom entries are taken over once.
+    private void CreateLibraryTables()
     {
-        get
+        using var transaction = connection.BeginTransaction();
+        using var existing = CreateCommand(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('eastwest_patches', 'opus_patches');", transaction);
+        var tables = new List<string>();
+        using (var reader = existing.ExecuteReader())
+            while (reader.Read())
+                tables.Add(reader.GetString(0));
+        if (tables.Contains("eastwest_patches"))
+            return;
+        using var create = CreateCommand("""
+            CREATE TABLE eastwest_libraries (
+                library_id TEXT NOT NULL PRIMARY KEY,
+                name TEXT NOT NULL,
+                instrument_root TEXT NOT NULL
+            );
+            CREATE TABLE eastwest_patches (
+                library_id TEXT NOT NULL,
+                relative_path TEXT NOT NULL COLLATE NOCASE,
+                name TEXT NOT NULL,
+                favorite INTEGER NOT NULL DEFAULT 0,
+                custom INTEGER NOT NULL DEFAULT 0,
+                available INTEGER,
+                PRIMARY KEY (library_id, relative_path)
+            );
+            """, transaction);
+        create.ExecuteNonQuery();
+        if (tables.Contains("opus_patches"))
         {
-            using var command = CreateCommand("SELECT library_root FROM opus_scan WHERE id = 1;");
-            return command.ExecuteScalar() as string;
+            using var copy = CreateCommand("""
+                INSERT INTO eastwest_patches (library_id, relative_path, name, favorite, custom, available)
+                SELECT $library, relative_path, name, favorite, custom, available FROM opus_patches;
+                """, transaction);
+            copy.Parameters.AddWithValue("$library", OpusCatalog.Library.LibraryId);
+            copy.ExecuteNonQuery();
         }
+        transaction.Commit();
     }
+
+    /// <summary>The libraries found by the last scans. The list is empty before the first scan.</summary>
+    public OpusLibrary[] Libraries()
+    {
+        using var command = CreateCommand("SELECT library_id, name, instrument_root FROM eastwest_libraries ORDER BY name COLLATE NOCASE;");
+        using var reader = command.ExecuteReader();
+        var libraries = new List<OpusLibrary>();
+        while (reader.Read())
+            libraries.Add(new(OpusCatalog.Library with { LibraryId = reader.GetString(0) }, reader.GetString(1), reader.GetString(2)));
+        return libraries.ToArray();
+    }
+
+    /// <summary>The instrument folders by library, for finding patch files.</summary>
+    public Dictionary<LibraryReference, string> InstrumentRoots() =>
+        Libraries().ToDictionary(library => library.Reference, library => library.InstrumentRoot);
 
     public void Refresh(OpusCatalog catalog)
     {
+        var known = Libraries();
         using var transaction = connection.BeginTransaction();
-        using var markMissing = CreateCommand("UPDATE opus_patches SET available = 0 WHERE custom = 0;", transaction);
-        markMissing.ExecuteNonQuery();
+        using var markMissing = CreateCommand("UPDATE eastwest_patches SET available = 0 WHERE custom = 0 AND library_id = $library;", transaction);
+        var missing = markMissing.Parameters.Add("$library", SqliteType.Text);
+        foreach (var id in catalog.Libraries.Select(library => library.Reference.LibraryId)
+            .Union(known.Where(library => !Directory.Exists(library.InstrumentRoot)).Select(library => library.Reference.LibraryId)))
+        {
+            missing.Value = id;
+            markMissing.ExecuteNonQuery();
+        }
         using var insert = CreateCommand("""
-            INSERT INTO opus_patches(relative_path, name, available) VALUES ($path, $name, 1)
-            ON CONFLICT(relative_path) DO UPDATE SET
+            INSERT INTO eastwest_patches(library_id, relative_path, name, available) VALUES ($library, $path, $name, 1)
+            ON CONFLICT(library_id, relative_path) DO UPDATE SET
                 relative_path = excluded.relative_path,
                 name = excluded.name,
                 available = 1
-            WHERE opus_patches.custom = 0;
+            WHERE eastwest_patches.custom = 0;
             """, transaction);
+        var library = insert.Parameters.Add("$library", SqliteType.Text);
         var path = insert.Parameters.Add("$path", SqliteType.Text);
         var name = insert.Parameters.Add("$name", SqliteType.Text);
         foreach (var patch in catalog.Search(""))
         {
+            library.Value = patch.Reference.Library.LibraryId;
             path.Value = patch.Reference.RelativePath;
             name.Value = patch.Name;
             insert.ExecuteNonQuery();
         }
-        using var saveRoot = CreateCommand("""
-            INSERT INTO opus_scan(id, library_root) VALUES (1, $root)
-            ON CONFLICT(id) DO UPDATE SET library_root = excluded.library_root;
-            """, transaction);
-        saveRoot.Parameters.AddWithValue("$root", catalog.LibraryRoot);
-        saveRoot.ExecuteNonQuery();
+        foreach (var found in catalog.Libraries)
+        {
+            using var save = CreateCommand("""
+                INSERT INTO eastwest_libraries(library_id, name, instrument_root) VALUES ($library, $name, $root)
+                ON CONFLICT(library_id) DO UPDATE SET name = excluded.name, instrument_root = excluded.instrument_root;
+                """, transaction);
+            save.Parameters.AddWithValue("$library", found.Reference.LibraryId);
+            save.Parameters.AddWithValue("$name", found.Name);
+            save.Parameters.AddWithValue("$root", found.InstrumentRoot);
+            save.ExecuteNonQuery();
+        }
         transaction.Commit();
     }
 
-    public void AddCustom(string name, string relativePath)
+    public void AddCustom(string name, PatchReference patch)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         using var command = CreateCommand("""
-            INSERT INTO opus_patches(relative_path, name, custom) VALUES ($path, $name, 1)
-            ON CONFLICT(relative_path) DO UPDATE SET name = excluded.name
-            WHERE opus_patches.custom = 1;
+            INSERT INTO eastwest_patches(library_id, relative_path, name, custom) VALUES ($library, $path, $name, 1)
+            ON CONFLICT(library_id, relative_path) DO UPDATE SET name = excluded.name
+            WHERE eastwest_patches.custom = 1;
             """);
-        command.Parameters.AddWithValue("$path", NormalizePath(relativePath));
+        command.Parameters.AddWithValue("$library", patch.Library.LibraryId);
+        command.Parameters.AddWithValue("$path", NormalizePath(patch.RelativePath));
         command.Parameters.AddWithValue("$name", name.Trim());
         if (command.ExecuteNonQuery() == 0)
             throw new InvalidOperationException("The selected path is already indexed as an installed patch.");
     }
 
-    public void SetFavorite(string relativePath, bool favorite)
+    public void SetFavorite(PatchReference patch, bool favorite)
     {
-        using var command = CreateCommand("UPDATE opus_patches SET favorite = $favorite WHERE relative_path = $path;");
-        command.Parameters.AddWithValue("$path", NormalizePath(relativePath));
+        using var command = CreateCommand(
+            "UPDATE eastwest_patches SET favorite = $favorite WHERE library_id = $library AND relative_path = $path;");
+        command.Parameters.AddWithValue("$library", patch.Library.LibraryId);
+        command.Parameters.AddWithValue("$path", NormalizePath(patch.RelativePath));
         command.Parameters.AddWithValue("$favorite", favorite);
         if (command.ExecuteNonQuery() == 0)
-            throw new KeyNotFoundException($"Patch not found: {relativePath}");
+            throw new KeyNotFoundException($"Patch not found: {patch.RelativePath}");
     }
 
     public StoredPatch[] Search(string query, bool favoritesOnly = false)
     {
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         using var command = CreateCommand("""
-            SELECT relative_path, name, favorite, custom, available
-            FROM opus_patches
-            WHERE $favoritesOnly = 0 OR favorite = 1
-            ORDER BY relative_path COLLATE NOCASE, relative_path;
+            SELECT p.relative_path, p.name, p.favorite, p.custom, p.available, p.library_id, l.name
+            FROM eastwest_patches p LEFT JOIN eastwest_libraries l ON l.library_id = p.library_id
+            WHERE $favoritesOnly = 0 OR p.favorite = 1
+            ORDER BY l.name COLLATE NOCASE, p.library_id, p.relative_path COLLATE NOCASE, p.relative_path;
             """);
         command.Parameters.AddWithValue("$favoritesOnly", favoritesOnly);
         using var reader = command.ExecuteReader();
@@ -168,11 +222,16 @@ public sealed partial class OpusCatalogStore : IDisposable
         {
             var path = reader.GetString(0);
             var name = reader.GetString(1);
+            var reference = OpusCatalog.Library with { LibraryId = reader.GetString(5) };
+            // Before the first scan only the library of earlier versions has entries.
+            var library = !reader.IsDBNull(6) ? reader.GetString(6)
+                : reference == OpusCatalog.Library ? OpusCatalog.LibraryFolder[3..] : reference.LibraryId;
             if (terms.All(term => name.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || path.Contains(term, StringComparison.OrdinalIgnoreCase)))
+                || path.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || library.Contains(term, StringComparison.OrdinalIgnoreCase)))
             {
-                results.Add(new StoredPatch(name, new PatchReference(OpusCatalog.Library, path),
-                    reader.GetBoolean(2), reader.GetBoolean(3), reader.IsDBNull(4) ? null : reader.GetBoolean(4)));
+                results.Add(new StoredPatch(name, new PatchReference(reference, path),
+                    reader.GetBoolean(2), reader.GetBoolean(3), reader.IsDBNull(4) ? null : reader.GetBoolean(4), LibraryName: library));
             }
         }
         return results.ToArray();
@@ -182,7 +241,7 @@ public sealed partial class OpusCatalogStore : IDisposable
     {
         get
         {
-            using var command = CreateCommand("SELECT count(*) FROM opus_patches;");
+            using var command = CreateCommand("SELECT count(*) FROM eastwest_patches;");
             return Convert.ToInt32(command.ExecuteScalar());
         }
     }
@@ -201,10 +260,10 @@ public sealed partial class OpusCatalogStore : IDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var normalized = path.Replace('\\', '/');
-        if (!normalized.EndsWith(".oib", StringComparison.OrdinalIgnoreCase)
+        if (!OpusCatalog.IsPatchFile(normalized)
             || normalized.Split('/').Any(part => part is "" or "." or ".." || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0))
         {
-            throw new ArgumentException("Expected a relative .oib path within the Opus instrument folder.", nameof(path));
+            throw new ArgumentException("Expected a relative .oib or .ewi path within the Opus instrument folder.", nameof(path));
         }
         return normalized;
     }

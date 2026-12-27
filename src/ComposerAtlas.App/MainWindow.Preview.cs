@@ -23,7 +23,7 @@ public sealed partial class MainWindow
 {
     private void SetPreviewLabels()
     {
-        SetItems(CatalogSource, ["EastWest · Hollywood Strings Diamond", "Steinberg · Retrologue", Text("NativePresetSource"),
+        SetItems(CatalogSource, ["EastWest · Opus", "Steinberg · Retrologue", Text("NativePresetSource"),
             "Audio Imperia · Nucleus", Text("AllInstruments"), "Plugin Atlas · VST3"]);
         CatalogSource.SelectedIndex = Math.Max(CatalogSource.SelectedIndex, 0);
         AutomationProperties.SetName(CatalogSource, Text("Library"));
@@ -152,20 +152,24 @@ public sealed partial class MainWindow
                 var module = retrologue ? RetrologueCatalog.ModulePath :
                     OpusCatalog.FindInstallation()?.ModulePath ?? throw new InvalidOperationException(Text("PreviewOpusMissing"));
                 var classId = retrologue ? RetrologueCatalog.ClassId : OpusCatalog.OpusClassId;
+                if (!retrologue)
+                    await viewModel.EnsureOpusLibrariesAsync();
                 string? state;
                 if (retrologue)
                     state = RetrologueCatalog.ResolvePreset(patch.Reference.RelativePath);
+                else if (OpusCatalog.IsPlayPatch(patch.Reference))
+                    state = OpusCatalog.ResolvePatch(viewModel.OpusLibraries(), patch.Reference);
                 else
                 {
                     temporaryState = Path.Combine(Path.GetTempPath(), $"ComposerAtlas-{Guid.NewGuid():N}.state");
                     var data = await Task.Run(() => CubaseArchiveExporter.CreateOpusPreviewState(
-                        viewModel.OpusLibraryRoot(), patch.Reference.RelativePath), closing.Token);
+                        viewModel.OpusLibraries(), patch.Reference), closing.Token);
                     closing.Token.ThrowIfCancellationRequested();
                     File.WriteAllBytes(temporaryState, data);
                     state = temporaryState;
                 }
                 closing.Token.ThrowIfCancellationRequested();
-                host = new PreviewProcess(module, classId, state is null ? "default" : retrologue ? "preset" : "component", state ?? "");
+                host = new PreviewProcess(module, classId, state is null ? "default" : retrologue ? "preset" : temporaryState is null ? "drop" : "component", state ?? "");
                 await host.WaitUntilReadyAsync(closing.Token);
                 closing.Token.ThrowIfCancellationRequested();
                 SetPlayable(true);

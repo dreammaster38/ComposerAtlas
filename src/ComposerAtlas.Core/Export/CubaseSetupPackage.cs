@@ -16,11 +16,7 @@ public static class CubaseSetupPackage
     public static bool IsNeeded(Template template) =>
         ProductionProfiles.ForExport(template) is var exported && exported.Tracks.Any(track => NeedsSetup(exported, track));
 
-    public static bool RequiresOpusLibrary(Template template) =>
-        ProductionProfiles.ForExport(template).Tracks.Any(track =>
-            track.NativeSource is null && !MissingInstruments.IsMissing(track));
-
-    public static void Export(Template template, string? libraryRoot, string destination, CubaseTrackPalette palette, bool german,
+    public static void Export(Template template, IReadOnlyDictionary<LibraryReference, string>? opusLibraries, string destination, CubaseTrackPalette palette, bool german,
         string? nucleusLibraryRoot = null)
     {
         var exported = ProductionProfiles.ForExport(template);
@@ -32,7 +28,7 @@ public static class CubaseSetupPackage
         {
             var archiveTracks = exported.Tracks.Where(track => !MissingInstruments.IsMissing(track)).ToArray();
             if (archiveTracks.Length > 0)
-                CubaseArchiveExporter.Export(exported with { Tracks = archiveTracks }, libraryRoot, archivePath, palette);
+                CubaseArchiveExporter.Export(exported with { Tracks = archiveTracks }, opusLibraries, archivePath, palette);
             using (var stream = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
             {
@@ -132,6 +128,10 @@ public static class CubaseSetupPackage
                 writer.WriteLine(Local(
                     $"   Instrumentenspur mit {track.Patch.RelativePath.ReplaceLineEndings(" ")} anlegen und MIDI-Kanal {track.MidiChannel} einstellen.",
                     $"   Add an instrument track with {track.Patch.RelativePath.ReplaceLineEndings(" ")} and set MIDI channel {track.MidiChannel}."));
+            if (OpusCatalog.IsPlayPatch(track.Patch) && track.NativeSource is null)
+                writer.WriteLine(Local(
+                    $"   Instrumentenspur mit Opus anlegen, MIDI-Kanal {track.MidiChannel} einstellen und den Patch {track.Patch.RelativePath.ReplaceLineEndings(" ")} laden.",
+                    $"   Add an Opus instrument track, set MIDI channel {track.MidiChannel} and load the patch {track.Patch.RelativePath.ReplaceLineEndings(" ")}."));
             if (ManualRetrologue(track))
             {
                 writer.WriteLine(Local(
