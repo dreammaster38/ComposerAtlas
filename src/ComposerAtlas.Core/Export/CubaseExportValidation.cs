@@ -14,8 +14,9 @@ public enum CubaseExportIssueKind
     InvalidPatchPath, InvalidExpressionMap, MissingOpusPlugin, MissingRetrologuePlugin, MissingKontaktPlugin,
     MissingNucleusLibrary, NucleusSetupRequired, AtlasSetupRequired, UnverifiedVst3, MissingArticulations,
     MissingEffect, UnverifiedEffect,
-    // These only concern Cubase Artist.
-    InstrumentNotLoaded, ExpressionMapOmitted, MidiChannelOmitted, ReverbReplaced, TooManyGroups
+    // These only concern Cubase Artist and Elements.
+    InstrumentNotLoaded, ExpressionMapOmitted, MidiChannelOmitted, ReverbReplaced,
+    TooManyTracks, TooManyGroups, TooManyHalls, TooManyInserts
 }
 
 public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind Kind, string? Detail = null)
@@ -25,7 +26,8 @@ public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind K
         or CubaseExportIssueKind.MissingArticulations or CubaseExportIssueKind.MissingEffect or CubaseExportIssueKind.UnverifiedEffect
         or CubaseExportIssueKind.NucleusSetupRequired or CubaseExportIssueKind.AtlasSetupRequired
         or CubaseExportIssueKind.ExpressionMapOmitted or CubaseExportIssueKind.MidiChannelOmitted
-        or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.TooManyGroups);
+        or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.TooManyTracks
+        or CubaseExportIssueKind.TooManyGroups or CubaseExportIssueKind.TooManyHalls or CubaseExportIssueKind.TooManyInserts);
 }
 
 public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<CubaseExportIssue> Issues,
@@ -157,12 +159,27 @@ public static class CubaseExportValidation
                     issues.Add(new(channel, CubaseExportIssueKind.UnverifiedEffect, effect.PluginName));
         if (artist)
         {
-            foreach (var hall in result.Tracks.Select(track => TrackRouting.ActiveHall(result, track)).OfType<HallChannel>().DistinctBy(hall => hall.Id))
+            var halls = result.Tracks.Select(track => TrackRouting.ActiveHall(result, track)).OfType<HallChannel>().DistinctBy(hall => hall.Id).ToArray();
+            foreach (var hall in halls)
                 issues.Add(new(hall.Name, CubaseExportIssueKind.ReverbReplaced, hall.Program));
             var groups = result.Tracks.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal).Count();
-            if (groups > CubaseDawProjectExporter.MaxArtistGroups)
-                issues.Add(new(template.Name, CubaseExportIssueKind.TooManyGroups, groups.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            CheckLimit(template.Name, CubaseExportIssueKind.TooManyTracks, result.Tracks.Count, CubaseDawProjectExporter.MaxElementsTracks);
+            CheckLimit(template.Name, CubaseExportIssueKind.TooManyGroups, groups, CubaseDawProjectExporter.MaxElementsGroups);
+            CheckLimit(template.Name, CubaseExportIssueKind.TooManyHalls, halls.Length, CubaseDawProjectExporter.MaxElementsHalls);
+            // The reverb takes the first slot of a hall channel.
+            var chains = result.Tracks.Select(track => (track.Name, Count: track.Inserts?.Value.Effects.Count ?? 0))
+                .Concat(result.Tracks.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal)
+                    .Select(group => (Name: group, Count: TrackRouting.GroupInserts(result, group)?.Effects.Count ?? 0)))
+                .Concat(halls.Select(hall => (hall.Name, Count: (hall.Inserts?.Effects.Count ?? 0) + 1)));
+            foreach (var (name, count) in chains)
+                CheckLimit(name, CubaseExportIssueKind.TooManyInserts, count, CubaseDawProjectExporter.MaxElementsInserts);
         }
         return new(result, issues.AsReadOnly(), exportable.Tracks.Count, opusLibraryRoot);
+
+        void CheckLimit(string name, CubaseExportIssueKind kind, int count, int limit)
+        {
+            if (count > limit)
+                issues.Add(new(name, kind, count.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
     }
 }

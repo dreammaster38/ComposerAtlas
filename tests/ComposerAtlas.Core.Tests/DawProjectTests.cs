@@ -132,11 +132,34 @@ internal static class DawProjectTests
         Check(pro.ReadyTemplate.Tracks.Select(track => track.Name).SequenceEqual(["Synth", "Violas", "Waiting"])
             && pro.Issues.All(issue => issue.Kind < CubaseExportIssueKind.InstrumentNotLoaded), "The review for Pro must stay as it was.");
 
-        var many = Enumerable.Range(0, CubaseDawProjectExporter.MaxArtistGroups + 1).ToArray();
+        var many = Enumerable.Range(0, 25).ToArray();
         Template Groups(int count) => new("Many", many.Take(count).Select(index => new InstrumentInstance($"{index}", "eastwest.opus")).ToArray(),
             many.Take(count).Select(index => template.Tracks[2] with { Id = $"{index}", InstanceId = $"{index}", Group = new($"Group {index}", SettingMode.Individual) }).ToArray());
-        Check(Has(Review(Groups(33), CubaseExportTarget.Artist), "Many", CubaseExportIssueKind.TooManyGroups, "33")
-            && !Review(Groups(32), CubaseExportTarget.Artist).Issues.Any(issue => issue.Kind == CubaseExportIssueKind.TooManyGroups), "Artist takes 32 groups.");
+        var over = Review(Groups(25), CubaseExportTarget.Artist);
+        Check(Has(over, "Many", CubaseExportIssueKind.TooManyGroups, "25") && Has(over, "Many", CubaseExportIssueKind.TooManyTracks, "25")
+            && over.ReadyTemplate.Tracks.Count == 25, "Limits of Elements must be reported and not block the export.");
+        Check(!Review(Groups(24), CubaseExportTarget.Artist).Issues.Any(issue => issue.Kind == CubaseExportIssueKind.TooManyTracks)
+            && !Limits(Groups(16)) && !Limits(template), "Elements takes 24 tracks and 16 groups.");
+        Check(!Review(Groups(25), CubaseExportTarget.Pro).Issues.Any(issue => issue.Kind >= CubaseExportIssueKind.TooManyTracks), "Pro has no such limits.");
+
+        var eq = template.Groups![0].Inserts!.Effects[0];
+        Template Chains(int count) => Groups(1) with
+        {
+            Tracks = [Groups(1).Tracks[0] with { Inserts = new(new(Enumerable.Repeat(eq, count).ToArray()), SettingMode.Individual), Send = new("hall", new(0.5m, SettingMode.Individual)) }],
+            Groups = [new("Group 0", new(Enumerable.Repeat(eq, count).ToArray()))],
+            Halls = [new("hall", "Hall", CubaseHallPrograms.Default, new(Enumerable.Repeat(eq, count - 1).ToArray()))]
+        };
+        Check(!Limits(Chains(8)) && Review(Chains(9), CubaseExportTarget.Artist).Issues.Where(issue => issue.Kind == CubaseExportIssueKind.TooManyInserts)
+            .Select(issue => (issue.TrackName, issue.Detail)).SequenceEqual([("Violas", "9"), ("Group 0", "9"), ("Hall", "9")]),
+            "Elements takes 8 effects per channel. The reverb counts as one of them.");
+        Template Halls(int count) => Groups(count) with
+        {
+            Tracks = Groups(count).Tracks.Select(track => track with { Send = new(track.Id, new(0.5m, SettingMode.Individual)) }).ToArray(),
+            Halls = many.Take(count).Select(index => new HallChannel($"{index}", $"Hall {index}", CubaseHallPrograms.Default)).ToArray()
+        };
+        Check(!Limits(Halls(8)) && Has(Review(Halls(9), CubaseExportTarget.Artist), "Many", CubaseExportIssueKind.TooManyHalls, "9"), "Elements takes 8 FX channels.");
+
+        bool Limits(Template value) => Review(value, CubaseExportTarget.Artist).Issues.Any(issue => issue.Kind >= CubaseExportIssueKind.TooManyTracks);
 
         CubaseExportReview Review(Template value, CubaseExportTarget target) => CubaseExportValidation.Review(value, directory, true, true, target: target);
         static bool Has(CubaseExportReview review, string name, CubaseExportIssueKind kind, string detail) => review.Issues.Contains(new(name, kind, detail));

@@ -1,8 +1,8 @@
-# 010 – Templates für Cubase Artist als DAWproject exportieren
+# 010 – Templates für Cubase Artist und Elements als DAWproject exportieren
 
-**Stand** Umgesetzt, Abnahme offen. Import und Wiedergabe sind in Cubase Artist 15 mit einer Testdatei geprüft. Der Import einer von der App erzeugten Datei steht dort noch aus.
+**Stand** Umgesetzt, Abnahme offen. Import und Wiedergabe sind in Cubase Artist 15 und Elements 15 mit einer Testdatei geprüft. Der Import einer von der App erzeugten Datei steht dort noch aus.
 
-**Cubase-Export…** bietet zwei Ziele an: **Cubase Pro (Spurarchiv)** und **Cubase Artist (DAWproject)**. Die Schnellauswahl hat dieselbe Auswahl neben dem Routing. Composer Atlas merkt sich das zuletzt gewählte Ziel. **Export prüfen…** verwendet es ebenfalls und nennt es oben im Dialog.
+**Cubase-Export…** bietet zwei Ziele an: **Cubase Pro (Spurarchiv)** und **Cubase Artist / Elements (DAWproject)**. Die Schnellauswahl hat dieselbe Auswahl neben dem Routing. Composer Atlas merkt sich das zuletzt gewählte Ziel. **Export prüfen…** verwendet es ebenfalls und nennt es oben im Dialog.
 
 In Cubase **Datei → Importieren → DAWproject** wählen und die Datei öffnen.
 
@@ -12,7 +12,7 @@ Nach dem Import waren im Test mit Cubase Pro Fensterbereiche ausgeblendet. Der E
 
 ## Umfang
 
-| Eigenschaft | Cubase Pro (Spurarchiv) | Cubase Artist (DAWproject) |
+| Eigenschaft | Cubase Pro (Spurarchiv) | Cubase Artist / Elements (DAWproject) |
 | --- | --- | --- |
 | Instrumente mit Klang, Ordner, Gruppen, Sends, Inserts | Ja | Ja |
 | Spurfarben | Nächstliegende Palettenfarbe | Genauer Farbwert |
@@ -21,7 +21,11 @@ Nach dem Import waren im Test mit Cubase Pro Fensterbereiche ausgeblendet. Der E
 | MIDI-Kanal | Ja | Entfällt, mit Hinweis ab Kanal 2 |
 | Nicht ladbare Instrumente | Setup-Paket | Spur wird ausgelassen, mit Meldung |
 
-Bei mehr als 32 Gruppen erscheint ein Hinweis, weil Cubase Artist nicht mehr Gruppenkanäle unterstützt. Bei Spuren aus einem importierten Spurarchiv überträgt DAWproject den Klang und die Inserts. Weitere Kanaleinstellungen dieser Spuren wie Pegel und Panorama stehen danach auf Standard.
+Cubase Elements unterstützt laut [Steinberg](https://www.steinberg.net/cubase/compare-editions/) 24 Instrumentenspuren, 16 Gruppenkanäle, 8 Effektkanäle und 8 Inserts je Kanal, der Hall-Effekt zählt dabei mit. Darüber erscheint ein Hinweis, der den Export nicht sperrt. Bei Gruppen nennt er auch die Grenze von 32 in Cubase Artist. Wie Cubase überzählige Spuren beim Import behandelt, ist nicht geprüft.
+
+Steinbergs Editionsvergleich für Cubase 16 führt DAWproject nicht für Elements auf. Cubase Elements 15.0.40 importiert die Dateien trotzdem.
+
+Bei Spuren aus einem importierten Spurarchiv überträgt DAWproject den Klang und die Inserts. Weitere Kanaleinstellungen dieser Spuren wie Pegel und Panorama stehen danach auf Standard.
 
 ## Abnahme
 
@@ -38,4 +42,7 @@ Bei mehr als 32 Gruppen erscheint ein Hinweis, weil Cubase Artist nicht mehr Gru
 | Routing und Hall-Effekt dieser Datei in Cubase Pro | Am 27.12.2026 per Screenshot der MixConsole geprüft. Ausgänge, Sends mit −14 dB und RoomWorks SE auf beiden Hallkanälen stimmen |
 | Klang dieser Datei in Cubase Pro | Offen. In der [Testdatei C](../research/dawproject.md#lauf-c) mit derselben Struktur sind beide Instrumente hörbar |
 | Import und hörbare Wiedergabe der [Testdatei C](../research/dawproject.md#lauf-d) in Cubase Artist | Am 27.12.2026 mit Cubase Artist 15.0.40 geprüft |
-| Von der App erzeugte Datei in Cubase Artist importieren und anspielen | Offen |
+| Import und hörbare Wiedergabe der [Testdatei C](../research/dawproject.md#lauf-e) in Cubase Elements | Am 27.12.2026 mit Cubase Elements 15.0.40 geprüft |
+| Die Exportprüfung meldet überschrittene Grenzen von Cubase Elements | Automatisiert geprüft, Spurgrenze am 27.12.2026 in beiden Sprachen in der App gesehen |
+| Verhalten von Cubase Elements bei überschrittenen Grenzen | Offen |
+| Von der App erzeugte Datei in Cubase Artist und Elements importieren und anspielen | Offen |

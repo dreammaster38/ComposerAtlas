@@ -143,7 +143,7 @@
   <data name="RoutingHallPerGroup" xml:space="preserve"><value>Eigener Hall je Gruppe</value></data>
   <data name="RoutingHallNeedsGroup" xml:space="preserve"><value>Der Stereo-Ausgang hat keinen eigenen Hall. Wähle eine Gruppe oder einen vorhandenen Hallkanal.</value></data>
   <data name="RoutingHalls" xml:space="preserve"><value>Hallkanäle bearbeiten…</value></data>
-  <data name="RoutingHallsHelp" xml:space="preserve"><value>Jeder Hallkanal wird in Cubase als Effektkanal mit REVerence und dem gewählten Programm angelegt, sobald eine Spur an ihn sendet. Der Export für Cubase Artist verwendet stattdessen RoomWorks SE.</value></data>
+  <data name="RoutingHallsHelp" xml:space="preserve"><value>Jeder Hallkanal wird in Cubase als Effektkanal mit REVerence und dem gewählten Programm angelegt, sobald eine Spur an ihn sendet. Der Export für Cubase Artist und Elements verwendet stattdessen RoomWorks SE.</value></data>
   <data name="RoutingHallProgram" xml:space="preserve"><value>REVerence-Programm</value></data>
   <data name="RoutingHallName" xml:space="preserve"><value>Name des Hallkanals</value></data>
   <data name="RoutingHallRemove" xml:space="preserve"><value>Hallkanal entfernen</value></data>
@@ -338,13 +338,16 @@
   <data name="ExportReviewMissingEffect" xml:space="preserve"><value>Der Insert-Effekt ließ sich nicht laden und wird ausgelassen. {0}</value></data>
   <data name="ExportReviewUnverifiedEffect" xml:space="preserve"><value>Prüfe, ob dieser Insert-Effekt in der Cubase-Zielinstallation verfügbar ist. {0}</value></data>
   <data name="ExportTargetPro" xml:space="preserve"><value>Cubase Pro (Spurarchiv)</value></data>
-  <data name="ExportTargetArtist" xml:space="preserve"><value>Cubase Artist (DAWproject)</value></data>
-  <data name="DawProjectFile" xml:space="preserve"><value>DAWproject für Cubase Artist</value></data>
+  <data name="ExportTargetArtist" xml:space="preserve"><value>Cubase Artist / Elements (DAWproject)</value></data>
+  <data name="DawProjectFile" xml:space="preserve"><value>DAWproject für Cubase Artist und Elements</value></data>
   <data name="DawProjectExported" xml:space="preserve"><value>DAWproject gespeichert. In Cubase: Datei → Importieren → DAWproject.</value></data>
   <data name="QuickPickImportHintArtist" xml:space="preserve"><value>In Cubase: Datei → Importieren → DAWproject</value></data>
-  <data name="ExportReviewInstrumentNotLoaded" xml:space="preserve"><value>Das Instrument ließ sich nicht laden. Für Cubase Artist kann die Spur deshalb nicht exportiert werden. {0}</value></data>
-  <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>Cubase Artist hat keine Expression Maps. Die zugewiesene Map entfällt. {0}</value></data>
+  <data name="ExportReviewInstrumentNotLoaded" xml:space="preserve"><value>Das Instrument ließ sich nicht laden. Für Cubase Artist und Elements kann die Spur deshalb nicht exportiert werden. {0}</value></data>
+  <data name="ExportReviewExpressionMapOmitted" xml:space="preserve"><value>Cubase Artist und Elements haben keine Expression Maps. Die zugewiesene Map entfällt. {0}</value></data>
   <data name="ExportReviewMidiChannelOmitted" xml:space="preserve"><value>DAWproject speichert keinen MIDI-Kanal. Stelle in Cubase Kanal {0} ein.</value></data>
-  <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>Cubase Artist hat kein REVerence. Der Hallkanal erhält RoomWorks SE mit Standardeinstellung statt des Programms {0}.</value></data>
-  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>Cubase Artist unterstützt 32 Gruppenkanäle. Der Export enthält {0}.</value></data>
+  <data name="ExportReviewReverbReplaced" xml:space="preserve"><value>Cubase Artist und Elements haben kein REVerence. Der Hallkanal erhält RoomWorks SE mit Standardeinstellung statt des Programms {0}.</value></data>
+  <data name="ExportReviewTooManyTracks" xml:space="preserve"><value>Cubase Elements unterstützt 24 Instrumentenspuren. Der Export enthält {0}.</value></data>
+  <data name="ExportReviewTooManyGroups" xml:space="preserve"><value>Cubase Elements unterstützt 16 Gruppenkanäle, Cubase Artist 32. Der Export enthält {0}.</value></data>
+  <data name="ExportReviewTooManyHalls" xml:space="preserve"><value>Cubase Elements unterstützt 8 Effektkanäle. Der Export enthält {0}.</value></data>
+  <data name="ExportReviewTooManyInserts" xml:space="preserve"><value>Cubase Elements unterstützt 8 Insert-Effekte je Kanal. Dieser Kanal hat {0}.</value></data>
 </root>

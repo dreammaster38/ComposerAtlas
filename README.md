@@ -1,8 +1,8 @@
 # Composer Atlas
 
-Composer Atlas is a Windows app for building reusable Cubase templates. Choose instruments and patches from different vendors, arrange them as tracks, set colors and routing, and export the result as a file that Cubase Pro or Cubase Artist can import.
+Composer Atlas is a Windows app for building reusable Cubase templates. Choose instruments and patches from different vendors, arrange them as tracks, set colors and routing, and export the result as a file that Cubase Pro, Artist or Elements can import.
 
-**You need Cubase Pro or Cubase Artist to import the exported tracks.** The export for Cubase Artist is new. Import and playback were tested in Cubase Artist 15 with a small test project. Cubase Elements, AI and LE are not supported. See [Cubase compatibility](#cubase-compatibility).
+**You need Cubase Pro, Artist or Elements to import the exported tracks.** The export for Artist and Elements is new. Import and playback were tested in version 15 of both with a small test project. Cubase AI and LE are not supported. See [Cubase compatibility](#cubase-compatibility).
 
 Its companion app, [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas), finds the VST3 instruments installed on your computer and makes them available here. See [Working with Plugin Atlas](#working-with-plugin-atlas).
 
@@ -24,7 +24,7 @@ Its companion app, [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas),
 
 ## Installation
 
-Composer Atlas runs on 64-bit Windows (x64), version 10 1809 or later. To use an exported template, you need [Cubase Pro or Artist](#cubase-compatibility) and the instruments it contains. Export was tested with Cubase Pro 15, Opus 1.6.7 and Kontakt 8.15.2.
+Composer Atlas runs on 64-bit Windows (x64), version 10 1809 or later. To use an exported template, you need [Cubase Pro, Artist or Elements](#cubase-compatibility) and the instruments it contains. Export was tested with Cubase Pro 15, Opus 1.6.7 and Kontakt 8.15.2.
 
 1. Open the [latest release](https://github.com/dreammaster38/ComposerAtlas/releases/latest).
 2. Download and run `ComposerAtlasApp-win-Setup.exe`. To use the app without installing it, download `ComposerAtlasApp-win-Portable.zip` instead.
@@ -46,25 +46,27 @@ The fastest way from a list of instruments to Cubase tracks:
 4. In Cubase Pro, open **File → Import → Track Archive…** and choose the file.
 5. Select the tracks, keep **New Track** and **Channel and Inspector Settings**, and confirm with **OK**.
 
-In Cubase Artist, open **File → Import → DAWproject** instead of steps 4 and 5.
+In Cubase Artist or Elements, open **File → Import → DAWproject** instead of steps 4 and 5.
 
 To keep working on the selection, choose **Add to template** instead. You can then edit the tracks, save the template and export it later.
 
 ## Cubase compatibility
 
-Cubase Pro gets a track archive. Cubase Artist cannot import this format and gets a DAWproject file. You choose the edition when you export.
+Cubase Pro gets a track archive. Cubase Artist and Elements cannot import this format and get a DAWproject file. You choose the edition when you export.
 
 | Cubase feature | Used for | Pro | Artist | Elements | AI / LE |
 | --- | --- | --- | --- | --- | --- |
 | Track archives | Export for Cubase Pro | Yes | No | No | No |
-| DAWproject | Export for Cubase Artist | Yes | Yes | No | No |
+| DAWproject | Export for Cubase Artist and Elements | Yes | Yes | Version 15 | No |
 | Expression maps | Articulations assigned to tracks | Yes | No | No | No |
 | REVerence | Reverb in hall channels, export for Cubase Pro | Yes | No | No | No |
-| RoomWorks SE | Reverb in hall channels, export for Cubase Artist | Yes | Yes | Yes | Yes |
+| RoomWorks SE | Reverb in hall channels, export for Cubase Artist and Elements | Yes | Yes | Yes | Yes |
 
 Source: [Steinberg's edition comparison](https://www.steinberg.net/cubase/compare-editions/) for Cubase 16, as of December 2026.
 
-The export for Cubase Artist leaves out expression maps, MIDI channels and the chosen REVerence program. **Check export…** lists what is affected.
+Steinberg does not list DAWproject for Cubase Elements 16, but Cubase Elements 15 imported our test file. Try a small export first if you use Elements 16.
+
+The export for Cubase Artist and Elements leaves out expression maps, MIDI channels and the chosen REVerence program. Elements is also limited to 24 instrument tracks, 16 groups, 8 FX channels and 8 inserts per channel. **Check export…** lists what is affected.
 
 | Cubase version | Status |
 | --- | --- |
@@ -72,9 +74,10 @@ The export for Cubase Artist leaves out expression maps, MIDI channels and the c
 | Pro 16 | Not tested yet |
 | Pro 14 and earlier | Not tested |
 | Artist 15 | Import and playback tested with a small DAWproject test project |
-| Artist, other versions | Not tested yet |
+| Elements 15 | Import and playback tested with a small DAWproject test project |
+| Artist and Elements, other versions | Not tested yet |
 
-You can build and save templates in Composer Atlas without Cubase, but Elements, AI and LE cannot import the exported files. For hall channels in Cubase Pro, the REVerence content supplied with Cubase Pro must be installed.
+You can build and save templates in Composer Atlas without Cubase, but AI and LE cannot import the exported files. For hall channels in Cubase Pro, the REVerence content supplied with Cubase Pro must be installed.
 
 ## Supported instruments
 
@@ -96,7 +99,7 @@ The instruments and sound libraries themselves are not included.
 - Groups them by vendor or type and lets you select several at once, or all search results.
 - Puts tracks in a Cubase folder when you tick a whole group.
 - Sets up groups and reverb by instrument family, groups only, or no routing.
-- Creates the file for Cubase Pro or Artist directly or adds the tracks to the open template.
+- Creates the file for Cubase Pro, Artist or Elements directly or adds the tracks to the open template.
 
 ![Quick pick with three selected Steinberg instruments](docs/images/quick-pick.png)
 
@@ -113,7 +116,7 @@ The instruments and sound libraries themselves are not included.
 
 - Sends tracks to group channels, chosen automatically by instrument family or by your own group name.
 - Adds a reverb send with an adjustable level. Each group can have its own hall channel.
-- Exports hall channels as FX channels with Cubase's REVerence and the program you choose. Cubase Artist gets RoomWorks SE instead.
+- Exports hall channels as FX channels with Cubase's REVerence and the program you choose. Cubase Artist and Elements get RoomWorks SE instead.
 - Adds insert effects to tracks, groups and hall channels in the order you choose. Pick from the VST3 effects found by Plugin Atlas.
 - Assigns Cubase expression maps and shows which required articulations are missing from a map.
 
@@ -130,7 +133,7 @@ Insert effects are applied from top to bottom:
 ### Cubase export and import
 
 - Exports Cubase track archives (XML) with instruments, track colors, folders, groups, hall channels, send levels, insert effects and expression maps.
-- Exports DAWproject files for Cubase Artist with the same instruments, folders, groups, sends and insert effects.
+- Exports DAWproject files for Cubase Artist and Elements with the same instruments, folders, groups, sends and insert effects.
 - Matches track colors to the Cubase palette in track archives.
 - Checks the template before export. **Check export…** lists problems such as missing patches or plug-ins, and you can export only the tracks that are ready.
 - Loads instruments in a separate process to save their sound in the archive. The first time, a Nucleus patch takes about 20 to 40 seconds. After that, it comes from the local catalog.
@@ -184,7 +187,7 @@ The app is available in English and German, with a light or dark theme or the Wi
 
 ## Limitations
 
-- Cubase is the only supported DAW. Only version 15 has been tested, Cubase Artist only with a small test project. See [Cubase compatibility](#cubase-compatibility).
+- Cubase is the only supported DAW. Only version 15 has been tested, Artist and Elements only with a small test project. See [Cubase compatibility](#cubase-compatibility).
 - Of the EastWest Opus libraries, only Hollywood Strings Diamond can be exported.
 - Each track can have one send.
 - Insert effects are added with their default settings. Your own settings are only kept for effects on instrument tracks imported from a Cubase track archive.

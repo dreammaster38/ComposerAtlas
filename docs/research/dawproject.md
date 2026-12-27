@@ -1,12 +1,12 @@
 # Versuchsprotokoll für den DAWproject-Import
 
-**Stand** 27.12.2026. Cubase Pro und Cubase Artist 15 übernehmen Ordner, Instrumentspuren, Noten, Farben, Pegel, Panorama, Gruppen, FX-Kanäle, Inserts, Send und Ausgangsrouting. Beide Instrumente sind hörbar. Opus zeigt in Cubase Pro den vorgegebenen Patch. Die Post-Fader-Einstellung des Sends ist noch nicht geprüft. Der Test in Elements steht aus.
+**Stand** 27.12.2026. Cubase Pro, Artist und Elements 15 übernehmen Ordner, Instrumentspuren, Noten, Farben, Pegel, Panorama, Gruppen, FX-Kanäle, Inserts, Send und Ausgangsrouting. Beide Instrumente sind hörbar. Opus lädt den vorgegebenen Patch. Die Post-Fader-Einstellung des Sends ist noch nicht geprüft.
 
 Der [DAWproject-Export](../issues/010-dawproject-export.md) der App verwendet die hier ermittelte Struktur.
 
 ## Ziel
 
-Spurarchive lassen sich nur in Cubase Pro importieren. Laut [Editionsvergleich für Cubase 16](https://www.steinberg.net/cubase/compare-editions/) unterstützt auch Cubase Artist DAWproject, Cubase Elements nicht. Der Versuch klärt, welche Angaben aus einer selbst erzeugten Datei in Cubase ankommen.
+Spurarchive lassen sich nur in Cubase Pro importieren. Laut [Editionsvergleich für Cubase 16](https://www.steinberg.net/cubase/compare-editions/) unterstützt auch Cubase Artist DAWproject, Cubase Elements nicht. Cubase Elements 15 importiert die Datei dennoch ([Lauf E](#lauf-e)). Der Versuch klärt, welche Angaben aus einer selbst erzeugten Datei in Cubase ankommen.
 
 ## Testdatei
 
@@ -81,7 +81,13 @@ Die Transportleiste zeigt 96 BPM und 4/4. Die Post-Fader-Einstellung ist noch ni
 
 Import von `dawproject-test-c.dawproject` in Cubase Artist 15.0.40 am 27.12.2026. Ein Screenshot mit dem Fenstertitel „Cubase Artist Project“ zeigt Spurliste und MixConsole. Spuren, Farben, Noten, Tempo, Pegel, Panorama, Ausgänge, Pro-Q 4, RoomWorks SE und der Send mit −6,02 dB entsprechen den Vorgaben. Beide Gruppen haben wie in Cubase Pro einen ausgeschalteten Send zu `CA Test Hall`.
 
-Der Anwender bestätigte, dass beide Instrumente bei der Wiedergabe zu hören sind. Das Opus-Fenster mit dem geladenen Patch wurde in Cubase Artist nicht gezeigt. Die Version stammt aus den Dateiangaben des laufenden Programms.
+Der Anwender bestätigte, dass beide Instrumente bei der Wiedergabe zu hören sind. Er bestätigte auch, dass Opus den Patch `1st Violins Detache` lädt. Die Version stammt aus den Dateiangaben des laufenden Programms.
+
+## Lauf E
+
+Import von `dawproject-test-c.dawproject` in Cubase Elements 15.0.40 am 27.12.2026. Ein Screenshot mit dem Fenstertitel „Cubase Elements Project“ zeigt dasselbe Ergebnis wie in Lauf D. Der Anwender bestätigte, dass beide Instrumente zu hören sind. Ein Screenshot von Opus zeigt den geladenen Patch `1st Violins Detache` mit 260,8 MB RAM.
+
+Steinbergs Editionsvergleich für Cubase 16 führt DAWproject nicht für Elements auf. Ob Elements 16 die Dateien importiert, ist offen.
 
 ## Ablauf in Cubase für Datei C
 
@@ -92,18 +98,18 @@ Der Anwender bestätigte, dass beide Instrumente bei der Wiedergabe zu hören si
 
 | Merkmal | Soll | Cubase Pro | Cubase Artist | Cubase Elements |
 | --- | --- | --- | --- | --- |
-| Tempo | 96 BPM | bestanden | bestanden | offen |
-| Ordner | `CA Test Folder` mit beiden Instrumentspuren | bestanden | bestanden | offen |
-| Spurfarben | Ordner blau, Opus rot, Retrologue grün, Gruppe A gelb, Gruppe B orange, Hall violett | bestanden | bestanden | offen |
-| Opus | `1st Violins Detache` ohne Nachladen | Patch bestätigt | Patch im Opus-Fenster offen | offen |
-| Opus hörbar | Vier Noten in Takt 1 | bestanden | bestanden | offen |
-| Retrologue hörbar | Vier Noten in Takt 3 | bestanden | bestanden | offen |
-| Insert | Pro-Q 4 auf `CA Opus Detache` | bestanden | bestanden | offen |
-| Send | `CA Opus Detache` nach `CA Test Hall`, etwa −6 dB, Post-Fader | Ziel und Pegel bestanden, Post-Fader offen | Ziel und Pegel bestanden, Post-Fader offen | offen |
-| Gruppe A | Gruppenkanal `CA Group A` mit −1 dB, Eingang von Opus, keine gleichnamige Audiospur | bestanden | bestanden | offen |
-| Gruppe B | Gruppenkanal `CA Group B` mit −2 dB, Eingang von Retrologue, keine gleichnamige Audiospur | bestanden | bestanden | offen |
-| Master | Keine zusätzliche Audiospur | bestanden | bestanden | offen |
-| Hallkanal | FX-Kanal `CA Test Hall` mit RoomWorks SE | bestanden | bestanden | offen |
-| Pegel und Panorama | `CA Retrologue` etwa −3 dB, halb links | bestanden | bestanden | offen |
+| Tempo | 96 BPM | bestanden | bestanden | bestanden |
+| Ordner | `CA Test Folder` mit beiden Instrumentspuren | bestanden | bestanden | bestanden |
+| Spurfarben | Ordner blau, Opus rot, Retrologue grün, Gruppe A gelb, Gruppe B orange, Hall violett | bestanden | bestanden | bestanden |
+| Opus | `1st Violins Detache` ohne Nachladen | Patch bestätigt | Patch bestätigt | Patch bestätigt |
+| Opus hörbar | Vier Noten in Takt 1 | bestanden | bestanden | bestanden |
+| Retrologue hörbar | Vier Noten in Takt 3 | bestanden | bestanden | bestanden |
+| Insert | Pro-Q 4 auf `CA Opus Detache` | bestanden | bestanden | bestanden |
+| Send | `CA Opus Detache` nach `CA Test Hall`, etwa −6 dB, Post-Fader | Ziel und Pegel bestanden, Post-Fader offen | Ziel und Pegel bestanden, Post-Fader offen | Ziel und Pegel bestanden, Post-Fader offen |
+| Gruppe A | Gruppenkanal `CA Group A` mit −1 dB, Eingang von Opus, keine gleichnamige Audiospur | bestanden | bestanden | bestanden |
+| Gruppe B | Gruppenkanal `CA Group B` mit −2 dB, Eingang von Retrologue, keine gleichnamige Audiospur | bestanden | bestanden | bestanden |
+| Master | Keine zusätzliche Audiospur | bestanden | bestanden | bestanden |
+| Hallkanal | FX-Kanal `CA Test Hall` mit RoomWorks SE | bestanden | bestanden | bestanden |
+| Pegel und Panorama | `CA Retrologue` etwa −3 dB, halb links | bestanden | bestanden | bestanden |
 
 Import, geladener Patch und hörbare Wiedergabe getrennt eintragen. Expression Maps sind im Schema nicht vorgesehen und nicht Teil des Versuchs.
