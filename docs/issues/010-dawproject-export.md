@@ -1,6 +1,6 @@
 # 010 – Templates für Cubase Artist als DAWproject exportieren
 
-**Stand** Umgesetzt, Abnahme offen. Der Import in Cubase Artist ist noch nicht geprüft.
+**Stand** Umgesetzt, Abnahme offen. Import und Wiedergabe sind in Cubase Artist 15 mit einer Testdatei geprüft. Der Import einer von der App erzeugten Datei steht dort noch aus.
 
 **Cubase-Export…** bietet zwei Ziele an: **Cubase Pro (Spurarchiv)** und **Cubase Artist (DAWproject)**. Die Schnellauswahl hat dieselbe Auswahl neben dem Routing. Composer Atlas merkt sich das zuletzt gewählte Ziel. **Export prüfen…** verwendet es ebenfalls und nennt es oben im Dialog.
 
@@ -37,4 +37,5 @@ Bei mehr als 32 Gruppen erscheint ein Hinweis, weil Cubase Artist nicht mehr Gru
 | Von der App erzeugte Datei ohne MIDI-Parts in Cubase Pro importieren | Am 27.12.2026 geprüft. Alle Spuren sind genau einmal vorhanden: Ordner mit zwei Opus-Spuren, eine weitere Opus-Spur, Retrologue, zwei Hallkanäle und zwei Gruppen, mit den vorgegebenen Farben |
 | Routing und Hall-Effekt dieser Datei in Cubase Pro | Am 27.12.2026 per Screenshot der MixConsole geprüft. Ausgänge, Sends mit −14 dB und RoomWorks SE auf beiden Hallkanälen stimmen |
 | Klang dieser Datei in Cubase Pro | Offen. In der [Testdatei C](../research/dawproject.md#lauf-c) mit derselben Struktur sind beide Instrumente hörbar |
-| Import und hörbare Wiedergabe in Cubase Artist | Offen |
+| Import und hörbare Wiedergabe der [Testdatei C](../research/dawproject.md#lauf-d) in Cubase Artist | Am 27.12.2026 mit Cubase Artist 15.0.40 geprüft |
+| Von der App erzeugte Datei in Cubase Artist importieren und anspielen | Offen |

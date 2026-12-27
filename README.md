@@ -2,7 +2,7 @@
 
 Composer Atlas is a Windows app for building reusable Cubase templates. Choose instruments and patches from different vendors, arrange them as tracks, set colors and routing, and export the result as a file that Cubase Pro or Cubase Artist can import.
 
-**You need Cubase Pro or Cubase Artist to import the exported tracks.** The export for Cubase Artist is new and has not been tested in that edition yet. Cubase Elements, AI and LE are not supported. See [Cubase compatibility](#cubase-compatibility).
+**You need Cubase Pro or Cubase Artist to import the exported tracks.** The export for Cubase Artist is new. Import and playback were tested in Cubase Artist 15 with a small test project. Cubase Elements, AI and LE are not supported. See [Cubase compatibility](#cubase-compatibility).
 
 Its companion app, [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas), finds the VST3 instruments installed on your computer and makes them available here. See [Working with Plugin Atlas](#working-with-plugin-atlas).
 
@@ -71,7 +71,8 @@ The export for Cubase Artist leaves out expression maps, MIDI channels and the c
 | Pro 15 | Tested with track archives |
 | Pro 16 | Not tested yet |
 | Pro 14 and earlier | Not tested |
-| Artist | Not tested yet |
+| Artist 15 | Import and playback tested with a small DAWproject test project |
+| Artist, other versions | Not tested yet |
 
 You can build and save templates in Composer Atlas without Cubase, but Elements, AI and LE cannot import the exported files. For hall channels in Cubase Pro, the REVerence content supplied with Cubase Pro must be installed.
 
@@ -183,7 +184,7 @@ The app is available in English and German, with a light or dark theme or the Wi
 
 ## Limitations
 
-- Cubase is the only supported DAW. Only Cubase Pro 15 has been tested, the export for Cubase Artist has not been tried in that edition yet. See [Cubase compatibility](#cubase-compatibility).
+- Cubase is the only supported DAW. Only version 15 has been tested, Cubase Artist only with a small test project. See [Cubase compatibility](#cubase-compatibility).
 - Of the EastWest Opus libraries, only Hollywood Strings Diamond can be exported.
 - Each track can have one send.
 - Insert effects are added with their default settings. Your own settings are only kept for effects on instrument tracks imported from a Cubase track archive.

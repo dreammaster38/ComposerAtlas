@@ -1,6 +1,6 @@
 # Versuchsprotokoll für den DAWproject-Import
 
-**Stand** 27.12.2026. Cubase Pro übernimmt Ordner, Instrumentspuren, Noten, Farben, Pegel, Panorama, Gruppen, FX-Kanäle, Inserts, Send und Ausgangsrouting. Beide Instrumente sind hörbar. Opus zeigt den vorgegebenen Patch. Die Post-Fader-Einstellung des Sends ist noch nicht geprüft. Die Tests in Artist und Elements stehen aus.
+**Stand** 27.12.2026. Cubase Pro und Cubase Artist 15 übernehmen Ordner, Instrumentspuren, Noten, Farben, Pegel, Panorama, Gruppen, FX-Kanäle, Inserts, Send und Ausgangsrouting. Beide Instrumente sind hörbar. Opus zeigt in Cubase Pro den vorgegebenen Patch. Die Post-Fader-Einstellung des Sends ist noch nicht geprüft. Der Test in Elements steht aus.
 
 Der [DAWproject-Export](../issues/010-dawproject-export.md) der App verwendet die hier ermittelte Struktur.
 
@@ -77,6 +77,12 @@ Auf beiden Gruppen steht zusätzlich ein ausgeschalteter Send zu `CA Test Hall` 
 
 Die Transportleiste zeigt 96 BPM und 4/4. Die Post-Fader-Einstellung ist noch nicht geprüft.
 
+## Lauf D
+
+Import von `dawproject-test-c.dawproject` in Cubase Artist 15.0.40 am 27.12.2026. Ein Screenshot mit dem Fenstertitel „Cubase Artist Project“ zeigt Spurliste und MixConsole. Spuren, Farben, Noten, Tempo, Pegel, Panorama, Ausgänge, Pro-Q 4, RoomWorks SE und der Send mit −6,02 dB entsprechen den Vorgaben. Beide Gruppen haben wie in Cubase Pro einen ausgeschalteten Send zu `CA Test Hall`.
+
+Der Anwender bestätigte, dass beide Instrumente bei der Wiedergabe zu hören sind. Das Opus-Fenster mit dem geladenen Patch wurde in Cubase Artist nicht gezeigt. Die Version stammt aus den Dateiangaben des laufenden Programms.
+
 ## Ablauf in Cubase für Datei C
 
 1. **Datei → Import → DAWproject** wählen und die Datei in ein neues, leeres Projekt importieren.
@@ -86,18 +92,18 @@ Die Transportleiste zeigt 96 BPM und 4/4. Die Post-Fader-Einstellung ist noch ni
 
 | Merkmal | Soll | Cubase Pro | Cubase Artist | Cubase Elements |
 | --- | --- | --- | --- | --- |
-| Tempo | 96 BPM | bestanden | offen | offen |
-| Ordner | `CA Test Folder` mit beiden Instrumentspuren | bestanden | offen | offen |
-| Spurfarben | Ordner blau, Opus rot, Retrologue grün, Gruppe A gelb, Gruppe B orange, Hall violett | bestanden | offen | offen |
-| Opus | `1st Violins Detache` ohne Nachladen | Patch bestätigt | offen | offen |
-| Opus hörbar | Vier Noten in Takt 1 | bestanden | offen | offen |
-| Retrologue hörbar | Vier Noten in Takt 3 | bestanden | offen | offen |
-| Insert | Pro-Q 4 auf `CA Opus Detache` | bestanden | offen | offen |
-| Send | `CA Opus Detache` nach `CA Test Hall`, etwa −6 dB, Post-Fader | Ziel und Pegel bestanden, Post-Fader offen | offen | offen |
-| Gruppe A | Gruppenkanal `CA Group A` mit −1 dB, Eingang von Opus, keine gleichnamige Audiospur | bestanden | offen | offen |
-| Gruppe B | Gruppenkanal `CA Group B` mit −2 dB, Eingang von Retrologue, keine gleichnamige Audiospur | bestanden | offen | offen |
-| Master | Keine zusätzliche Audiospur | bestanden | offen | offen |
-| Hallkanal | FX-Kanal `CA Test Hall` mit RoomWorks SE | bestanden | offen | offen |
-| Pegel und Panorama | `CA Retrologue` etwa −3 dB, halb links | bestanden | offen | offen |
+| Tempo | 96 BPM | bestanden | bestanden | offen |
+| Ordner | `CA Test Folder` mit beiden Instrumentspuren | bestanden | bestanden | offen |
+| Spurfarben | Ordner blau, Opus rot, Retrologue grün, Gruppe A gelb, Gruppe B orange, Hall violett | bestanden | bestanden | offen |
+| Opus | `1st Violins Detache` ohne Nachladen | Patch bestätigt | Patch im Opus-Fenster offen | offen |
+| Opus hörbar | Vier Noten in Takt 1 | bestanden | bestanden | offen |
+| Retrologue hörbar | Vier Noten in Takt 3 | bestanden | bestanden | offen |
+| Insert | Pro-Q 4 auf `CA Opus Detache` | bestanden | bestanden | offen |
+| Send | `CA Opus Detache` nach `CA Test Hall`, etwa −6 dB, Post-Fader | Ziel und Pegel bestanden, Post-Fader offen | Ziel und Pegel bestanden, Post-Fader offen | offen |
+| Gruppe A | Gruppenkanal `CA Group A` mit −1 dB, Eingang von Opus, keine gleichnamige Audiospur | bestanden | bestanden | offen |
+| Gruppe B | Gruppenkanal `CA Group B` mit −2 dB, Eingang von Retrologue, keine gleichnamige Audiospur | bestanden | bestanden | offen |
+| Master | Keine zusätzliche Audiospur | bestanden | bestanden | offen |
+| Hallkanal | FX-Kanal `CA Test Hall` mit RoomWorks SE | bestanden | bestanden | offen |
+| Pegel und Panorama | `CA Retrologue` etwa −3 dB, halb links | bestanden | bestanden | offen |
 
 Import, geladener Patch und hörbare Wiedergabe getrennt eintragen. Expression Maps sind im Schema nicht vorgesehen und nicht Teil des Versuchs.
