@@ -1,3 +1,11 @@
+// Copyright (c) 2026 Thomas Guenther
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// See the "License" section in README.md for details.
+
 namespace ComposerAtlas.App;
 
 /// <summary>Remembers a choice between sessions. The choice is optional, so file errors never stop the app.</summary>

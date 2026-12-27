@@ -1,3 +1,11 @@
+// Copyright (c) 2026 Thomas Guenther
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
+// See the "License" section in README.md for details.
+
 using ComposerAtlas.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -12,7 +20,19 @@ public sealed partial class MainWindow
     {
         var language = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         var theme = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        var dialog = ProductionDialog("", new StackPanel { Spacing = 16, MinWidth = 320, Children = { language, theme } }, "");
+        var linkPadding = new Thickness(0, 5, 0, 6);
+        var license = new HyperlinkButton { Content = "Mozilla Public License 2.0", Padding = linkPadding };
+        var thirdParty = new HyperlinkButton { Padding = linkPadding };
+        var sourceCode = new HyperlinkButton { NavigateUri = new Uri("https://github.com/dreammaster38/ComposerAtlas"), Padding = linkPadding };
+        var licenseHeader = new TextBlock { Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"] };
+        var licenses = new StackPanel
+        {
+            Children = { licenseHeader, new TextBlock { Text = "© 2026 Thomas Guenther" }, license, thirdParty, sourceCode }
+        };
+        var dialog = ProductionDialog("", new ScrollViewer
+        {
+            Content = new StackPanel { Spacing = 16, MinWidth = 320, Children = { language, theme, licenses } }
+        }, "");
         var labeling = false;
         void SetDialogLabels()
         {
@@ -26,6 +46,9 @@ public sealed partial class MainWindow
             theme.Header = Text("SettingsTheme");
             theme.ItemsSource = new[] { Text("ThemeSystem"), Text("Light"), Text("Dark") };
             theme.SelectedIndex = Array.IndexOf(Themes, Shell.RequestedTheme);
+            licenseHeader.Text = Text("License");
+            thirdParty.Content = Text("ThirdPartyLicenses");
+            sourceCode.Content = Text("SourceCode");
             labeling = false;
         }
         SetDialogLabels();
@@ -45,8 +68,31 @@ public sealed partial class MainWindow
             Shell.RequestedTheme = dialog.RequestedTheme = Themes[theme.SelectedIndex];
             ThemePreference.Save(Shell.RequestedTheme);
         };
-        await dialog.ShowAsync();
+        // Only one dialog can be open at a time, so the settings make room for the license and come back afterwards.
+        (string Title, string FileName)? document = null;
+        license.Click += (_, _) => { document = ((string)license.Content, "LICENSE.txt"); dialog.Hide(); };
+        thirdParty.Click += (_, _) => { document = ((string)thirdParty.Content, "THIRD-PARTY-NOTICES.txt"); dialog.Hide(); };
+        while (true)
+        {
+            document = null;
+            await dialog.ShowAsync();
+            if (document is not { } selected)
+                break;
+            await ShowLicenseAsync(selected.Title, selected.FileName);
+        }
     });
+
+    private async Task ShowLicenseAsync(string title, string fileName)
+    {
+        using var reader = new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream(fileName)!);
+        var dialog = ProductionDialog(title, new ScrollViewer
+        {
+            Content = new TextBlock { Text = await reader.ReadToEndAsync(), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
+        }, "");
+        dialog.CloseButtonText = Text("ExportReviewClose");
+        dialog.Resources["ContentDialogMaxWidth"] = 720d;
+        await dialog.ShowAsync();
+    }
 
     /// <summary>Shows all texts in the new language. The selection and unapplied track properties stay.</summary>
     private void ChooseLanguage(LanguageChoice choice)

@@ -307,4 +307,7 @@
   <data name="ErrorDiskFull" xml:space="preserve"><value>There is not enough space on the disk.</value></data>
   <data name="ErrorFormat" xml:space="preserve"><value>The file is damaged or has an unexpected format.</value></data>
   <data name="ErrorCatalog" xml:space="preserve"><value>The local catalog could not be read or written.</value></data>
+  <data name="License" xml:space="preserve"><value>License</value></data>
+  <data name="ThirdPartyLicenses" xml:space="preserve"><value>Third-party licenses</value></data>
+  <data name="SourceCode" xml:space="preserve"><value>Source code on GitHub</value></data>
 </root>

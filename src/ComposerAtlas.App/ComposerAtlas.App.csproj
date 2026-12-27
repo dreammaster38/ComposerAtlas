@@ -18,6 +18,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
+    <EmbeddedResource Include="../../LICENSE" Link="LICENSE.txt" LogicalName="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" LogicalName="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\ComposerAtlas.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../native/build/$(Configuration)/ComposerAtlas.Preview.exe"
              Link="ComposerAtlas.Preview.exe" CopyToOutputDirectory="PreserveNewest"
