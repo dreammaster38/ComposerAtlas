@@ -2,7 +2,7 @@
 
 Composer Atlas shows the entries of a new version once after an update.
 
-## Unreleased
+## 1.4.0
 
 ### New
 
