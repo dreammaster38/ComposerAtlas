@@ -24,6 +24,7 @@ internal static class TemplateFileTests
         await InsertTests.RunAsync();
         DawProjectTests.Run();
         InstrumentPickerTests.Run();
+        ReleaseNotesTests.Run();
         await TemplateModuleTests.RunAsync();
         await ProductionTests.RunAsync();
         await ResourceTests.RunAsync();

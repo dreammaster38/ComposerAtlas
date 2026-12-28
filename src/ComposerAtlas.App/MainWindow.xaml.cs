@@ -151,7 +151,9 @@ public sealed partial class MainWindow : Window
         RenderTracks();
         Browse();
         _ = ScanOpusLibrariesAsync(refresh: false);
+        var firstStart = EditorViewModel.ChosenEdition is null;
         await AskForEditionAsync();
+        await ShowWhatsNewAsync(firstStart);
     }
 
     private void SearchChanged(object sender, TextChangedEventArgs args)
