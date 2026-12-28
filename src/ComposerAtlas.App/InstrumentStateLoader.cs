@@ -25,13 +25,13 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         inventory.ToDictionary(plugin => plugin.ClassId, StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, PluginAtlasInstrument> effects =
         effectInventory.ToDictionary(plugin => plugin.ClassId, StringComparer.OrdinalIgnoreCase);
-    private readonly string? nucleusLibrary = NucleusCatalog.FindLibrary();
+    private readonly Lazy<Dictionary<LibraryReference, string>> kontaktLibraries = new(() => KontaktCatalog.InstrumentRoots());
     private readonly SemaphoreSlim slots = new(ParallelCaptures);
     private readonly SemaphoreSlim storeAccess = new(1);
     private readonly ConcurrentDictionary<string, Lazy<Task<NativeInstrumentSource>>> captures = new(StringComparer.OrdinalIgnoreCase);
 
-    private PluginAtlasInstrument Kontakt => plugins.GetValueOrDefault(NucleusCatalog.KontaktClassId)
-        ?? new(NucleusCatalog.KontaktClassId, "Kontakt 8", "Native Instruments", "", NucleusCatalog.KontaktModule);
+    private PluginAtlasInstrument Kontakt => plugins.GetValueOrDefault(KontaktCatalog.KontaktClassId)
+        ?? new(KontaktCatalog.KontaktClassId, "Kontakt 8", "Native Instruments", "", KontaktCatalog.KontaktModule);
 
     private PluginAtlasInstrument Opus => plugins.GetValueOrDefault(OpusCatalog.OpusClassId)
         ?? new(OpusCatalog.OpusClassId, "Opus", "East West", "", OpusCatalog.FindInstallation()?.ModulePath
@@ -73,8 +73,8 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         // A Cubase state assigned by the user takes precedence.
         if (await WithStore(store => store.ReadCatalogBinding(new(name, patch, false, false, null))) is { } assigned)
             return assigned;
-        if (patch.Library == NucleusCatalog.Library)
-            return new(name, patch, 1, await LoadedPatchAsync(Kontakt, patch, NucleusCatalog.ResolvePatch(nucleusLibrary, patch.RelativePath)));
+        if (KontaktCatalog.IsPatch(patch))
+            return new(name, patch, 1, await LoadedPatchAsync(Kontakt, patch, KontaktCatalog.ResolvePatch(kontaktLibraries.Value, patch)));
         if (OpusCatalog.IsPlayPatch(patch))
             return new(name, patch, 1, await LoadedPatchAsync(Opus, patch,
                 OpusCatalog.ResolvePatch(await WithStore(store => store.InstrumentRoots()), patch)));

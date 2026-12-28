@@ -150,7 +150,7 @@ public sealed partial class MainWindow : Window
         ready = true;
         RenderTracks();
         Browse();
-        _ = ScanOpusLibrariesAsync(refresh: false);
+        _ = ScanLibrariesAsync(refresh: false);
         var firstStart = EditorViewModel.ChosenEdition is null;
         await AskForEditionAsync();
         await ShowWhatsNewAsync(firstStart);
@@ -165,9 +165,22 @@ public sealed partial class MainWindow : Window
     private void FiltersChanged(object sender, RoutedEventArgs args) { if (ready) Browse(); }
     private async void RefreshClicked(object sender, RoutedEventArgs args)
     {
-        Browse(refresh: true);
+        Browse();
         if (ShowsAllInstruments)
-            await ScanOpusLibrariesAsync(refresh: true);
+            await ScanLibrariesAsync(refresh: true);
+    }
+
+    private async Task ScanLibrariesAsync(bool refresh)
+    {
+        RefreshButton.IsEnabled = false;
+        try
+        {
+            await viewModel.ScanKontaktAsync();
+            if (ShowsAllInstruments)
+                Browse();
+            await ScanOpusLibrariesAsync(refresh);
+        }
+        finally { RefreshButton.IsEnabled = true; }
     }
 
     /// <summary>Finds the EastWest libraries on first use and on request. This can take a while on a slow drive.</summary>
@@ -177,7 +190,6 @@ public sealed partial class MainWindow : Window
         {
             if (!refresh && !viewModel.NeedsOpusScan())
                 return;
-            RefreshButton.IsEnabled = false;
             Status.Text = Text("OpusScanning");
             await viewModel.ScanOpusAsync();
             if (ShowsAllInstruments)
@@ -189,10 +201,9 @@ public sealed partial class MainWindow : Window
             // The other sources work without EastWest.
             Status.Text = refresh ? Format("CatalogError", ErrorText.Describe(error)) : "";
         }
-        finally { RefreshButton.IsEnabled = true; }
     }
 
-    private void Browse(bool refresh = false)
+    private void Browse()
     {
         browsedText = SearchBox.Text;
         try
@@ -201,7 +212,7 @@ public sealed partial class MainWindow : Window
             {
                 NativePresetSourceIndex => viewModel.BrowseNativePresets(SearchBox.Text),
                 PluginAtlasSourceIndex => viewModel.BrowsePluginAtlas(SearchBox.Text).Select(AtlasDisplay).ToArray(),
-                _ => BrowseAllInstruments($"{savedSearch} {SearchBox.Text}", FavoritesBox.IsChecked == true, refresh)
+                _ => BrowseAllInstruments($"{savedSearch} {SearchBox.Text}", FavoritesBox.IsChecked == true)
             };
             RenderVendors();
             ShowPatches();
@@ -223,7 +234,7 @@ public sealed partial class MainWindow : Window
         AddButton.IsEnabled = count > 0;
         AddButton.Content = count > 1 ? Format("AddSelectedPatches", count) : Text("Add");
         PreviewButton.IsEnabled = count == 1 && Patches.SelectedItem is StoredPatch { Available: not false, NativePluginName: null } selected
-            && selected.Reference.Library != NucleusCatalog.Library && !PluginAtlasInventory.IsDiscovered(selected.Reference);
+            && !KontaktCatalog.IsPatch(selected.Reference) && !PluginAtlasInventory.IsDiscovered(selected.Reference);
         UpdateReferenceButton();
     }
     private void AddClicked(object sender, RoutedEventArgs args) => AddSelectedPatch();
@@ -376,7 +387,7 @@ public sealed partial class MainWindow : Window
         UnlockButton.Visibility = locked ? Visibility.Visible : Visibility.Collapsed;
         PatchPath.Text = track.NativeSource is null ? track.Patch.RelativePath : "";
         PatchPath.Visibility = track.NativeSource is null ? Visibility.Visible : Visibility.Collapsed;
-        InstrumentLabel.Text = track.NativeSource?.PluginName ?? (track.Patch.Library == NucleusCatalog.Library ? "Kontakt 8 · Nucleus"
+        InstrumentLabel.Text = track.NativeSource?.PluginName ?? (KontaktCatalog.IsPatch(track.Patch) ? $"Kontakt 8 · {viewModel.KontaktLibraryName(track.Patch.Library)}"
             : PluginAtlasInventory.IsDiscovered(track.Patch) ? track.Patch.RelativePath
             : track.Patch.Library == RetrologueCatalog.Library ? "Retrologue" : "Opus");
         RenderProductionFields(track);

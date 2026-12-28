@@ -263,9 +263,9 @@
   <data name="ExportReviewAtlasSetupRequired" xml:space="preserve"><value>Das Instrument ließ sich nicht automatisch laden. Das ZIP-Paket enthält die Schritte zum Anlegen dieser Spur in Cubase.</value></data>
   <data name="AddSelectedPatches" xml:space="preserve"><value>{0} Spuren hinzufügen</value></data>
   <data name="ExportReviewMissingKontaktPlugin" xml:space="preserve"><value>Kontakt 8 wurde im VST3-Ordner nicht gefunden.</value></data>
-  <data name="ExportReviewMissingNucleusLibrary" xml:space="preserve"><value>Der Nucleus-Instrumentenordner wurde nicht gefunden.</value></data>
+  <data name="ExportReviewMissingKontaktLibrary" xml:space="preserve"><value>Die Kontakt-Bibliothek wurde nicht gefunden: {0}.</value></data>
   <data name="AllInstruments" xml:space="preserve"><value>Alle Instrumente</value></data>
-  <data name="ExportReviewNucleusSetupRequired" xml:space="preserve"><value>Kontakt konnte diesen Patch nicht automatisch laden. Das ZIP-Paket enthält ein Kontakt-Setup dafür.</value></data>
+  <data name="ExportReviewKontaktSetupRequired" xml:space="preserve"><value>Kontakt konnte diesen Patch nicht automatisch laden. Das ZIP-Paket enthält ein Kontakt-Setup dafür.</value></data>
   <data name="VendorFilter" xml:space="preserve"><value>Hersteller</value></data>
   <data name="AllVendors" xml:space="preserve"><value>Alle Hersteller</value></data>
   <data name="QuickPick" xml:space="preserve"><value>Schnellauswahl…</value></data>

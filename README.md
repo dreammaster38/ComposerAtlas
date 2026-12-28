@@ -84,7 +84,7 @@ You can build and save templates in Composer Atlas without Cubase, but AI and LE
 | Source | What you can choose |
 | --- | --- |
 | EastWest libraries | Individual patches from every installed library that Opus can play, such as Hollywood Orchestra, Stormdrum or Ra |
-| Audio Imperia Nucleus | Individual patches, loaded in Kontakt 8 |
+| Kontakt libraries | Individual patches (`.nki`) from registered libraries and from folders you added in Kontakt 8, loaded in Kontakt 8. Snapshots are not listed |
 | Steinberg Retrologue | The synthesizer as an instrument track |
 | Other VST3 instruments | Every instrument found by Plugin Atlas, with its default sound |
 | Your own VST3 presets | Presets you saved to the catalog |
@@ -140,7 +140,7 @@ Insert effects are applied from top to bottom:
 - Matches track colors to the Cubase palette in track archives.
 - Follows your Cubase edition: shows its track, group and hall channel limits while you edit and rejects changes that would exceed them.
 - Checks the template before export. **Check export…** lists problems such as missing patches or plug-ins, and you can export only the tracks that are ready.
-- Loads instruments in a separate process to save their sound in the archive. The first time, a Nucleus patch takes about 20 to 40 seconds. Older EastWest patches (`.ewi`), such as those of Stormdrum, are also loaded once. After that, they come from the local catalog.
+- Loads instruments in a separate process to save their sound in the archive. The first time, a Kontakt patch takes about 20 to 40 seconds. Older EastWest patches (`.ewi`), such as those of Stormdrum, are also loaded once. After that, they come from the local catalog.
 - Creates a setup package with instructions if an instrument cannot be loaded automatically. This is only available for Cubase Pro.
 - Imports track archives from Cubase with **Import XML…**.
 
@@ -189,7 +189,7 @@ The app is available in English and German, with a light or dark theme or the Wi
 3. Find the instruments in **Quick pick** or in the patch library under **Plugin Atlas · VST3**. The effects appear under **Routing → Insert effects…**.
 4. Run the analysis in Plugin Atlas again after you install or remove plug-ins.
 
-**Do you need both apps?** No. Composer Atlas works without Plugin Atlas for the EastWest libraries, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments and your insert effects. The effect list requires a version of Plugin Atlas that includes effects in its analysis.
+**Do you need both apps?** No. Composer Atlas works without Plugin Atlas for the EastWest libraries, Kontakt libraries, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments and your insert effects. The effect list requires a version of Plugin Atlas that includes effects in its analysis.
 
 ## Limitations
 

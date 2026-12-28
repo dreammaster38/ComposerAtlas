@@ -171,15 +171,16 @@ internal static class CubaseArchiveTests
         File.WriteAllText(Path.Combine(instruments, "Celli.nki"), "");
         File.WriteAllText(Path.Combine(instruments, "Flöte.nki"), "");
         File.WriteAllText(Path.Combine(instruments, "ignore.nksn"), "");
-        var files = NucleusCatalog.Read(nucleusRoot);
-        Check(files.Length == 2 && files.All(patch => patch.Reference.Library == NucleusCatalog.Library),
+        var roots = new Dictionary<LibraryReference, string> { [KontaktCatalog.Nucleus] = instruments };
+        var files = KontaktCatalog.Open([new("Nucleus", instruments)]).Patches.Select(patch => new CatalogPatch(patch.Name, patch.Reference)).ToArray();
+        Check(files.Length == 2 && files.All(patch => patch.Reference.Library == KontaktCatalog.Nucleus),
             "The Nucleus catalog must discover instrument patches, not snapshots.");
         var editor = new TemplateEditor(opus);
         editor.AddInstrumentTrack(files[0], 1);
         editor.AddInstrumentTrack(files[1], 2);
         editor.AddInstrumentTrack(files[1], 1);
-        var review = CubaseExportValidation.Review(editor.Current, OpusCatalogTests.Libraries(directory), true, true, nucleusRoot, true);
-        Check(review.Issues.Count == 3 && review.Issues.All(issue => issue.Kind == CubaseExportIssueKind.NucleusSetupRequired)
+        var review = CubaseExportValidation.Review(editor.Current, OpusCatalogTests.Libraries(directory), true, true, roots, true);
+        Check(review.Issues.Count == 3 && review.Issues.All(issue => issue.Kind == CubaseExportIssueKind.KontaktSetupRequired)
             && review.ReadyTemplate.Tracks.Count == opus.Tracks.Count + 3,
             "Installed Nucleus and Opus selections should both pass export review.");
         var output = Path.Combine(directory, "nucleus.zip");
@@ -187,7 +188,7 @@ internal static class CubaseArchiveTests
         var database = Path.Combine(directory, "nucleus-test.sqlite3");
         try
         {
-            CubaseSetupPackage.Export(review.ReadyTemplate, OpusCatalogTests.Libraries(directory), output, CubaseTrackPalette.Default, true, nucleusRoot);
+            CubaseSetupPackage.Export(review.ReadyTemplate, OpusCatalogTests.Libraries(directory), output, CubaseTrackPalette.Default, true, roots);
             using (var zip = ZipFile.OpenRead(output))
             {
                 var scripts = zip.Entries.Where(entry => entry.Name.EndsWith(".lua")).ToArray();
@@ -205,12 +206,12 @@ internal static class CubaseArchiveTests
             var plugin = trackList.Descendants("member").Single(element => (string?)element.Attribute("name") == "Synth Slot")
                 .Elements("member").Single(element => (string?)element.Attribute("name") == "Plugin");
             plugin.Elements("member").Single(element => (string?)element.Attribute("name") == "Plugin UID")
-                .Element("string")!.SetAttributeValue("value", NucleusCatalog.KontaktClassId);
+                .Element("string")!.SetAttributeValue("value", KontaktCatalog.KontaktClassId);
             sample.Save(referenceFile);
             var imported = CubaseArchiveImporter.Import(referenceFile).Template.Tracks.Single();
             using (var store = new OpusCatalogStore(database))
             {
-                var atlas = new CatalogPatch("Kontakt 8", new(new("plugin-atlas", NucleusCatalog.KontaktClassId), "Kontakt 8"));
+                var atlas = new CatalogPatch("Kontakt 8", new(new("plugin-atlas", KontaktCatalog.KontaktClassId), "Kontakt 8"));
                 store.BindCatalogPresets([(files[0], imported), (atlas, imported)]);
                 var linked = store.ReadCatalogBinding(new(atlas.Name, atlas.Reference, false, false, null));
                 Check(linked?.Instrument == imported.NativeSource, "A generic Plugin Atlas instrument must bind the scanned class.");
@@ -422,7 +423,7 @@ internal static class CubaseArchiveTests
     {
         var editor = new TemplateEditor(template);
         editor.AddInstrumentTrack(new("Pad", new(RetrologueCatalog.Library, RetrologueCatalog.DefaultPreset)));
-        editor.AddInstrumentTrack(new("Horns", new(NucleusCatalog.Library, "Horns.nki")), 7);
+        editor.AddInstrumentTrack(new("Horns", new(KontaktCatalog.Nucleus, "Horns.nki")), 7);
         // Both Retrologue tracks use one instance, which a track archive cannot express.
         var pad = editor.Current.Tracks.Single(track => track.Name == "Pad");
         var shared = editor.Current with { Tracks = [.. editor.Current.Tracks, pad with { Id = "second-pad", MidiChannel = 2 }] };
@@ -432,7 +433,7 @@ internal static class CubaseArchiveTests
         Check(missing.Length == 4, "Every exported track without an instrument state must be found.");
         var loaded = missing.ToDictionary(track => track.Id, track => track.Name switch
         {
-            "Horns" => Preset(track, "Kontakt 8", NucleusCatalog.KontaktClassId),
+            "Horns" => Preset(track, "Kontakt 8", KontaktCatalog.KontaktClassId),
             "Fixture Synth" => Preset(track, discovered.Name, discovered.ClassId),
             _ => Preset(track, "Retrologue", RetrologueCatalog.ClassId)
         });

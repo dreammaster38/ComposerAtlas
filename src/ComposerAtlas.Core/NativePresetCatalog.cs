@@ -148,9 +148,9 @@ public sealed partial class OpusCatalogStore
     private static PatchReference NativePresetReference(string classId, string id) => new(new("vst3", classId), id);
 
     public static string BindingKey(PatchReference reference) => PluginAtlasInventory.IsDiscovered(reference)
-        ? $"vst3:{reference.Library.LibraryId}" : OpusCatalog.IsPatch(reference)
-        ? $"eastwest:{reference.Library.LibraryId}:{reference.RelativePath}" : $"nucleus:{reference.RelativePath}";
+        ? $"vst3:{reference.Library.LibraryId}" : reference.Library == KontaktCatalog.Nucleus
+        ? $"nucleus:{reference.RelativePath}" : $"{reference.Library.ManufacturerId}:{reference.Library.LibraryId}:{reference.RelativePath}";
 
     public static string? ExpectedClass(PatchReference reference) => PluginAtlasInventory.IsDiscovered(reference)
-        ? reference.Library.LibraryId : reference.Library == NucleusCatalog.Library ? NucleusCatalog.KontaktClassId : null;
+        ? reference.Library.LibraryId : KontaktCatalog.IsPatch(reference) ? KontaktCatalog.KontaktClassId : null;
 }

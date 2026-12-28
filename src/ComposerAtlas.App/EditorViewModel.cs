@@ -15,7 +15,7 @@ namespace ComposerAtlas.App;
 internal sealed partial class EditorViewModel
 {
     private readonly string databasePath;
-    private CatalogPatch[]? nucleus;
+    private volatile KontaktCatalog? kontakt;
     private Task? opusScan;
 
     public EditorViewModel(string initialName)
@@ -81,16 +81,21 @@ internal sealed partial class EditorViewModel
         store.DeleteNativePresets(presets);
     }
 
-    public StoredPatch[] BrowseNucleus(string query, bool refresh)
+    /// <summary>Finds the Kontakt libraries. Until then BrowseKontakt returns no patches.</summary>
+    public Task ScanKontaktAsync() => Task.Run(() => { kontakt = KontaktCatalog.Open(); });
+
+    public string KontaktLibraryName(LibraryReference reference) =>
+        kontakt?.Libraries.FirstOrDefault(library => library.Reference == reference)?.Name ?? reference.LibraryId;
+
+    public StoredPatch[] BrowseKontakt(string query)
     {
         using var store = new OpusCatalogStore(databasePath);
-        if (nucleus is null || refresh)
-            nucleus = NucleusCatalog.Read(NucleusCatalog.FindLibrary());
         var bound = store.CatalogBindings();
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        return nucleus.Where(patch => terms.All(term => patch.Reference.RelativePath.Contains(term, StringComparison.OrdinalIgnoreCase)))
-            .Select(patch => new StoredPatch(patch.Name, patch.Reference, false, false, null,
-                HasBoundState: bound.Contains(OpusCatalogStore.BindingKey(patch.Reference)))).ToArray();
+        return (kontakt?.Patches ?? []).Where(patch => terms.All(term =>
+                patch.Reference.RelativePath.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || patch.LibraryName!.Contains(term, StringComparison.OrdinalIgnoreCase)))
+            .Select(patch => patch with { HasBoundState = bound.Contains(OpusCatalogStore.BindingKey(patch.Reference)) }).ToArray();
     }
 
     public StoredPatch[] BrowsePluginAtlas(string query)
@@ -110,15 +115,15 @@ internal sealed partial class EditorViewModel
     {
         var addition = new TemplateEditor(new Template("", [], []));
         using var store = new OpusCatalogStore(databasePath);
-        var nucleusCount = Editor.Current.Tracks.Count(NucleusCatalog.NeedsKontaktSetup);
+        var kontaktCount = Editor.Current.Tracks.Count(KontaktCatalog.NeedsKontaktSetup);
         foreach (var patch in patches)
         {
-            if (patch.Reference.Library == NucleusCatalog.Library || PluginAtlasInventory.IsDiscovered(patch.Reference))
+            if (KontaktCatalog.IsPatch(patch.Reference) || PluginAtlasInventory.IsDiscovered(patch.Reference))
             {
                 if (store.ReadCatalogBinding(patch) is { } preset)
                     addition.AddSavedVst3Preset(preset);
-                else if (patch.Reference.Library == NucleusCatalog.Library)
-                    addition.AddInstrumentTrack(new(patch.Name, patch.Reference), nucleusCount++ % 16 + 1);
+                else if (KontaktCatalog.IsPatch(patch.Reference))
+                    addition.AddInstrumentTrack(new(patch.Name, patch.Reference), kontaktCount++ % 16 + 1);
                 else
                     addition.AddInstrumentTrack(new(patch.Name, patch.Reference));
             }
@@ -202,8 +207,8 @@ internal sealed partial class EditorViewModel
             .Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { }
         return CubaseExportValidation.Review(snapshot, OpusLibraries(), OpusCatalog.FindInstallation() is not null,
-            Path.Exists(RetrologueCatalog.ModulePath), snapshot.Tracks.Any(NucleusCatalog.NeedsKontaktSetup) ? NucleusCatalog.FindLibrary() : null,
-            Path.Exists(NucleusCatalog.KontaktModule), atlasClasses,
+            Path.Exists(RetrologueCatalog.ModulePath), snapshot.Tracks.Any(KontaktCatalog.NeedsKontaktSetup) ? KontaktCatalog.InstrumentRoots() : null,
+            Path.Exists(KontaktCatalog.KontaktModule), atlasClasses,
             Effects().Where(plugin => Path.Exists(plugin.ModulePath)).Select(plugin => plugin.ClassId).ToHashSet(StringComparer.OrdinalIgnoreCase),
             target);
     }

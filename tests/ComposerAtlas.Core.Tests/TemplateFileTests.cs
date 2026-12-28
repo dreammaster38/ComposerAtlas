@@ -17,6 +17,7 @@ internal static class TemplateFileTests
     {
         await CheckTemplateFile();
         OpusCatalogTests.Run();
+        KontaktCatalogTests.Run();
         TemplateEditorTests.Run();
         TranslationTests.Run();
         CubaseArchiveTests.Run();

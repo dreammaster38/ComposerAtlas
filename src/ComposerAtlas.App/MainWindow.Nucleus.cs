@@ -19,13 +19,13 @@ public sealed partial class MainWindow
 {
     private DateTime atlasInventoryRead;
 
-    private StoredPatch[] BrowseAllInstruments(string query, bool favoritesOnly, bool refresh)
+    private StoredPatch[] BrowseAllInstruments(string query, bool favoritesOnly)
     {
         var vendors = viewModel.PluginVendors();
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return viewModel.Browse("", favoritesOnly: false)
             .Select(patch => patch with { CatalogDetail = $"Opus · {patch.LibraryName} · {patch.Reference.RelativePath}" })
-            .Concat(viewModel.BrowseNucleus("", refresh).Select(NucleusDisplay))
+            .Concat(viewModel.BrowseKontakt("").Select(KontaktDisplay))
             .Concat(RetrologueCatalog.Search("").Select(patch => patch with { CatalogDetail = $"Steinberg · {patch.Description}" }))
             .Concat(viewModel.BrowseNativePresets(""))
             .Concat(BrowseAtlasForAll())
@@ -39,9 +39,9 @@ public sealed partial class MainWindow
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { return []; }
     }
 
-    private static StoredPatch NucleusDisplay(StoredPatch patch) => patch with
+    private static StoredPatch KontaktDisplay(StoredPatch patch) => patch with
     {
-        CatalogDetail = $"Nucleus · {patch.Reference.RelativePath} · {Text(patch.HasBoundState ? "NucleusStateReady" : "NucleusKontaktSetup")}"
+        CatalogDetail = $"{patch.LibraryName} · {patch.Reference.RelativePath} · {Text(patch.HasBoundState ? "NucleusStateReady" : "NucleusKontaktSetup")}"
     };
 
     private static StoredPatch AtlasDisplay(StoredPatch patch) => patch with

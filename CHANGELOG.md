@@ -2,6 +2,12 @@
 
 Composer Atlas shows the entries of a new version once after an update.
 
+## Unreleased
+
+### New
+
+- Composer Atlas finds all Kontakt libraries, not only Nucleus: registered libraries and the folders you added in Kontakt 8.
+
 ## 1.3.0
 
 ### New

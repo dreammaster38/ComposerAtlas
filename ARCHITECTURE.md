@@ -4,7 +4,7 @@ Das Modell beschreibt die geplante Anwendung. Die Aufteilung in konkrete .NET-Pr
 
 ## Vom Instrument zur Cubase-Spur
 
-1. Der Katalog führt Plug-in-Funde und Herstellerdaten zusammen. Plugin Atlas liefert bei Verfügbarkeit Plug-in-Informationen. Der EastWest-Adapter liest die Bibliotheksordner aus `LibraryFolders.json` und ordnet Opus die Bibliotheken mit ihren Patches zu. Die Herkunft jedes Eintrags bleibt nachvollziehbar.
+1. Der Katalog führt Plug-in-Funde und Herstellerdaten zusammen. Plugin Atlas liefert bei Verfügbarkeit Plug-in-Informationen. Der EastWest-Adapter liest die Bibliotheksordner aus `LibraryFolders.json` und ordnet Opus die Bibliotheken mit ihren Patches zu. Der Kontakt-Adapter liest die registrierten Bibliotheken aus der Windows-Registry und die vom Anwender hinzugefügten Ordner aus den Einstellungen von Kontakt 8. Die Herkunft jedes Eintrags bleibt nachvollziehbar.
 2. Der Editor ordnet einer musikalischen Stimme einen Patch zu. Die ersten Violinen können ihre Identität behalten, wenn die Bibliothek wechselt. Eine Spur verweist auf eine Instanz und gegebenenfalls einen MIDI-Kanal.
 3. Die Anwendung löst Modulversionen, Profilvorgaben und eigene Werte auf. Sie zeigt Änderungen vor der Übernahme an. Die [Produktanforderungen](PRD.md) bestimmen Vererbung und Sperren.
 4. Die Validierung prüft Ressourcen, fehlende Zuordnungen, Routing und die Fähigkeiten des Zieladapters. Ein gefundener Patch kann im Katalog auswählbar sein, obwohl sein Ladezustand noch nicht erzeugt werden kann.

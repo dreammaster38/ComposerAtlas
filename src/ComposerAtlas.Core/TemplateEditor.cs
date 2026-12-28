@@ -26,7 +26,7 @@ public sealed partial class TemplateEditor
     public string AddInstrumentTrack(CatalogPatch patch, int midiChannel = 1)
     {
         var plugin = PluginAtlasInventory.IsDiscovered(patch.Reference) ? PluginAtlasInventory.PluginId(patch.Reference)
-            : patch.Reference.Library == NucleusCatalog.Library ? NucleusCatalog.PluginId
+            : KontaktCatalog.IsPatch(patch.Reference) ? KontaktCatalog.PluginId
             : patch.Reference.Library == RetrologueCatalog.Library ? RetrologueCatalog.PluginId : "eastwest.opus";
         ArgumentOutOfRangeException.ThrowIfLessThan(midiChannel, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(midiChannel, 16);
