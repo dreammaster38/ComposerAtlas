@@ -33,6 +33,7 @@ internal sealed partial class EditorViewModel
     private PickerEntry[] ReadPicker()
     {
         kontakt ??= KontaktCatalog.Open();
+        spitfire ??= SpitfireCatalog.Read();
         var plugins = Available(() => PluginAtlasInventory.Read());
         var vendors = InstrumentPicker.PluginVendors(plugins);
         var hasRetrologue = vendors.ContainsKey(RetrologueCatalog.ClassId);
@@ -41,7 +42,7 @@ internal sealed partial class EditorViewModel
             .Concat(Available(() => RetrologueCatalog.Search(""))
                 .Where(patch => !hasRetrologue || patch.Reference.RelativePath != RetrologueCatalog.DefaultPreset))
             .Concat(Available(() => BrowseNativePresets("")))
-            .Concat(Available(() => BrowseKontakt("")))
+            .Concat(Available(() => BrowseLibraries("")))
             .Select(patch => PickerEntry.FromPatch(patch, vendors)).ToArray();
     }
 

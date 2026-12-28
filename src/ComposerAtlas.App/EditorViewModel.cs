@@ -16,6 +16,7 @@ internal sealed partial class EditorViewModel
 {
     private readonly string databasePath;
     private volatile KontaktCatalog? kontakt;
+    private volatile StoredPatch[]? spitfire;
     private Task? opusScan;
 
     public EditorViewModel(string initialName)
@@ -81,18 +82,22 @@ internal sealed partial class EditorViewModel
         store.DeleteNativePresets(presets);
     }
 
-    /// <summary>Finds the Kontakt libraries. Until then BrowseKontakt returns no patches.</summary>
-    public Task ScanKontaktAsync() => Task.Run(() => { kontakt = KontaktCatalog.Open(); });
+    /// <summary>Finds the Kontakt libraries and Spitfire presets. Until then BrowseLibraries returns no patches.</summary>
+    public Task ScanLibrariesAsync() => Task.Run(() =>
+    {
+        kontakt = KontaktCatalog.Open();
+        spitfire = SpitfireCatalog.Read();
+    });
 
     public string KontaktLibraryName(LibraryReference reference) =>
         kontakt?.Libraries.FirstOrDefault(library => library.Reference == reference)?.Name ?? reference.LibraryId;
 
-    public StoredPatch[] BrowseKontakt(string query)
+    public StoredPatch[] BrowseLibraries(string query)
     {
         using var store = new OpusCatalogStore(databasePath);
         var bound = store.CatalogBindings();
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        return (kontakt?.Patches ?? []).Where(patch => terms.All(term =>
+        return (kontakt?.Patches ?? []).Concat(spitfire ?? []).Where(patch => terms.All(term =>
                 patch.Reference.RelativePath.Contains(term, StringComparison.OrdinalIgnoreCase)
                 || patch.LibraryName!.Contains(term, StringComparison.OrdinalIgnoreCase)))
             .Select(patch => patch with { HasBoundState = bound.Contains(OpusCatalogStore.BindingKey(patch.Reference)) }).ToArray();
@@ -118,7 +123,7 @@ internal sealed partial class EditorViewModel
         var kontaktCount = Editor.Current.Tracks.Count(KontaktCatalog.NeedsKontaktSetup);
         foreach (var patch in patches)
         {
-            if (KontaktCatalog.IsPatch(patch.Reference) || PluginAtlasInventory.IsDiscovered(patch.Reference))
+            if (KontaktCatalog.IsPatch(patch.Reference) || SpitfireCatalog.IsPatch(patch.Reference) || PluginAtlasInventory.IsDiscovered(patch.Reference))
             {
                 if (store.ReadCatalogBinding(patch) is { } preset)
                     addition.AddSavedVst3Preset(preset);

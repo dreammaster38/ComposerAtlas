@@ -9,7 +9,7 @@
 namespace ComposerAtlas.Core;
 
 /// <summary>Where the entry comes from and therefore how its track is built. The palette treats all sources alike.</summary>
-public enum PickerKind { Plugin, Opus, Retrologue, SavedPreset, Kontakt }
+public enum PickerKind { Plugin, Opus, Retrologue, SavedPreset, Kontakt, Spitfire }
 
 public enum PickerType { Plugin, Patch, Preset }
 
@@ -35,6 +35,7 @@ public sealed record PickerEntry(StoredPatch Patch, PickerKind Kind, string Vend
         var source = patch.Reference.Library;
         var (kind, library) = OpusCatalog.IsPatch(patch.Reference) ? (PickerKind.Opus, patch.LibraryName ?? source.LibraryId)
             : KontaktCatalog.IsPatch(patch.Reference) ? (PickerKind.Kontakt, patch.LibraryName ?? source.LibraryId)
+            : SpitfireCatalog.IsPatch(patch.Reference) ? (PickerKind.Spitfire, patch.LibraryName ?? source.LibraryId)
             : source == RetrologueCatalog.Library ? (PickerKind.Retrologue, "Retrologue")
             : PluginAtlasInventory.IsDiscovered(patch.Reference) ? (PickerKind.Plugin, patch.Name)
             : (PickerKind.SavedPreset, patch.NativePluginName ?? "");
@@ -110,6 +111,7 @@ public static class InstrumentPicker
             : library == KontaktCatalog.Nucleus ? "Audio Imperia"
             // Kontakt does not name the vendors of its libraries.
             : KontaktCatalog.IsPatch(patch.Reference) ? "Kontakt"
+            : SpitfireCatalog.IsPatch(patch.Reference) ? SpitfireCatalog.Vendor
             : library == RetrologueCatalog.Library ? "Steinberg Media Technologies"
             : pluginVendors.GetValueOrDefault(library.LibraryId, patch.NativePluginName ?? "");
     }
@@ -133,7 +135,7 @@ public static class InstrumentPicker
         : entries.GroupBy(entry => grouping == PickerGrouping.Vendor ? entry.Vendor
                 : entry.Folder.Length != 0 ? $"{entry.Vendor} · {entry.Library} · {entry.Folder}"
                 // Patches outside of a folder still belong to their library.
-                : entry.Kind is PickerKind.Opus or PickerKind.Kontakt ? $"{entry.Vendor} · {entry.Library}" : entry.Vendor, StringComparer.OrdinalIgnoreCase)
+                : entry.Kind is PickerKind.Opus or PickerKind.Kontakt or PickerKind.Spitfire ? $"{entry.Vendor} · {entry.Library}" : entry.Vendor, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => new PickerGroup(group.Key, null, Sort(group))).ToArray();
 

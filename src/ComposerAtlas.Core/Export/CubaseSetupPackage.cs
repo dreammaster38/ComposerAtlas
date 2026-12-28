@@ -128,6 +128,15 @@ public static class CubaseSetupPackage
                 writer.WriteLine(Local(
                     $"   Instrumentenspur mit {track.Patch.RelativePath.ReplaceLineEndings(" ")} anlegen und MIDI-Kanal {track.MidiChannel} einstellen.",
                     $"   Add an instrument track with {track.Patch.RelativePath.ReplaceLineEndings(" ")} and set MIDI channel {track.MidiChannel}."));
+            if (SpitfireCatalog.NeedsSetup(track))
+            {
+                var plugin = SpitfireCatalog.FindPlugin(track.Patch)!.Name;
+                // The track can have another name than its preset.
+                var preset = Path.GetFileNameWithoutExtension(track.Patch.RelativePath).ReplaceLineEndings(" ");
+                writer.WriteLine(Local(
+                    $"   Instrumentenspur mit {plugin} anlegen, MIDI-Kanal {track.MidiChannel} einstellen und das Preset {preset} laden.",
+                    $"   Add an instrument track with {plugin}, set MIDI channel {track.MidiChannel} and load the preset {preset}."));
+            }
             if (OpusCatalog.IsPlayPatch(track.Patch) && track.NativeSource is null)
                 writer.WriteLine(Local(
                     $"   Instrumentenspur mit Opus anlegen, MIDI-Kanal {track.MidiChannel} einstellen und den Patch {track.Patch.RelativePath.ReplaceLineEndings(" ")} laden.",

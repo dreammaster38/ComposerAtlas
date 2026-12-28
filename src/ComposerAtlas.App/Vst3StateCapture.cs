@@ -30,6 +30,18 @@ internal static class Vst3StateCapture
     public static Task<CapturedVst3State> CapturePatchAsync(string module, string classId, string patchFile, CancellationToken cancellation) =>
         CaptureAsync(module, classId, "drop", patchFile, TimeSpan.FromMinutes(4), cancellation);
 
+    /// <summary>Restores a stored component state and reads what the plug-in makes of it.</summary>
+    public static async Task<CapturedVst3State> CaptureStateAsync(string module, string classId, byte[] state, CancellationToken cancellation)
+    {
+        var input = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllBytesAsync(input, state, cancellation);
+            return await CaptureAsync(module, classId, "component", input, TimeSpan.FromSeconds(60), cancellation);
+        }
+        finally { File.Delete(input); }
+    }
+
     private static async Task<CapturedVst3State> CaptureAsync(string module, string classId, string mode, string input, TimeSpan limit,
         CancellationToken cancellation, bool effect = false)
     {

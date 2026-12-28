@@ -67,7 +67,8 @@ public static class CubaseExportValidation
             var retrologue = native is null && track.Patch.Library == RetrologueCatalog.Library;
             var kontakt = KontaktCatalog.NeedsKontaktSetup(track);
             var atlas = PluginAtlasInventory.NeedsSetup(track);
-            var pluginId = native?.PluginId ?? (atlas ? PluginAtlasInventory.PluginId(track.Patch)
+            var spitfire = native is null ? SpitfireCatalog.FindPlugin(track.Patch) : null;
+            var pluginId = native?.PluginId ?? (spitfire is not null ? $"vst3:{spitfire.ClassId}" : atlas ? PluginAtlasInventory.PluginId(track.Patch)
                 : kontakt ? KontaktCatalog.PluginId : retrologue ? RetrologueCatalog.PluginId : "eastwest.opus");
             if (instances[track.InstanceId].Count() != 1 || instances[track.InstanceId].Single().PluginId != pluginId)
                 Add(CubaseExportIssueKind.InvalidInstance);
@@ -93,6 +94,13 @@ public static class CubaseExportValidation
                     Add(CubaseExportIssueKind.AtlasSetupRequired, track.Patch.RelativePath);
                 if (atlasClasses?.Contains(track.Patch.Library.LibraryId) != true)
                     Add(CubaseExportIssueKind.UnverifiedVst3, track.Patch.RelativePath);
+            }
+            else if (spitfire is not null)
+            {
+                if (!dawProject)
+                    Add(CubaseExportIssueKind.AtlasSetupRequired, track.Patch.RelativePath);
+                if (atlasClasses?.Contains(spitfire.ClassId) != true)
+                    Add(CubaseExportIssueKind.UnverifiedVst3, spitfire.Name);
             }
             else if (kontakt)
             {

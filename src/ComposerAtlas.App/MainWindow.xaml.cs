@@ -175,7 +175,7 @@ public sealed partial class MainWindow : Window
         RefreshButton.IsEnabled = false;
         try
         {
-            await viewModel.ScanKontaktAsync();
+            await viewModel.ScanLibrariesAsync();
             if (ShowsAllInstruments)
                 Browse();
             await ScanOpusLibrariesAsync(refresh);
@@ -234,7 +234,7 @@ public sealed partial class MainWindow : Window
         AddButton.IsEnabled = count > 0;
         AddButton.Content = count > 1 ? Format("AddSelectedPatches", count) : Text("Add");
         PreviewButton.IsEnabled = count == 1 && Patches.SelectedItem is StoredPatch { Available: not false, NativePluginName: null } selected
-            && !KontaktCatalog.IsPatch(selected.Reference) && !PluginAtlasInventory.IsDiscovered(selected.Reference);
+            && !KontaktCatalog.IsPatch(selected.Reference) && !SpitfireCatalog.IsPatch(selected.Reference) && !PluginAtlasInventory.IsDiscovered(selected.Reference);
         UpdateReferenceButton();
     }
     private void AddClicked(object sender, RoutedEventArgs args) => AddSelectedPatch();
@@ -388,6 +388,7 @@ public sealed partial class MainWindow : Window
         PatchPath.Text = track.NativeSource is null ? track.Patch.RelativePath : "";
         PatchPath.Visibility = track.NativeSource is null ? Visibility.Visible : Visibility.Collapsed;
         InstrumentLabel.Text = track.NativeSource?.PluginName ?? (KontaktCatalog.IsPatch(track.Patch) ? $"Kontakt 8 · {viewModel.KontaktLibraryName(track.Patch.Library)}"
+            : SpitfireCatalog.FindPlugin(track.Patch) is { } spitfire ? spitfire.Name
             : PluginAtlasInventory.IsDiscovered(track.Patch) ? track.Patch.RelativePath
             : track.Patch.Library == RetrologueCatalog.Library ? "Retrologue" : "Opus");
         RenderProductionFields(track);

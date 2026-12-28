@@ -152,5 +152,6 @@ public sealed partial class OpusCatalogStore
         ? $"nucleus:{reference.RelativePath}" : $"{reference.Library.ManufacturerId}:{reference.Library.LibraryId}:{reference.RelativePath}";
 
     public static string? ExpectedClass(PatchReference reference) => PluginAtlasInventory.IsDiscovered(reference)
-        ? reference.Library.LibraryId : KontaktCatalog.IsPatch(reference) ? KontaktCatalog.KontaktClassId : null;
+        ? reference.Library.LibraryId : KontaktCatalog.IsPatch(reference) ? KontaktCatalog.KontaktClassId
+        : SpitfireCatalog.FindPlugin(reference)?.ClassId;
 }

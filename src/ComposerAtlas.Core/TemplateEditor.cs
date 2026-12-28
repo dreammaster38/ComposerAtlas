@@ -27,6 +27,7 @@ public sealed partial class TemplateEditor
     {
         var plugin = PluginAtlasInventory.IsDiscovered(patch.Reference) ? PluginAtlasInventory.PluginId(patch.Reference)
             : KontaktCatalog.IsPatch(patch.Reference) ? KontaktCatalog.PluginId
+            : SpitfireCatalog.FindPlugin(patch.Reference) is { } spitfire ? $"vst3:{spitfire.ClassId}"
             : patch.Reference.Library == RetrologueCatalog.Library ? RetrologueCatalog.PluginId : "eastwest.opus";
         ArgumentOutOfRangeException.ThrowIfLessThan(midiChannel, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(midiChannel, 16);

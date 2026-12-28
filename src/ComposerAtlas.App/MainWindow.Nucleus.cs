@@ -25,7 +25,7 @@ public sealed partial class MainWindow
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return viewModel.Browse("", favoritesOnly: false)
             .Select(patch => patch with { CatalogDetail = $"Opus · {patch.LibraryName} · {patch.Reference.RelativePath}" })
-            .Concat(viewModel.BrowseKontakt("").Select(KontaktDisplay))
+            .Concat(viewModel.BrowseLibraries("").Select(LibraryDisplay))
             .Concat(RetrologueCatalog.Search("").Select(patch => patch with { CatalogDetail = $"Steinberg · {patch.Description}" }))
             .Concat(viewModel.BrowseNativePresets(""))
             .Concat(BrowseAtlasForAll())
@@ -39,7 +39,7 @@ public sealed partial class MainWindow
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException) { return []; }
     }
 
-    private static StoredPatch KontaktDisplay(StoredPatch patch) => patch with
+    private static StoredPatch LibraryDisplay(StoredPatch patch) => patch with
     {
         CatalogDetail = $"{patch.LibraryName} · {patch.Reference.RelativePath} · {Text(patch.HasBoundState ? "NucleusStateReady" : "NucleusKontaktSetup")}"
     };

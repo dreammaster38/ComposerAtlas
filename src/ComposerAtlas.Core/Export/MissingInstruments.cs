@@ -15,7 +15,7 @@ public static class MissingInstruments
     public static InstrumentTrack[] Find(Template template) => ProductionProfiles.ForExport(template).Tracks.Where(IsMissing).ToArray();
 
     internal static bool IsMissing(InstrumentTrack track) => track.NativeSource is null
-        && (track.Patch.Library == RetrologueCatalog.Library || KontaktCatalog.IsPatch(track.Patch)
+        && (track.Patch.Library == RetrologueCatalog.Library || KontaktCatalog.IsPatch(track.Patch) || SpitfireCatalog.IsPatch(track.Patch)
             || PluginAtlasInventory.IsDiscovered(track.Patch) || OpusCatalog.IsPlayPatch(track.Patch));
 
     /// <summary>Adds the loaded instruments by track ID. Other settings and tracks without a loaded instrument stay as they are.</summary>

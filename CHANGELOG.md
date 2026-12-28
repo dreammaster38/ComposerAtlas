@@ -7,6 +7,7 @@ Composer Atlas shows the entries of a new version once after an update.
 ### New
 
 - Composer Atlas finds all Kontakt libraries, not only Nucleus: registered libraries and the folders you added in Kontakt 8.
+- The patch library lists the presets of BBC Symphony Orchestra, Appassionata Strings, Symphonic Motions, Cinematic Pads and Epic Choir from Spitfire Audio.
 
 ## 1.3.0
 
