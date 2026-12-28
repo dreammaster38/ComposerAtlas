@@ -106,7 +106,7 @@ The instruments and sound libraries themselves are not included.
 ### Template editor
 
 - Shows the patch library, the tracks and the properties of the selected track side by side.
-- Finds patches by search text, vendor, EastWest library or favorites.
+- Finds patches by search text, vendor, EastWest library or favorites, and keeps your searches in the list of the patch library.
 - Adds tracks by button, double-click, **Enter** or drag and drop.
 - Edits track name, MIDI channel, color, role and export setting.
 - Marks values as inherited, individual or locked, so later changes do not overwrite your own decisions.
@@ -184,7 +184,7 @@ The app is available in English and German, with a light or dark theme or the Wi
 3. Find the instruments in **Quick pick** or in the patch library under **Plugin Atlas · VST3**. The effects appear under **Routing → Insert effects…**.
 4. Run the analysis in Plugin Atlas again after you install or remove plug-ins.
 
-**Do you need both apps?** No. Composer Atlas includes the Plugin Atlas scanner to check individual plug-ins and works without Plugin Atlas for Hollywood Strings, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments and your insert effects. The effect list requires a version of Plugin Atlas that includes effects in its analysis.
+**Do you need both apps?** No. Composer Atlas works without Plugin Atlas for Hollywood Strings, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments and your insert effects. The effect list requires a version of Plugin Atlas that includes effects in its analysis.
 
 ## Limitations
 

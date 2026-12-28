@@ -23,6 +23,7 @@ public sealed partial class MainWindow : Window
 {
     private readonly EditorViewModel viewModel = new(Text("Untitled"));
     private bool ready;
+    private string browsedText = "";
     private bool fileOperation;
     private bool allowClose;
     private bool syncingColor;
@@ -33,6 +34,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SourceBox.AddHandler(UIElement.TappedEvent, new TappedEventHandler(SourceTapped), handledEventsToo: true);
         SetLabels();
         Shell.RequestedTheme = ThemePreference.Load();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "ComposerAtlas.ico"));
@@ -44,7 +46,7 @@ public sealed partial class MainWindow : Window
         Activated += (_, args) =>
         {
             if (ready && args.WindowActivationState != WindowActivationState.Deactivated
-                && CatalogSource.SelectedIndex is PluginAtlasSourceIndex or AllInstrumentsSourceIndex
+                && source != NativePresetSourceIndex
                 && File.GetLastWriteTimeUtc(PluginAtlasInventory.DefaultPath) != atlasInventoryRead)
                 Browse();
         };
@@ -81,9 +83,11 @@ public sealed partial class MainWindow : Window
         ToolTipService.SetToolTip(UndoButton, $"{Text("Undo")} (Ctrl+Z)");
         ToolTipService.SetToolTip(RedoButton, $"{Text("Redo")} (Ctrl+Y)");
         LibraryHeading.Text = Text("Library");
+        SetSourceLabels();
         SetPreviewLabels();
         SaveNativePresetButton.Content = Text("SaveNativePreset");
         BindNucleusButton.Content = Text("NucleusBind");
+        RemovePresetButton.Content = Text("RemoveNativePreset");
         TracksHeading.Text = Text("Tracks");
         PropertiesHeading.Text = Text("Properties");
         SearchBox.PlaceholderText = Text("Search");
@@ -146,19 +150,22 @@ public sealed partial class MainWindow : Window
         ready = true;
         RenderTracks();
         Browse();
-        _ = ScanCatalogSourceAsync(refresh: false);
         _ = ScanOpusLibrariesAsync(refresh: false);
         await AskForEditionAsync();
     }
 
-    private void SearchChanged(object sender, TextChangedEventArgs args) { if (ready) Browse(); }
+    private void SearchChanged(object sender, TextChangedEventArgs args)
+    {
+        // The event arrives late, after code that cleared the box has already searched again.
+        if (ready && SearchBox.Text != browsedText)
+            Browse();
+    }
     private void FiltersChanged(object sender, RoutedEventArgs args) { if (ready) Browse(); }
     private async void RefreshClicked(object sender, RoutedEventArgs args)
     {
         Browse(refresh: true);
-        if (CatalogSource.SelectedIndex is OpusSourceIndex or AllInstrumentsSourceIndex)
+        if (ShowsAllInstruments)
             await ScanOpusLibrariesAsync(refresh: true);
-        await ScanCatalogSourceAsync(refresh: true);
     }
 
     /// <summary>Finds the EastWest libraries on first use and on request. This can take a while on a slow drive.</summary>
@@ -171,34 +178,32 @@ public sealed partial class MainWindow : Window
             RefreshButton.IsEnabled = false;
             Status.Text = Text("OpusScanning");
             await viewModel.ScanOpusAsync();
-            if (CatalogSource.SelectedIndex is OpusSourceIndex or AllInstrumentsSourceIndex)
+            if (ShowsAllInstruments)
                 Browse();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException
             or System.Text.Json.JsonException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException)
         {
             // The other sources work without EastWest.
-            Status.Text = refresh || CatalogSource.SelectedIndex == OpusSourceIndex ? Format("CatalogError", ErrorText.Describe(error)) : "";
+            Status.Text = refresh ? Format("CatalogError", ErrorText.Describe(error)) : "";
         }
         finally { RefreshButton.IsEnabled = true; }
     }
 
     private void Browse(bool refresh = false)
     {
+        browsedText = SearchBox.Text;
         try
         {
-            browsed = CatalogSource.SelectedIndex switch
+            browsed = source switch
             {
-                RetrologueSourceIndex => RetrologueCatalog.Search(SearchBox.Text),
                 NativePresetSourceIndex => viewModel.BrowseNativePresets(SearchBox.Text),
-                NucleusSourceIndex => viewModel.BrowseNucleus(SearchBox.Text, refresh).Select(NucleusDisplay).ToArray(),
                 PluginAtlasSourceIndex => viewModel.BrowsePluginAtlas(SearchBox.Text).Select(AtlasDisplay).ToArray(),
-                AllInstrumentsSourceIndex => BrowseAllInstruments(SearchBox.Text, refresh),
-                _ => viewModel.Browse(SearchBox.Text, FavoritesBox.IsChecked == true)
+                _ => BrowseAllInstruments($"{savedSearch} {SearchBox.Text}", FavoritesBox.IsChecked == true, refresh)
             };
             RenderVendors();
             ShowPatches();
-            if (CatalogSource.SelectedIndex is PluginAtlasSourceIndex or AllInstrumentsSourceIndex)
+            if (source != NativePresetSourceIndex)
                 atlasInventoryRead = File.GetLastWriteTimeUtc(PluginAtlasInventory.DefaultPath);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException
@@ -239,6 +244,11 @@ public sealed partial class MainWindow : Window
         else if (args.Key == Windows.System.VirtualKey.Enter && Patches.SelectedItems.Count > 0)
         {
             AddSelectedPatch();
+            args.Handled = true;
+        }
+        else if (args.Key == Windows.System.VirtualKey.Delete && SavedPresetsSelected)
+        {
+            RemoveNativePresets();
             args.Handled = true;
         }
     }

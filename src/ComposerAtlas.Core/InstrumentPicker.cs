@@ -54,8 +54,40 @@ public sealed record PickerEntry(StoredPatch Patch, PickerKind Kind, string Vend
 /// <summary>Type is set instead of a name when the title has to be localized.</summary>
 public sealed record PickerGroup(string Name, PickerType? Type, IReadOnlyList<PickerEntry> Entries);
 
+/// <summary>A vendor, a library or a folder. The key names the whole path.</summary>
+public sealed record PickerNode(string Name, string Key, IReadOnlyList<PickerEntry> Entries, IReadOnlyList<PickerNode> Children)
+{
+    public int Count { get; } = Entries.Count + Children.Sum(child => child.Count);
+}
+
 public static class InstrumentPicker
 {
+    /// <summary>Vendors with their libraries and folders. Plug-ins belong directly to the vendor. Saved presets get their own
+    /// group before the libraries, or none if its name is empty.</summary>
+    public static PickerNode[] Tree(IEnumerable<PickerEntry> entries, string savedPresets) => Nodes(entries, "",
+        [entry => entry.Vendor, entry => entry.Kind switch
+        {
+            PickerKind.Plugin => "",
+            PickerKind.SavedPreset => savedPresets,
+            _ => entry.Library
+        }, entry => entry.Folder]);
+
+    private static PickerNode[] Nodes(IEnumerable<PickerEntry> entries, string parent, ReadOnlySpan<Func<PickerEntry, string>> levels)
+    {
+        var nodes = new List<PickerNode>();
+        foreach (var group in entries.GroupBy(levels[0], StringComparer.OrdinalIgnoreCase)
+            .OrderBy(group => parent.Length == 0 || group.First().Kind != PickerKind.SavedPreset)
+            .ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            var key = $"{parent}/{group.Key}";
+            // An entry without a value on the next level belongs to this node.
+            var next = levels.Length > 1 ? levels[1] : _ => "";
+            nodes.Add(new(group.Key, key, Sort(group.Where(entry => next(entry).Length == 0)),
+                levels.Length > 1 ? Nodes(group.Where(entry => next(entry).Length != 0), key, levels[1..]) : []));
+        }
+        return [.. nodes];
+    }
+
     public static PickerEntry[] Filter(IEnumerable<PickerEntry> entries, string query, string? vendor = null)
     {
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -78,6 +110,15 @@ public static class InstrumentPicker
             : library == NucleusCatalog.Library ? "Audio Imperia"
             : library == RetrologueCatalog.Library ? "Steinberg Media Technologies"
             : pluginVendors.GetValueOrDefault(library.LibraryId, patch.NativePluginName ?? "");
+    }
+
+    /// <summary>Each term must occur in the name, vendor or description.</summary>
+    public static bool Matches(StoredPatch patch, IReadOnlyList<string> terms, IReadOnlyDictionary<string, string> pluginVendors)
+    {
+        var vendor = VendorOf(patch, pluginVendors);
+        return terms.All(term => patch.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || patch.Description.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || vendor.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 
     public static string[] Vendors(IEnumerable<PickerEntry> entries) => entries.Select(entry => entry.Vendor)

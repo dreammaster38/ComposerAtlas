@@ -14,10 +14,6 @@ namespace ComposerAtlas.App;
 
 public sealed partial class MainWindow
 {
-    private const int OpusSourceIndex = 0;
-    private const int RetrologueSourceIndex = 1;
-    private const int NativePresetSourceIndex = 2;
-
     private async void SaveNativePresetClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
     {
         if (SelectedTrack is not { NativeSource: { } instrument } track)
@@ -29,12 +25,8 @@ public sealed partial class MainWindow
             return;
 
         var reference = viewModel.SaveNativePreset(name.Text, track);
-        vendor = null;
         SearchBox.Text = "";
-        if (CatalogSource.SelectedIndex != NativePresetSourceIndex)
-            CatalogSource.SelectedIndex = NativePresetSourceIndex;
-        else
-            Browse();
+        SelectSource(NativePresetSourceIndex, null);
         ExpandGroupOf(reference);
         if (Patches.Items.OfType<StoredPatch>().FirstOrDefault(patch => patch.Reference == reference) is { } saved)
         {
@@ -42,5 +34,28 @@ public sealed partial class MainWindow
             Patches.ScrollIntoView(saved);
         }
         Status.Text = Format("NativePresetSaved", name.Text.Trim());
+    });
+
+    private bool SavedPresetsSelected => Patches.SelectedItems.OfType<StoredPatch>().Any()
+        && Patches.SelectedItems.OfType<StoredPatch>().All(patch => PickerEntry.FromPatch(patch, pluginVendors).Kind == PickerKind.SavedPreset);
+
+    private void RemoveNativePresetsClicked(object sender, RoutedEventArgs args) => RemoveNativePresets();
+
+    private async void RemoveNativePresets() => await WithFileOperation(async () =>
+    {
+        if (!SavedPresetsSelected)
+            return;
+        var presets = SelectedCatalogPatches();
+        var references = presets.Select(preset => preset.Reference).ToArray();
+        var names = string.Join(", ", presets.Select(preset => Format("QuotedName", preset.Name)));
+        var bindings = viewModel.CountPresetBindings(references);
+        var message = Format("NativePresetRemoveConfirm", names) + (bindings == 0 ? "" : $" {Format("NativePresetRemoveBindings", bindings)}");
+        var dialog = ProductionDialog(Text("RemoveNativePresetTitle"),
+            new ScrollViewer { Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }, MaxHeight = 300 }, Text("RemovePresetAction"));
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+        viewModel.DeleteNativePresets(references);
+        Browse();
+        Status.Text = Format("NativePresetRemoved", names);
     });
 }

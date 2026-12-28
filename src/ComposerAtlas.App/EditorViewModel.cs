@@ -69,6 +69,18 @@ internal sealed partial class EditorViewModel
         return store.SaveNativePreset(name, track);
     }
 
+    public int CountPresetBindings(IEnumerable<PatchReference> presets)
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        return presets.Sum(store.CountBindings);
+    }
+
+    public void DeleteNativePresets(IEnumerable<PatchReference> presets)
+    {
+        using var store = new OpusCatalogStore(databasePath);
+        store.DeleteNativePresets(presets);
+    }
+
     public StoredPatch[] BrowseNucleus(string query, bool refresh)
     {
         using var store = new OpusCatalogStore(databasePath);

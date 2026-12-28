@@ -222,6 +222,14 @@ internal static class CubaseArchiveTests
             fresh.AddSavedVst3Preset(bound);
             Check(fresh.Current.Tracks.Last().NativeSource == imported.NativeSource && !CubaseSetupPackage.IsNeeded(fresh.Current),
                 "A bound Nucleus preset must enter the direct XML path with its native state after reopening the catalog.");
+            using (var store = new OpusCatalogStore(database))
+            {
+                var presets = store.SearchNativePresets("").Select(preset => preset.Reference).ToArray();
+                Check(presets.Sum(store.CountBindings) == 2, "The instruments that use a preset must be counted.");
+                store.DeleteNativePresets(presets);
+                Check(store.SearchNativePresets("").Length == 0 && store.CatalogBindings().Count == 0,
+                    "Removing a preset must release the instruments bound to it.");
+            }
         }
         finally
         {
@@ -363,6 +371,9 @@ internal static class CubaseArchiveTests
                     "Each catalog placement must have its own instrument instance.");
                 Check(fresh.Undo() && fresh.Current.Tracks.Count == 1 && fresh.Current.Tracks[0].Name == "My saved sound",
                     "Undo must remove only the last placement.");
+                store.DeleteNativePresets([reference]);
+                Check(store.SearchNativePresets("saved Native Test") is [var kept] && kept.Reference != reference
+                    && fresh.Current.Tracks.Count == 1, "Removing a preset must keep other presets and the tracks made from it.");
             }
             fresh.AppendTracks(opus);
             CubaseArchiveExporter.Export(fresh.Current, OpusCatalogTests.Libraries(libraryRoot), output);

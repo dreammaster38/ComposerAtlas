@@ -31,12 +31,6 @@
   <data name="Windows audio playback could not be primed." xml:space="preserve"><value>Die Windows-Audiowiedergabe konnte nicht vorbereitet werden.</value></data>
   <data name="Windows audio playback failed." xml:space="preserve"><value>Die Windows-Audiowiedergabe ist fehlgeschlagen.</value></data>
   <data name="Windows audio playback could not start." xml:space="preserve"><value>Die Windows-Audiowiedergabe konnte nicht gestartet werden.</value></data>
-  <data name="Plugin Atlas scanner or VST3 module was not found." xml:space="preserve"><value>Der Plugin-Atlas-Scanner oder das VST3-Modul wurde nicht gefunden.</value></data>
-  <data name="Plugin Atlas did not start." xml:space="preserve"><value>Plugin Atlas ist nicht gestartet.</value></data>
-  <data name="Plugin Atlas scan timed out." xml:space="preserve"><value>Der Plugin-Atlas-Scan hat zu lange gedauert.</value></data>
-  <data name="Plugin Atlas could not scan the VST3 module." xml:space="preserve"><value>Plugin Atlas konnte das VST3-Modul nicht scannen.</value></data>
-  <data name="Unexpected Plugin Atlas report." xml:space="preserve"><value>Unerwarteter Plugin-Atlas-Bericht.</value></data>
-  <data name="Plugin Atlas did not find the expected instrument class." xml:space="preserve"><value>Plugin Atlas hat die erwartete Instrumentklasse nicht gefunden.</value></data>
   <data name="VST3 preview process could not start." xml:space="preserve"><value>Der Prozess für die VST3-Vorschau konnte nicht gestartet werden.</value></data>
   <data name="VST3 preview timed out." xml:space="preserve"><value>Die VST3-Vorschau hat nicht rechtzeitig geantwortet.</value></data>
   <data name="The VST3 host or instrument module was not found." xml:space="preserve"><value>Der VST3-Host oder das Instrumentmodul wurde nicht gefunden.</value></data>

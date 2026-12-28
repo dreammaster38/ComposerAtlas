@@ -23,23 +23,7 @@ public sealed partial class MainWindow
 {
     private void SetPreviewLabels()
     {
-        SetItems(CatalogSource, ["EastWest · Opus", "Steinberg · Retrologue", Text("NativePresetSource"),
-            "Audio Imperia · Nucleus", Text("AllInstruments"), "Plugin Atlas · VST3"]);
-        CatalogSource.SelectedIndex = Math.Max(CatalogSource.SelectedIndex, 0);
-        AutomationProperties.SetName(CatalogSource, Text("Library"));
         PreviewButton.Content = Text("Preview");
-    }
-
-    private async void CatalogSourceChanged(object sender, SelectionChangedEventArgs args)
-    {
-        if (!ready)
-            return;
-        FavoritesBox.IsEnabled = CatalogSource.SelectedIndex == 0;
-        UpdateReferenceButton();
-        PreviewButton.Visibility = CatalogSource.SelectedIndex == NucleusSourceIndex ? Visibility.Collapsed : Visibility.Visible;
-        vendor = null;
-        Browse();
-        await ScanCatalogSourceAsync(refresh: false);
     }
 
     private async void PreviewClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>

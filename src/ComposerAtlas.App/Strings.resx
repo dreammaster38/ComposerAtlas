@@ -224,6 +224,13 @@
   <data name="NativePresetSource" xml:space="preserve"><value>Saved VST3 presets</value></data>
   <data name="SaveNativePreset" xml:space="preserve"><value>Save VST3 preset to catalog…</value></data>
   <data name="NativePresetSaved" xml:space="preserve"><value>Saved “{0}” to the catalog.</value></data>
+  <data name="QuotedName" xml:space="preserve"><value>“{0}”</value></data>
+  <data name="RemoveNativePreset" xml:space="preserve"><value>Remove preset…</value></data>
+  <data name="RemoveNativePresetTitle" xml:space="preserve"><value>Remove saved preset</value></data>
+  <data name="RemovePresetAction" xml:space="preserve"><value>Remove</value></data>
+  <data name="NativePresetRemoveConfirm" xml:space="preserve"><value>This deletes {0} from the catalog and cannot be undone. Templates that already use it do not change.</value></data>
+  <data name="NativePresetRemoveBindings" xml:space="preserve"><value>Assigned catalog instruments that lose this Cubase state: {0}.</value></data>
+  <data name="NativePresetRemoved" xml:space="preserve"><value>{0} removed from the catalog.</value></data>
   <data name="CheckExport" xml:space="preserve"><value>Check export…</value></data>
   <data name="ExportReviewClose" xml:space="preserve"><value>Close</value></data>
   <data name="ExportReviewCount" xml:space="preserve"><value>{0} of {1} tracks ready for export.</value></data>
@@ -255,9 +262,6 @@
   <data name="AtlasCubaseSetup" xml:space="preserve"><value>Loaded on export</value></data>
   <data name="ExportReviewAtlasSetupRequired" xml:space="preserve"><value>The instrument could not be loaded automatically. The ZIP package includes instructions to add this track in Cubase.</value></data>
   <data name="AddSelectedPatches" xml:space="preserve"><value>Add {0} tracks</value></data>
-  <data name="PluginAtlasScanning" xml:space="preserve"><value>Plugin Atlas is checking the instrument…</value></data>
-  <data name="PluginAtlasDetected" xml:space="preserve"><value>Plugin Atlas · {0} {1}</value></data>
-  <data name="PluginAtlasLocal" xml:space="preserve"><value>Local catalog · Plugin Atlas could not confirm the plug-in.</value></data>
   <data name="ExportReviewMissingKontaktPlugin" xml:space="preserve"><value>Kontakt 8 was not found in the VST3 folder.</value></data>
   <data name="ExportReviewMissingNucleusLibrary" xml:space="preserve"><value>The Nucleus instrument folder was not found.</value></data>
   <data name="AllInstruments" xml:space="preserve"><value>All instruments</value></data>
@@ -369,4 +373,10 @@
   <data name="AllLibraries" xml:space="preserve"><value>All libraries</value></data>
   <data name="OpusScanning" xml:space="preserve"><value>Searching for EastWest libraries…</value></data>
   <data name="ExportReviewOpusSetupRequired" xml:space="preserve"><value>Opus could not load this patch automatically. The ZIP package includes instructions to add this track in Cubase. {0}</value></data>
+  <data name="SaveSearchNamed" xml:space="preserve"><value>Keep “{0}” in the list</value></data>
+  <data name="CustomSearch" xml:space="preserve"><value>Custom search</value></data>
+  <data name="RemoveSearchNamed" xml:space="preserve"><value>Remove “{0}” (Shift+Delete)</value></data>
+  <data name="SourceHint" xml:space="preserve"><value>Type a search</value></data>
+  <data name="SearchSaved" xml:space="preserve"><value>“{0}” is now in the list of the patch library.</value></data>
+  <data name="SearchRemoved" xml:space="preserve"><value>“{0}” was removed from the list.</value></data>
 </root>

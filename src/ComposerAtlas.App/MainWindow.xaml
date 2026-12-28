@@ -128,9 +128,32 @@
                             </Grid.RowDefinitions>
                             <StackPanel Spacing="4">
                                 <TextBlock x:Name="LibraryHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
-                                <ComboBox x:Name="CatalogSource" HorizontalAlignment="Stretch" SelectionChanged="CatalogSourceChanged" />
-                                <ComboBox x:Name="VendorFilter" HorizontalAlignment="Stretch" SelectionChanged="VendorFilterChanged" Visibility="Collapsed" />
-                                <TextBlock x:Name="CatalogScanStatus" TextWrapping="Wrap" Visibility="Collapsed" />
+                                <AutoSuggestBox x:Name="SourceBox" TextMemberPath="Text" MaxSuggestionListHeight="420"
+                                                TextChanged="SourceTextChanged" QuerySubmitted="SourceSubmitted" LostFocus="SourceLostFocus" Loaded="SourceLoaded"
+                                                PreviewKeyDown="SourceKeyDown">
+                                    <AutoSuggestBox.QueryIcon>
+                                        <FontIcon Glyph="&#xE70D;" FontSize="12" />
+                                    </AutoSuggestBox.QueryIcon>
+                                    <AutoSuggestBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnSpacing="10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <FontIcon Glyph="{Binding Glyph}" FontSize="14" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                <Button Grid.Column="2" Click="RemoveSuggestionClicked" Visibility="{Binding RemoveVisibility}" Padding="6"
+                                                        Background="Transparent" BorderThickness="0" AllowFocusOnInteraction="False" IsTabStop="False"
+                                                        AutomationProperties.Name="{Binding RemoveLabel}" ToolTipService.ToolTip="{Binding RemoveLabel}">
+                                                    <FontIcon Glyph="&#xE711;" FontSize="11" />
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </AutoSuggestBox.ItemTemplate>
+                                </AutoSuggestBox>
+                                <ComboBox x:Name="VendorFilter" HorizontalAlignment="Stretch" SelectionChanged="VendorFilterChanged" />
                             </StackPanel>
                             <TextBox x:Name="SearchBox" Grid.Row="1" TextChanged="SearchChanged" />
                             <Grid Grid.Row="2" ColumnSpacing="8">
@@ -147,7 +170,7 @@
                                     <local:PatchTemplateSelector>
                                         <local:PatchTemplateSelector.Patch>
                                             <DataTemplate>
-                                                <StackPanel Padding="12,6,0,6" Spacing="2">
+                                                <StackPanel Padding="40,6,0,6" Spacing="2">
                                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding Description}" FontSize="11"
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
@@ -156,7 +179,7 @@
                                         </local:PatchTemplateSelector.Patch>
                                         <local:PatchTemplateSelector.Group>
                                             <DataTemplate>
-                                                <Grid ColumnSpacing="8" Padding="0,8" Background="Transparent">
+                                                <Grid ColumnSpacing="8" Padding="{Binding Indent}" Background="Transparent">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
@@ -181,7 +204,8 @@
                                     <Button x:Name="AddButton" Click="AddClicked" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="False" />
                                     <Button x:Name="PreviewButton" Click="PreviewClicked" HorizontalAlignment="Stretch" IsEnabled="False" />
                                 </StackPanel>
-                                <Button x:Name="BindNucleusButton" Click="BindNucleusClicked" Visibility="Collapsed" IsEnabled="False" />
+                                <Button x:Name="BindNucleusButton" Click="BindNucleusClicked" HorizontalAlignment="Stretch" IsEnabled="False" />
+                                <Button x:Name="RemovePresetButton" Click="RemoveNativePresetsClicked" HorizontalAlignment="Stretch" Visibility="Collapsed" />
                             </StackPanel>
                         </Grid>
                     </Border>
