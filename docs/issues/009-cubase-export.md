@@ -177,7 +177,7 @@ Cubase Pro 15 zeigte beide Opus-Spuren aus dem [Farbtestarchiv](../../opus-edito
 | Expression Maps weiterer Hersteller | Offen |
 | Übrige 22 der 25 Hallprogramme laden in Cubase | Offen |
 | Übrige Plug-ins, Nucleus-Patches und Retrologue-Presets in Cubase | Offen |
-| Von der App exportierte Patches der weiteren EastWest-Bibliotheken in Cubase | Offen, im Hilfsprozess [geprüft](../research/opus.md#weitere-eastwest-bibliotheken) |
+| Von der App exportierte Patches der weiteren EastWest-Bibliotheken in Cubase | Sieben Bibliotheken [belegt](../research/opus.md#weitere-eastwest-bibliotheken), darunter Stormdrum 3, Ra und Silk. Übrige offen |
 | Schnellauswahl und Export ohne Plugin-Atlas-Bericht | Offen |
 | Import in ein Projekt mit vorhandenen Gruppen und Hallkanälen | Offen |
 | Ursache des hängenden Hilfsprozesses ist geklärt | Für Opus geklärt und behoben, für Kontakt offen |

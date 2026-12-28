@@ -70,9 +70,11 @@ Geprüft am 27. und 28.12.2026 mit Opus 1.6.7.
 | --- | --- |
 | Dateifund | 24 Bibliotheken mit 5.912 Patches in etwa 2 Sekunden. Hollywood Orchestrator und Hollywood Fantasy Orchestrator enthalten nur `.opb`-Performances und fehlen. |
 | Laden und Pegel im Hilfsprozess | Aus allen 24 Bibliotheken gab mindestens ein Patch Pegel. Gespielt wurden die Noten 24 bis 96 in Viererschritten. Dafür diente eine Testkopie des Hilfsprozesses mit Ladezeit. |
-| Stille Patches | `Timpani Flt Rolls`, `Solo Cello Sus NV NV VB`, `Solo Violin Sus NV VB VB` und `Chuck the Snake`. Andere Patches derselben Bibliotheken klangen. Die Ursache ist offen. |
+| Stille Patches | `Timpani Flt Rolls`, `Solo Cello Sus NV NV VB`, `Solo Violin Sus NV VB VB` und `Chuck the Snake`. Andere Patches derselben Bibliotheken klangen. In Cubase spielen alle vier, es lag also an der Messung. |
 | Export aus der Schnellauswahl | 13 Shaker-Patches aus Stormdrum 3 als 13 Spuren. |
-| Cubase | Der Anwender hat eine in Cubase vorbereitete Spur mit `Remo 22in Ocean Drum` importiert, wieder exportiert und ihre Wiedergabe bestätigt. Von der App geladene `.ewi`-Patches und die weiteren Bibliotheken sind in Cubase ungeprüft. |
+| Cubase | Der Anwender hat eine in Cubase vorbereitete Spur mit `Remo 22in Ocean Drum` importiert, wieder exportiert und ihre Wiedergabe bestätigt. |
+| Cubase mit Hollywood Solo Cello | Zwei Screenshots des Anwenders vom 28.12.2026 zeigen `Solo Cello Sus NV VB VB` und `Solo Cello Sus NV NV VB` geladen, mit Pegel in Opus und auf der Spur. Ausgang ist die Gruppe CA Strings, der Send zum Hall steht auf −14,0 dB. |
+| Cubase mit sechs weiteren Bibliotheken | Am 28.12.2026 standen zehn Spuren in einem Projekt: `Chuck the Snake` (zweimal, Forbidden Planet), `Timpani Flt Rolls` (Hollywood Orchestral Percussion), `Solo Violin Sus NV VB VB` (Hollywood Solo Violin), drei Dizi-Patches (Ra), `Dizi Lrg Perf MOD start` (Silk), `Daf Turkey` und `Dead The Beast FX Rolls` (Stormdrum 3). Laut Anwender haben alle gespielt, der Mixer zeigt auf jeder Spur einen Spitzenpegel. Die letzten sechs sind `.ewi`-Patches. |
 
 Ältere `.ewi`-Patches übernimmt Opus per Drag and drop. Ein Patch dauert etwa 8 Sekunden. Opus speichert danach keinen Patchpfad im Zustand, der Adapter ergänzt ihn.
 
