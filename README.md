@@ -8,7 +8,7 @@ Its companion app, [Plugin Atlas](https://github.com/dreammaster38/PluginAtlas),
 
 **[Download the latest release](https://github.com/dreammaster38/ComposerAtlas/releases/latest)**
 
-![Template editor with the patch library, eight string tracks, the properties of the selected track and the limits of Cubase Elements](docs/images/editor.png)
+![Template editor with the patch library grouped by vendor, library and folder, eight string tracks, the properties of the selected track and the limits of Cubase Elements](docs/images/editor.png)
 
 ## Contents
 
@@ -32,7 +32,7 @@ Composer Atlas runs on 64-bit Windows (x64), version 10 1809 or later. To use an
 
 The setup does not need administrator rights and installs to `%LocalAppData%\ComposerAtlasApp`. It is not code-signed, so Windows SmartScreen may show a warning when you start it.
 
-**Updates:** At startup, the app looks for a newer release on GitHub and downloads it in the background. This also works in the portable version. You can then restart right away from the bar at the top. Otherwise, the update is installed the next time you open the app.
+**Updates:** At startup, the app looks for a newer release on GitHub and downloads it in the background. This also works in the portable version. You can then restart right away from the bar at the top. Otherwise, the update is installed the next time you open the app. After an update, a window shows what is new once.
 
 **Your data:** The catalog and settings are stored in `%LocalAppData%\ComposerAtlas`. They are kept when you uninstall the app.
 
@@ -106,8 +106,11 @@ The instruments and sound libraries themselves are not included.
 ### Template editor
 
 - Shows the patch library, the tracks and the properties of the selected track side by side.
-- Finds patches by search text, vendor, EastWest library or favorites, and keeps your searches in the list of the patch library.
+- Lists patches by vendor, library and folder.
+- Finds patches by search text, vendor, library or favorites.
+- Keeps your own searches in the source box at the top of the patch library. Type a search and press **Enter** to keep it. The **×** next to a search removes it.
 - Adds tracks by button, double-click, **Enter** or drag and drop.
+- Saves the sound of an imported track as your own VST3 preset. **Remove preset…** deletes presets you no longer need.
 - Edits track name, MIDI channel, color, role and export setting.
 - Marks values as inherited, individual or locked, so later changes do not overwrite your own decisions.
 - Supports undo and redo, and saves templates as `.ctemplate` files.
@@ -171,7 +174,9 @@ The app is available in English and German, with a light or dark theme or the Wi
 | **Ctrl+Enter** | Create the Cubase file in Quick pick |
 | **Ctrl+F** | Go to the search box in Quick pick |
 | **Enter** | Add the selected patch |
-| **Del** | Remove the selected tracks |
+| **Left** / **Right** | Close / open a group in the patch library |
+| **Shift+Del** | Remove the search shown in the source box |
+| **Del** | Remove the selected tracks, or the selected presets in the patch library |
 | **Ctrl+O** / **Ctrl+S** | Open / save a template |
 | **Ctrl+Z** / **Ctrl+Y** | Undo / redo |
 
@@ -184,7 +189,7 @@ The app is available in English and German, with a light or dark theme or the Wi
 3. Find the instruments in **Quick pick** or in the patch library under **Plugin Atlas · VST3**. The effects appear under **Routing → Insert effects…**.
 4. Run the analysis in Plugin Atlas again after you install or remove plug-ins.
 
-**Do you need both apps?** No. Composer Atlas works without Plugin Atlas for Hollywood Strings, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments and your insert effects. The effect list requires a version of Plugin Atlas that includes effects in its analysis.
+**Do you need both apps?** No. Composer Atlas works without Plugin Atlas for the EastWest libraries, Nucleus, Retrologue and your own presets. You only need Plugin Atlas to list your other VST3 instruments and your insert effects. The effect list requires a version of Plugin Atlas that includes effects in its analysis.
 
 ## Limitations
 
@@ -254,6 +259,8 @@ dotnet run --project tests/ComposerAtlas.Core.Tests
 This needs the release builds of `ComposerAtlas.Preview` and the Plugin Atlas scanner. [Velopack](https://velopack.io) creates `dist/setup/ComposerAtlasApp-win-Setup.exe`, which includes both programs.
 
 ### Publish a release
+
+First add the changes to [CHANGELOG.md](CHANGELOG.md) under the new version number. The app shows this section once after the update. It shows nothing if the section is missing.
 
 A version tag starts the [release workflow](.github/workflows/release.yml). It builds and tests the app, then publishes a release with the setup and a portable ZIP file. The Plugin Atlas scanner is built from the current `main` branch of the [PluginAtlas repository](https://github.com/dreammaster38/PluginAtlas). Starting the workflow manually under **Actions** only stores a test setup as an artifact.
 
