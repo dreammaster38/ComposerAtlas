@@ -312,6 +312,9 @@
   <data name="ErrorDiskFull" xml:space="preserve"><value>There is not enough space on the disk.</value></data>
   <data name="ErrorFormat" xml:space="preserve"><value>The file is damaged or has an unexpected format.</value></data>
   <data name="ErrorCatalog" xml:space="preserve"><value>The local catalog could not be read or written.</value></data>
+  <data name="About" xml:space="preserve"><value>About Composer Atlas</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AboutDescription" xml:space="preserve"><value>Build reusable Cubase templates with instruments and patches from different vendors.</value></data>
   <data name="License" xml:space="preserve"><value>License</value></data>
   <data name="ThirdPartyLicenses" xml:space="preserve"><value>Third-party licenses</value></data>
   <data name="SourceCode" xml:space="preserve"><value>Source code on GitHub</value></data>

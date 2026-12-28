@@ -77,6 +77,7 @@ public sealed partial class MainWindow : Window
         UndoButton.Content = Text("Undo");
         RedoButton.Content = Text("Redo");
         SettingsMenuItem.Content = Text("Settings");
+        AboutItem.Content = Text("About");
         SetUpdateLabels();
         ToolTipService.SetToolTip(OpenItem, $"{Text("Open")} (Ctrl+O)");
         ToolTipService.SetToolTip(SaveButton, $"{Text("Save")} (Ctrl+S)");
@@ -140,6 +141,7 @@ public sealed partial class MainWindow : Window
             case nameof(ResourceDeferItem): ResourceDeferClicked(sender, routed); break;
             case nameof(ResourceActivateItem): ResourceActivateClicked(sender, routed); break;
             case nameof(SettingsMenuItem): SettingsClicked(sender, routed); break;
+            case nameof(AboutItem): AboutClicked(sender, routed); break;
         }
     }
 

@@ -16,6 +16,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.UI.Text;
 
@@ -205,13 +206,46 @@ public sealed partial class QuickPickDialog : ContentDialog
             return;
         if (row.IsHeader)
         {
+            var container = Results.ContainerFromItem(row) as ListViewItem;
+            var top = container?.TransformToVisual(Results).TransformPoint(default).Y ?? 0;
+            var height = container?.ActualHeight ?? 0;
             expansion[row.Key] = !row.Expanded;
             Render();
             if (rows.FirstOrDefault(item => item.IsHeader && item.Key == row.Key) is { } header)
-                Results.ScrollIntoView(header);
+                ShowGroup(header, top, height);
         }
         else if (!busy)
             Toggle(row);
+    }
+
+    /// <summary>Keeps the header where it was clicked, or moves it up as far as its entries need, at most to the top.</summary>
+    private void ShowGroup(PickerRow header, double top, double rowHeight)
+    {
+        if (header.Expanded)
+            top = Math.Min(top, Results.ActualHeight - (header.Entries.Count + 1) * rowHeight);
+        Results.UpdateLayout();
+        Results.ScrollIntoView(header, ScrollIntoViewAlignment.Leading);
+        Results.UpdateLayout();
+        if (Results.ContainerFromItem(header) is not ListViewItem container)
+            return;
+        // The new rows replaced the focused one.
+        container.Focus(FocusState.Programmatic);
+        if (FindScrollViewer(Results) is { } scroll)
+        {
+            var current = container.TransformToVisual(Results).TransformPoint(default).Y;
+            scroll.ChangeView(null, scroll.VerticalOffset + current - Math.Max(0, top), null, disableAnimation: true);
+        }
+    }
+
+    private static ScrollViewer? FindScrollViewer(DependencyObject parent)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if ((child as ScrollViewer ?? FindScrollViewer(child)) is { } found)
+                return found;
+        }
+        return null;
     }
 
     private void HeaderChecked(object sender, RoutedEventArgs args)

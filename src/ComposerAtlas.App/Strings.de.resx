@@ -312,6 +312,9 @@
   <data name="ErrorDiskFull" xml:space="preserve"><value>Auf dem Datenträger ist nicht genug Speicherplatz frei.</value></data>
   <data name="ErrorFormat" xml:space="preserve"><value>Die Datei ist beschädigt oder hat ein unerwartetes Format.</value></data>
   <data name="ErrorCatalog" xml:space="preserve"><value>Der lokale Katalog konnte nicht gelesen oder geschrieben werden.</value></data>
+  <data name="About" xml:space="preserve"><value>Über Composer Atlas</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AboutDescription" xml:space="preserve"><value>Wiederverwendbare Cubase-Templates mit Instrumenten und Patches verschiedener Hersteller erstellen.</value></data>
   <data name="License" xml:space="preserve"><value>Lizenz</value></data>
   <data name="ThirdPartyLicenses" xml:space="preserve"><value>Lizenzen von Drittanbietern</value></data>
   <data name="SourceCode" xml:space="preserve"><value>Quellcode auf GitHub</value></data>
