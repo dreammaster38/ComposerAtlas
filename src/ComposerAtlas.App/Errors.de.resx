@@ -82,9 +82,13 @@
   <data name="This track has no imported VST3 preset." xml:space="preserve"><value>Diese Spur hat kein importiertes VST3-Preset.</value></data>
   <data name="The selected catalog instrument and Cubase track must use the same VST3 class." xml:space="preserve"><value>Das gewählte Kataloginstrument und die Cubase-Spur müssen dieselbe VST3-Klasse verwenden.</value></data>
   <data name="The selected saved VST3 preset is missing." xml:space="preserve"><value>Das gewählte gespeicherte VST3-Preset fehlt.</value></data>
-  <data name="Invalid relative Nucleus patch path." xml:space="preserve"><value>Ungültiger relativer Nucleus-Patchpfad.</value></data>
-  <data name="The Nucleus instrument library was not found." xml:space="preserve"><value>Die Nucleus-Instrumentenbibliothek wurde nicht gefunden.</value></data>
-  <data name="The Nucleus patch file was not found." xml:space="preserve"><value>Die Nucleus-Patch-Datei wurde nicht gefunden.</value></data>
+  <data name="Invalid relative Kontakt patch path." xml:space="preserve"><value>Ungültiger relativer Kontakt-Patchpfad.</value></data>
+  <data name="The Kontakt library was not found: {0}" xml:space="preserve"><value>Die Kontakt-Bibliothek wurde nicht gefunden: {0}</value></data>
+  <data name="Invalid relative Spitfire preset path." xml:space="preserve"><value>Ungültiger relativer Spitfire-Presetpfad.</value></data>
+  <data name="The Spitfire library was not found: {0}" xml:space="preserve"><value>Die Spitfire-Bibliothek wurde nicht gefunden: {0}</value></data>
+  <data name="The Spitfire preset file was not found." xml:space="preserve"><value>Die Spitfire-Presetdatei wurde nicht gefunden.</value></data>
+  <data name="The NKS preset is invalid." xml:space="preserve"><value>Das NKS-Preset ist ungültig.</value></data>
+  <data name="The Kontakt patch file was not found." xml:space="preserve"><value>Die Kontakt-Patch-Datei wurde nicht gefunden.</value></data>
   <data name="Expected a Plugin Atlas scanner report with protocolVersion 1." xml:space="preserve"><value>Es wurde ein Plugin-Atlas-Scannerbericht mit protocolVersion 1 erwartet.</value></data>
   <data name="Plugin Atlas scanner error: {0}" xml:space="preserve"><value>Fehler des Plugin-Atlas-Scanners: {0}</value></data>
   <data name="The Plugin Atlas report does not identify an installed Opus VST3 module." xml:space="preserve"><value>Der Plugin-Atlas-Bericht enthält kein installiertes Opus-VST3-Modul.</value></data>

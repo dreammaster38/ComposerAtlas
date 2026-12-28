@@ -17,7 +17,7 @@ public static class CubaseSetupPackage
         ProductionProfiles.ForExport(template) is var exported && exported.Tracks.Any(track => NeedsSetup(exported, track));
 
     public static void Export(Template template, IReadOnlyDictionary<LibraryReference, string>? opusLibraries, string destination, CubaseTrackPalette palette, bool german,
-        string? nucleusLibraryRoot = null)
+        IReadOnlyDictionary<LibraryReference, string>? kontaktLibraries = null)
     {
         var exported = ProductionProfiles.ForExport(template);
         var path = Path.GetFullPath(destination);
@@ -34,8 +34,8 @@ public static class CubaseSetupPackage
             {
                 if (archiveTracks.Length > 0)
                     zip.CreateEntryFromFile(archivePath, "Tracks.xml");
-                var scripts = NucleusSetup.Write(zip, exported, nucleusLibraryRoot
-                    ?? (exported.Tracks.Any(NucleusCatalog.NeedsKontaktSetup) ? NucleusCatalog.FindLibrary() : null));
+                var scripts = KontaktSetup.Write(zip, exported, kontaktLibraries
+                    ?? (exported.Tracks.Any(KontaktCatalog.NeedsKontaktSetup) ? KontaktCatalog.InstrumentRoots() : null));
                 var presets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var track in exported.Tracks.Where(ManualRetrologue))
                 {
@@ -92,8 +92,8 @@ public static class CubaseSetupPackage
                 "Import Tracks.xml via File → Import → Track Archive… Select all tracks and Channel and Inspector Settings."));
         if (scripts.Count != 0)
             writer.WriteLine(Local(
-                "Pro Nucleus-Lua-Datei eine leere Kontakt-8-Instanz anlegen. In Kontakt Developer Options aktivieren und F11 → Run Lua script wählen. Die Datei lädt die unten genannten Patches auf den angegebenen Kanälen. Pro Patch eine MIDI-Spur mit diesem Kanal auf die zugehörige Kontakt-Instanz routen.",
-                "Add an empty Kontakt 8 instance per Nucleus Lua file. Enable Developer Options in Kontakt and choose F11 → Run Lua script. The file loads the patches below on their listed channels. Route one MIDI track per patch to its Kontakt instance and channel."));
+                "Pro Lua-Datei eine leere Kontakt-8-Instanz anlegen. In Kontakt Developer Options aktivieren und F11 → Run Lua script wählen. Die Datei lädt die unten genannten Patches auf den angegebenen Kanälen. Pro Patch eine MIDI-Spur mit diesem Kanal auf die zugehörige Kontakt-Instanz routen.",
+                "Add an empty Kontakt 8 instance per Lua file. Enable Developer Options in Kontakt and choose F11 → Run Lua script. The file loads the patches below on their listed channels. Route one MIDI track per patch to its Kontakt instance and channel."));
         // Tracks.xml already sets up routing and maps for the tracks that it contains.
         var byHand = tracks.Where(MissingInstruments.IsMissing).ToArray();
         foreach (var group in byHand.Select(TrackRouting.GroupName).OfType<string>().Distinct(StringComparer.Ordinal))
@@ -128,6 +128,15 @@ public static class CubaseSetupPackage
                 writer.WriteLine(Local(
                     $"   Instrumentenspur mit {track.Patch.RelativePath.ReplaceLineEndings(" ")} anlegen und MIDI-Kanal {track.MidiChannel} einstellen.",
                     $"   Add an instrument track with {track.Patch.RelativePath.ReplaceLineEndings(" ")} and set MIDI channel {track.MidiChannel}."));
+            if (SpitfireCatalog.NeedsSetup(track))
+            {
+                var plugin = SpitfireCatalog.FindPlugin(track.Patch)!.Name;
+                // The track can have another name than its preset.
+                var preset = Path.GetFileNameWithoutExtension(track.Patch.RelativePath).ReplaceLineEndings(" ");
+                writer.WriteLine(Local(
+                    $"   Instrumentenspur mit {plugin} anlegen, MIDI-Kanal {track.MidiChannel} einstellen und das Preset {preset} laden.",
+                    $"   Add an instrument track with {plugin}, set MIDI channel {track.MidiChannel} and load the preset {preset}."));
+            }
             if (OpusCatalog.IsPlayPatch(track.Patch) && track.NativeSource is null)
                 writer.WriteLine(Local(
                     $"   Instrumentenspur mit Opus anlegen, MIDI-Kanal {track.MidiChannel} einstellen und den Patch {track.Patch.RelativePath.ReplaceLineEndings(" ")} laden.",

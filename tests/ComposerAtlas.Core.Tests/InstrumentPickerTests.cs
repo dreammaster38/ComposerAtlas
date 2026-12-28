@@ -51,8 +51,8 @@ internal static class InstrumentPickerTests
             Entry("Zebra", PickerKind.Plugin, "Acme", "Zebra", "Zebra"), Entry("Alpha", PickerKind.Plugin, "acme", "Alpha", "Alpha"),
             Entry("Legato", PickerKind.Opus, "EastWest", "Strings", "1st Violins/Long/Legato.oib"),
             Entry("Spiccato", PickerKind.Opus, "EastWest", "Strings", "1st Violins/Short/Spiccato.oib", available: false),
-            Entry("Horn", PickerKind.Nucleus, "Audio Imperia", "Nucleus", "Brass/Horn.nki"),
-            Entry("Tuba", PickerKind.Nucleus, "Audio Imperia", "Nucleus", "Brass/Tuba.nki", bound: true)
+            Entry("Horn", PickerKind.Kontakt, "Audio Imperia", "Nucleus", "Brass/Horn.nki"),
+            Entry("Tuba", PickerKind.Kontakt, "Audio Imperia", "Nucleus", "Brass/Tuba.nki", bound: true)
         ];
         Check(InstrumentPicker.Filter(entries, "violins LEG").Single().Patch.Name == "Legato"
             && InstrumentPicker.Filter(entries, "nucleus").Length == 2, "All terms must match name, vendor, library or folder.");
@@ -106,12 +106,12 @@ internal static class InstrumentPickerTests
         string VendorOf(LibraryReference library, string? plugin = null) =>
             InstrumentPicker.VendorOf(new("X", new(library, "X"), false, false, null, NativePluginName: plugin), vendors);
         Check(VendorOf(new("plugin-atlas", ClassId)) == "Acme" && VendorOf(OpusCatalog.Library) == "EastWest"
-            && VendorOf(new("plugin-atlas", OpusCatalog.OpusClassId)) == "EastWest" && VendorOf(NucleusCatalog.Library) == "Audio Imperia"
+            && VendorOf(new("plugin-atlas", OpusCatalog.OpusClassId)) == "EastWest" && VendorOf(KontaktCatalog.Nucleus) == "Audio Imperia"
             && VendorOf(RetrologueCatalog.Library) == "Steinberg Media Technologies", "Plug-ins and their patches must share one vendor.");
         PickerEntry Entry(LibraryReference library, string path) =>
             PickerEntry.FromPatch(new("X", new(library, path), false, false, null), vendors);
         Check(Entry(OpusCatalog.Library, "1st Violins/Long/X.oib") is { Kind: PickerKind.Opus, Folder: "1st Violins/Long" }
-            && Entry(NucleusCatalog.Library, "01 Multi/01 Solo/X.nki") is { Kind: PickerKind.Nucleus, Folder: "01 Multi/01 Solo" }
+            && Entry(KontaktCatalog.Nucleus, "01 Multi/01 Solo/X.nki") is { Kind: PickerKind.Kontakt, Folder: "01 Multi/01 Solo" }
             && Entry(RetrologueCatalog.Library, "X").Kind == PickerKind.Retrologue
             && Entry(new("plugin-atlas", ClassId), "X").Kind == PickerKind.Plugin
             && Entry(new("vst3", ClassId), "X").Kind == PickerKind.SavedPreset, "The library determines the kind and folder.");
@@ -124,7 +124,7 @@ internal static class InstrumentPickerTests
         var database = Path.Combine(Path.GetTempPath(), $"composer-atlas-{Guid.NewGuid():N}.sqlite3");
         try
         {
-            var patch = new PatchReference(NucleusCatalog.Library, "Choir/Ä.nki");
+            var patch = new PatchReference(KontaktCatalog.Nucleus, "Choir/Ä.nki");
             using (var store = new OpusCatalogStore(database))
             {
                 store.SavePatchState(patch, "1", source with { ArchiveEntry = "old" });

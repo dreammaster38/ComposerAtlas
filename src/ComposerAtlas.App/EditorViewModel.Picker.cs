@@ -32,6 +32,8 @@ internal sealed partial class EditorViewModel
 
     private PickerEntry[] ReadPicker()
     {
+        kontakt ??= KontaktCatalog.Open();
+        spitfire ??= SpitfireCatalog.Read();
         var plugins = Available(() => PluginAtlasInventory.Read());
         var vendors = InstrumentPicker.PluginVendors(plugins);
         var hasRetrologue = vendors.ContainsKey(RetrologueCatalog.ClassId);
@@ -40,7 +42,7 @@ internal sealed partial class EditorViewModel
             .Concat(Available(() => RetrologueCatalog.Search(""))
                 .Where(patch => !hasRetrologue || patch.Reference.RelativePath != RetrologueCatalog.DefaultPreset))
             .Concat(Available(() => BrowseNativePresets("")))
-            .Concat(Available(() => BrowseNucleus("", false)))
+            .Concat(Available(() => BrowseLibraries("")))
             .Select(patch => PickerEntry.FromPatch(patch, vendors)).ToArray();
     }
 
@@ -65,7 +67,7 @@ internal sealed partial class EditorViewModel
         var failed = new List<string>();
         var folders = new Dictionary<string, string?>(StringComparer.Ordinal);
         var emptyKontakt = 0;
-        var kontaktChannel = Editor.Current.Tracks.Count(NucleusCatalog.NeedsKontaktSetup);
+        var kontaktChannel = Editor.Current.Tracks.Count(KontaktCatalog.NeedsKontaktSetup);
         foreach (var (entry, preset) in entries.Zip(prepared))
         {
             string id;
@@ -73,7 +75,7 @@ internal sealed partial class EditorViewModel
                 id = addition.AddInstrumentTrack(new(entry.Patch.Name, entry.Patch.Reference));
             else if (preset is not null)
                 id = addition.AddSavedVst3Preset(preset);
-            else if (entry.Kind == PickerKind.Nucleus && !direct)
+            else if (entry.Kind == PickerKind.Kontakt && !direct)
                 id = addition.AddInstrumentTrack(new(entry.Patch.Name, entry.Patch.Reference), kontaktChannel++ % 16 + 1);
             else
             {
@@ -101,7 +103,7 @@ internal sealed partial class EditorViewModel
             if (entry.Kind == PickerKind.SavedPreset)
                 return await loader.ReadNativePresetAsync(patch.Reference);
             try { return await loader.LoadAsync(patch.Name, patch.Reference); }
-            catch (Exception error) when (entry.Kind == PickerKind.Nucleus && InstrumentStateLoader.IsExpected(error))
+            catch (Exception error) when (entry.Kind == PickerKind.Kontakt && InstrumentStateLoader.IsExpected(error))
             {
                 emptyPatches[patch.Reference] = true;
                 return direct ? await loader.EmptyKontaktAsync(patch.Name, patch.Reference) : null;

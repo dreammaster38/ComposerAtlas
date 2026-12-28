@@ -14,6 +14,8 @@
     <ApplicationIcon>Assets\ComposerAtlas.ico</ApplicationIcon>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Builds from the source folder. build-setup.ps1 sets the version of a release. -->
+    <Version>0.0.0-dev</Version>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
@@ -22,6 +24,7 @@
     <EmbeddedResource Include="../../THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" LogicalName="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../CHANGELOG.md" Link="CHANGELOG.md" LogicalName="CHANGELOG.md" />
     <Content Include="Assets\ComposerAtlas.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\ComposerAtlas.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../native/build/$(Configuration)/ComposerAtlas.Preview.exe"
              Link="ComposerAtlas.Preview.exe" CopyToOutputDirectory="PreserveNewest"
              Condition="Exists('../../native/build/$(Configuration)/ComposerAtlas.Preview.exe')" />

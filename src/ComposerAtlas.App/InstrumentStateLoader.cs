@@ -9,6 +9,7 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using ComposerAtlas.Core;
+using ComposerAtlas.Core.Export;
 
 namespace ComposerAtlas.App;
 
@@ -25,13 +26,13 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         inventory.ToDictionary(plugin => plugin.ClassId, StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, PluginAtlasInstrument> effects =
         effectInventory.ToDictionary(plugin => plugin.ClassId, StringComparer.OrdinalIgnoreCase);
-    private readonly string? nucleusLibrary = NucleusCatalog.FindLibrary();
+    private readonly Lazy<Dictionary<LibraryReference, string>> kontaktLibraries = new(() => KontaktCatalog.InstrumentRoots());
     private readonly SemaphoreSlim slots = new(ParallelCaptures);
     private readonly SemaphoreSlim storeAccess = new(1);
     private readonly ConcurrentDictionary<string, Lazy<Task<NativeInstrumentSource>>> captures = new(StringComparer.OrdinalIgnoreCase);
 
-    private PluginAtlasInstrument Kontakt => plugins.GetValueOrDefault(NucleusCatalog.KontaktClassId)
-        ?? new(NucleusCatalog.KontaktClassId, "Kontakt 8", "Native Instruments", "", NucleusCatalog.KontaktModule);
+    private PluginAtlasInstrument Kontakt => plugins.GetValueOrDefault(KontaktCatalog.KontaktClassId)
+        ?? new(KontaktCatalog.KontaktClassId, "Kontakt 8", "Native Instruments", "", KontaktCatalog.KontaktModule);
 
     private PluginAtlasInstrument Opus => plugins.GetValueOrDefault(OpusCatalog.OpusClassId)
         ?? new(OpusCatalog.OpusClassId, "Opus", "East West", "", OpusCatalog.FindInstallation()?.ModulePath
@@ -73,8 +74,16 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         // A Cubase state assigned by the user takes precedence.
         if (await WithStore(store => store.ReadCatalogBinding(new(name, patch, false, false, null))) is { } assigned)
             return assigned;
-        if (patch.Library == NucleusCatalog.Library)
-            return new(name, patch, 1, await LoadedPatchAsync(Kontakt, patch, NucleusCatalog.ResolvePatch(nucleusLibrary, patch.RelativePath)));
+        if (KontaktCatalog.IsPatch(patch))
+            return new(name, patch, 1, await LoadedPatchAsync(Kontakt, patch, KontaktCatalog.ResolvePatch(kontaktLibraries.Value, patch)));
+        if (SpitfireCatalog.FindPlugin(patch) is { } spitfire)
+        {
+            var preset = SpitfireCatalog.ResolvePatch(SpitfireCatalog.PresetRoots(), patch);
+            var installed = plugins.GetValueOrDefault(spitfire.ClassId)
+                ?? new(spitfire.ClassId, spitfire.Name, SpitfireCatalog.Vendor, "", spitfire.ModulePath);
+            return new(name, patch, 1, await LoadedPatchAsync(installed, patch, preset, () => Vst3StateCapture.CaptureStateAsync(
+                installed.ModulePath, installed.ClassId, SpitfireCatalog.ReadState(preset, spitfire), cancellation)));
+        }
         if (OpusCatalog.IsPlayPatch(patch))
             return new(name, patch, 1, await LoadedPatchAsync(Opus, patch,
                 OpusCatalog.ResolvePatch(await WithStore(store => store.InstrumentRoots()), patch)));
@@ -119,14 +128,15 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         return source;
     }
 
-    private async Task<NativeInstrumentSource> LoadedPatchAsync(PluginAtlasInstrument plugin, PatchReference patch, string path)
+    private async Task<NativeInstrumentSource> LoadedPatchAsync(PluginAtlasInstrument plugin, PatchReference patch, string path,
+        Func<Task<CapturedVst3State>>? capture = null)
     {
         var file = new FileInfo(path);
         var stamp = string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"{plugin.Version}|{file.Length}|{file.LastWriteTimeUtc.Ticks}");
         if (await WithStore(store => store.ReadPatchState(patch, stamp)) is { } stored)
             return stored;
-        var captured = await Vst3StateCapture.CapturePatchAsync(plugin.ModulePath, plugin.ClassId, file.FullName, cancellation);
+        var captured = await (capture?.Invoke() ?? Vst3StateCapture.CapturePatchAsync(plugin.ModulePath, plugin.ClassId, file.FullName, cancellation));
         if (OpusCatalog.IsPatch(patch))
             captured = captured.WithOpusPatch(patch);
         var source = captured.CreateInstrument(plugin.Name, plugin.ClassId);

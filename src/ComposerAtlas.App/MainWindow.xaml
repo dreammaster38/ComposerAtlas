@@ -26,6 +26,9 @@
                         CompactModeThresholdWidth="0" ExpandedModeThresholdWidth="1100"
                         IsSettingsVisible="False" IsBackButtonVisible="Collapsed" ItemInvoked="MenuItemInvoked">
             <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="EditorItem" IsSelected="True">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE70F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Name="QuickPickItem" SelectsOnInvoked="False">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE710;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
@@ -81,265 +84,299 @@
                 <NavigationViewItem x:Name="SettingsMenuItem" SelectsOnInvoked="False">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem x:Name="AboutItem">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.FooterMenuItems>
-            <Grid Padding="20" RowSpacing="14">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <StackPanel Spacing="14">
-                    <InfoBar x:Name="UpdateBar" IsOpen="True" Visibility="Collapsed">
-                        <InfoBar.ActionButton>
-                            <Button x:Name="UpdateButton" Click="UpdateClicked" />
-                        </InfoBar.ActionButton>
-                    </InfoBar>
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="DocumentTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                            <ComboBox x:Name="EditionBox" MinWidth="165" SelectionChanged="EditionChanged" />
-                            <Button x:Name="UndoButton" Click="UndoClicked" IsEnabled="False" />
-                            <Button x:Name="RedoButton" Click="RedoClicked" IsEnabled="False" />
-                            <Button x:Name="ImportButton" Click="ImportClicked" />
-                            <Button x:Name="ExportButton" Click="ExportClicked" IsEnabled="False" />
-                            <Button x:Name="SaveButton" Click="SaveClicked" Style="{StaticResource AccentButtonStyle}" />
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-
-                <Grid Grid.Row="1" ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1*" />
-                        <ColumnDefinition Width="1.25*" />
-                        <ColumnDefinition Width="1*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource CardBorder}">
-                        <Grid Padding="14" RowSpacing="9">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Name="LibraryHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
-                                <AutoSuggestBox x:Name="SourceBox" TextMemberPath="Text" MaxSuggestionListHeight="420"
-                                                TextChanged="SourceTextChanged" QuerySubmitted="SourceSubmitted" LostFocus="SourceLostFocus" Loaded="SourceLoaded"
-                                                PreviewKeyDown="SourceKeyDown">
-                                    <AutoSuggestBox.QueryIcon>
-                                        <FontIcon Glyph="&#xE70D;" FontSize="12" />
-                                    </AutoSuggestBox.QueryIcon>
-                                    <AutoSuggestBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid ColumnSpacing="10">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <FontIcon Glyph="{Binding Glyph}" FontSize="14" />
-                                                <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                <Button Grid.Column="2" Click="RemoveSuggestionClicked" Visibility="{Binding RemoveVisibility}" Padding="6"
-                                                        Background="Transparent" BorderThickness="0" AllowFocusOnInteraction="False" IsTabStop="False"
-                                                        AutomationProperties.Name="{Binding RemoveLabel}" ToolTipService.ToolTip="{Binding RemoveLabel}">
-                                                    <FontIcon Glyph="&#xE711;" FontSize="11" />
-                                                </Button>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </AutoSuggestBox.ItemTemplate>
-                                </AutoSuggestBox>
-                                <ComboBox x:Name="VendorFilter" HorizontalAlignment="Stretch" SelectionChanged="VendorFilterChanged" />
-                            </StackPanel>
-                            <TextBox x:Name="SearchBox" Grid.Row="1" TextChanged="SearchChanged" />
-                            <Grid Grid.Row="2" ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <CheckBox x:Name="FavoritesBox" Checked="FiltersChanged" Unchecked="FiltersChanged" />
-                                <Button x:Name="RefreshButton" Grid.Column="1" Click="RefreshClicked" />
-                            </Grid>
-                            <ListView x:Name="Patches" Grid.Row="3" SelectionMode="Extended" SelectionChanged="PatchSelected" PreviewKeyDown="PatchKeyDown"
-                                      CanDragItems="True" DragItemsStarting="PatchDragStarting" DoubleTapped="PatchDoubleTapped" Tapped="PatchTapped">
-                                <ListView.ItemTemplateSelector>
-                                    <local:PatchTemplateSelector>
-                                        <local:PatchTemplateSelector.Patch>
-                                            <DataTemplate>
-                                                <StackPanel Padding="40,6,0,6" Spacing="2">
-                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Description}" FontSize="11"
-                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </local:PatchTemplateSelector.Patch>
-                                        <local:PatchTemplateSelector.Group>
-                                            <DataTemplate>
-                                                <Grid ColumnSpacing="8" Padding="{Binding Indent}" Background="Transparent">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Title}" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Count}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                    <FontIcon Grid.Column="2" FontSize="11" Glyph="{Binding Chevron}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </local:PatchTemplateSelector.Group>
-                                    </local:PatchTemplateSelector>
-                                </ListView.ItemTemplateSelector>
-                                <ListView.ItemContainerStyle>
-                                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
-                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                    </Style>
-                                </ListView.ItemContainerStyle>
-                            </ListView>
-                            <StackPanel Grid.Row="4" Spacing="6">
-                                <StackPanel Spacing="6">
-                                    <Button x:Name="AddButton" Click="AddClicked" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="False" />
-                                    <Button x:Name="PreviewButton" Click="PreviewClicked" HorizontalAlignment="Stretch" IsEnabled="False" />
-                                </StackPanel>
-                                <Button x:Name="BindNucleusButton" Click="BindNucleusClicked" HorizontalAlignment="Stretch" IsEnabled="False" />
-                                <Button x:Name="RemovePresetButton" Click="RemoveNativePresetsClicked" HorizontalAlignment="Stretch" Visibility="Collapsed" />
+            <Grid>
+                <Grid x:Name="EditorPage" Padding="20" RowSpacing="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="14">
+                        <InfoBar x:Name="UpdateBar" IsOpen="True" Visibility="Collapsed">
+                            <InfoBar.ActionButton>
+                                <Button x:Name="UpdateButton" Click="UpdateClicked" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="DocumentTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="16" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <ComboBox x:Name="EditionBox" MinWidth="165" SelectionChanged="EditionChanged" />
+                                <Button x:Name="UndoButton" Click="UndoClicked" IsEnabled="False" />
+                                <Button x:Name="RedoButton" Click="RedoClicked" IsEnabled="False" />
+                                <Button x:Name="ImportButton" Click="ImportClicked" />
+                                <Button x:Name="ExportButton" Click="ExportClicked" IsEnabled="False" />
+                                <Button x:Name="SaveButton" Click="SaveClicked" Style="{StaticResource AccentButtonStyle}" />
                             </StackPanel>
                         </Grid>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource CardBorder}">
-                        <Grid Padding="14" RowSpacing="9">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock x:Name="TracksHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
-                            <Grid Grid.Row="1" AllowDrop="True" DragOver="TrackDragOver" Drop="TrackDrop">
-                                <TextBlock x:Name="EmptyTracks" TextWrapping="Wrap" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <ListView x:Name="Tracks" SelectionMode="Extended" SelectionChanged="TrackSelected">
-                                    <ListView.Resources>
-                                        <local:TrackColorConverter x:Key="TrackColor" />
-                                        <!-- The track color takes the place of the selection mark. -->
-                                        <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
-                                    </ListView.Resources>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="1.25*" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource CardBorder}">
+                            <Grid Padding="14" RowSpacing="9">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Spacing="4">
+                                    <TextBlock x:Name="LibraryHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                    <AutoSuggestBox x:Name="SourceBox" TextMemberPath="Text" MaxSuggestionListHeight="420"
+                                                    TextChanged="SourceTextChanged" QuerySubmitted="SourceSubmitted" LostFocus="SourceLostFocus" Loaded="SourceLoaded"
+                                                    PreviewKeyDown="SourceKeyDown">
+                                        <AutoSuggestBox.QueryIcon>
+                                            <FontIcon Glyph="&#xE70D;" FontSize="12" />
+                                        </AutoSuggestBox.QueryIcon>
+                                        <AutoSuggestBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnSpacing="10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon Glyph="{Binding Glyph}" FontSize="14" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="2" Click="RemoveSuggestionClicked" Visibility="{Binding RemoveVisibility}" Padding="6"
+                                                            Background="Transparent" BorderThickness="0" AllowFocusOnInteraction="False" IsTabStop="False"
+                                                            AutomationProperties.Name="{Binding RemoveLabel}" ToolTipService.ToolTip="{Binding RemoveLabel}">
+                                                        <FontIcon Glyph="&#xE711;" FontSize="11" />
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </AutoSuggestBox.ItemTemplate>
+                                    </AutoSuggestBox>
+                                    <ComboBox x:Name="VendorFilter" HorizontalAlignment="Stretch" SelectionChanged="VendorFilterChanged" />
+                                </StackPanel>
+                                <TextBox x:Name="SearchBox" Grid.Row="1" TextChanged="SearchChanged" />
+                                <Grid Grid.Row="2" ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox x:Name="FavoritesBox" Checked="FiltersChanged" Unchecked="FiltersChanged" />
+                                    <Button x:Name="RefreshButton" Grid.Column="1" Click="RefreshClicked" />
+                                </Grid>
+                                <ListView x:Name="Patches" Grid.Row="3" SelectionMode="Extended" SelectionChanged="PatchSelected" PreviewKeyDown="PatchKeyDown"
+                                          CanDragItems="True" DragItemsStarting="PatchDragStarting" DoubleTapped="PatchDoubleTapped" Tapped="PatchTapped">
+                                    <ListView.ItemTemplateSelector>
+                                        <local:PatchTemplateSelector>
+                                            <local:PatchTemplateSelector.Patch>
+                                                <DataTemplate>
+                                                    <StackPanel Padding="40,6,0,6" Spacing="2">
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Description}" FontSize="11"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </local:PatchTemplateSelector.Patch>
+                                            <local:PatchTemplateSelector.Group>
+                                                <DataTemplate>
+                                                    <Grid ColumnSpacing="8" Padding="{Binding Indent}" Background="Transparent">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Title}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Count}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <FontIcon Grid.Column="2" FontSize="11" Glyph="{Binding Chevron}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </local:PatchTemplateSelector.Group>
+                                        </local:PatchTemplateSelector>
+                                    </ListView.ItemTemplateSelector>
                                     <ListView.ItemContainerStyle>
                                         <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                            <Setter Property="VerticalContentAlignment" Value="Stretch" />
-                                            <Setter Property="Padding" Value="4,0,12,0" />
                                         </Style>
                                     </ListView.ItemContainerStyle>
-                                    <ListView.KeyboardAccelerators>
-                                        <KeyboardAccelerator Key="Delete" Invoked="RemoveShortcut" />
-                                    </ListView.KeyboardAccelerators>
-                                    <ListView.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid ColumnSpacing="10">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border Width="5" CornerRadius="2" Margin="0,4" Background="{Binding Color.Value, Converter={StaticResource TrackColor}}" />
-                                                <FontIcon Grid.Column="1" Glyph="&#xE8D6;" FontSize="15" VerticalAlignment="Center" />
-                                                <StackPanel Grid.Column="2" Spacing="2" Padding="0,7">
-                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding PatchDescription}" FontSize="11"
-                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ListView.ItemTemplate>
                                 </ListView>
-                            </Grid>
-                            <Button x:Name="RemoveButton" Grid.Row="2" Click="RemoveClicked" IsEnabled="False" />
-                        </Grid>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource CardBorder}">
-                        <Grid Padding="14" RowSpacing="10">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock x:Name="PropertiesHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                              <StackPanel Spacing="10">
-                                <TextBlock x:Name="EmptyProperties" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <StackPanel x:Name="Fields" Spacing="12" Visibility="Collapsed">
-                                    <TextBox x:Name="NameBox" />
-                                    <NumberBox x:Name="MidiBox" Minimum="1" Maximum="16" SmallChange="1" SpinButtonPlacementMode="Inline" />
-                                    <Grid ColumnSpacing="6">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="ColorBox" MaxLength="7" TextChanged="ColorTextChanged" />
-                                        <Button x:Name="ColorPickerButton" Grid.Column="1" VerticalAlignment="Bottom">
-                                            <Grid ColumnSpacing="5">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border x:Name="ColorSwatch" Width="15" Height="15" CornerRadius="3" />
-                                                <TextBlock x:Name="PaletteLabel" Grid.Column="1" />
-                                            </Grid>
-                                            <Button.Flyout>
-                                                <Flyout Opened="ColorFlyoutOpened">
-                                                    <ColorPicker x:Name="TrackColorPicker" IsAlphaEnabled="False"
-                                                                 IsHexInputVisible="True" ColorChanged="PickerColorChanged" />
-                                                </Flyout>
-                                            </Button.Flyout>
-                                        </Button>
-                                    </Grid>
-                                    <ComboBox x:Name="ColorModeBox" HorizontalAlignment="Stretch" />
-                                    <Button x:Name="UnlockButton" Click="UnlockClicked" Visibility="Collapsed" />
+                                <StackPanel Grid.Row="4" Spacing="6">
                                     <StackPanel Spacing="6">
-                                        <ComboBox x:Name="ProductionRoleBox" HorizontalAlignment="Stretch"
-                                                  SelectionChanged="ProductionFieldsChanged" />
-                                        <ComboBox x:Name="ProductionInclusionModeBox" HorizontalAlignment="Stretch"
-                                                  SelectionChanged="ProductionFieldsChanged" />
-                                        <CheckBox x:Name="ProductionInclusionBox" />
-                                        <Button x:Name="UnlockInclusionButton" Click="UnlockInclusionClicked" Visibility="Collapsed" />
+                                        <Button x:Name="AddButton" Click="AddClicked" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" IsEnabled="False" />
+                                        <Button x:Name="PreviewButton" Click="PreviewClicked" HorizontalAlignment="Stretch" IsEnabled="False" />
                                     </StackPanel>
-                                    <StackPanel Spacing="4">
-                                        <TextBlock x:Name="InstrumentLabel" FontWeight="SemiBold" />
-                                        <TextBlock x:Name="PatchPath" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <Button x:Name="SaveNativePresetButton" Click="SaveNativePresetClicked" Visibility="Collapsed" />
-                                        <TextBlock x:Name="LoadSummary" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="RoutingSummary" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="InsertSummary" TextWrapping="Wrap" />
-                                        <TextBlock x:Name="MapSummary" TextWrapping="Wrap" />
-                                    </StackPanel>
+                                    <Button x:Name="BindNucleusButton" Click="BindNucleusClicked" HorizontalAlignment="Stretch" IsEnabled="False" />
+                                    <Button x:Name="RemovePresetButton" Click="RemoveNativePresetsClicked" HorizontalAlignment="Stretch" Visibility="Collapsed" />
                                 </StackPanel>
-                              </StackPanel>
-                            </ScrollViewer>
-                            <Button x:Name="ApplyButton" Grid.Row="2" Click="ApplyClicked" Style="{StaticResource AccentButtonStyle}"
-                                    HorizontalAlignment="Stretch" Visibility="Collapsed" />
-                        </Grid>
-                    </Border>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                            <Grid Padding="14" RowSpacing="9">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TracksHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <Grid Grid.Row="1" AllowDrop="True" DragOver="TrackDragOver" Drop="TrackDrop">
+                                    <TextBlock x:Name="EmptyTracks" TextWrapping="Wrap" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <ListView x:Name="Tracks" SelectionMode="Extended" SelectionChanged="TrackSelected">
+                                        <ListView.Resources>
+                                            <local:TrackColorConverter x:Key="TrackColor" />
+                                            <!-- The track color takes the place of the selection mark. -->
+                                            <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+                                        </ListView.Resources>
+                                        <ListView.ItemContainerStyle>
+                                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                                                <Setter Property="Padding" Value="4,0,12,0" />
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
+                                        <ListView.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="Delete" Invoked="RemoveShortcut" />
+                                        </ListView.KeyboardAccelerators>
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnSpacing="10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="5" CornerRadius="2" Margin="0,4" Background="{Binding Color.Value, Converter={StaticResource TrackColor}}" />
+                                                    <FontIcon Grid.Column="1" Glyph="&#xE8D6;" FontSize="15" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="2" Spacing="2" Padding="0,7">
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding PatchDescription}" FontSize="11"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </Grid>
+                                <Button x:Name="RemoveButton" Grid.Row="2" Click="RemoveClicked" IsEnabled="False" />
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                            <Grid Padding="14" RowSpacing="10">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="PropertiesHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                  <StackPanel Spacing="10">
+                                    <TextBlock x:Name="EmptyProperties" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <StackPanel x:Name="Fields" Spacing="12" Visibility="Collapsed">
+                                        <TextBox x:Name="NameBox" />
+                                        <NumberBox x:Name="MidiBox" Minimum="1" Maximum="16" SmallChange="1" SpinButtonPlacementMode="Inline" />
+                                        <Grid ColumnSpacing="6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="ColorBox" MaxLength="7" TextChanged="ColorTextChanged" />
+                                            <Button x:Name="ColorPickerButton" Grid.Column="1" VerticalAlignment="Bottom">
+                                                <Grid ColumnSpacing="5">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border x:Name="ColorSwatch" Width="15" Height="15" CornerRadius="3" />
+                                                    <TextBlock x:Name="PaletteLabel" Grid.Column="1" />
+                                                </Grid>
+                                                <Button.Flyout>
+                                                    <Flyout Opened="ColorFlyoutOpened">
+                                                        <ColorPicker x:Name="TrackColorPicker" IsAlphaEnabled="False"
+                                                                     IsHexInputVisible="True" ColorChanged="PickerColorChanged" />
+                                                    </Flyout>
+                                                </Button.Flyout>
+                                            </Button>
+                                        </Grid>
+                                        <ComboBox x:Name="ColorModeBox" HorizontalAlignment="Stretch" />
+                                        <Button x:Name="UnlockButton" Click="UnlockClicked" Visibility="Collapsed" />
+                                        <StackPanel Spacing="6">
+                                            <ComboBox x:Name="ProductionRoleBox" HorizontalAlignment="Stretch"
+                                                      SelectionChanged="ProductionFieldsChanged" />
+                                            <ComboBox x:Name="ProductionInclusionModeBox" HorizontalAlignment="Stretch"
+                                                      SelectionChanged="ProductionFieldsChanged" />
+                                            <CheckBox x:Name="ProductionInclusionBox" />
+                                            <Button x:Name="UnlockInclusionButton" Click="UnlockInclusionClicked" Visibility="Collapsed" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="4">
+                                            <TextBlock x:Name="InstrumentLabel" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="PatchPath" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <Button x:Name="SaveNativePresetButton" Click="SaveNativePresetClicked" Visibility="Collapsed" />
+                                            <TextBlock x:Name="LoadSummary" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="RoutingSummary" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="InsertSummary" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="MapSummary" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                  </StackPanel>
+                                </ScrollViewer>
+                                <Button x:Name="ApplyButton" Grid.Row="2" Click="ApplyClicked" Style="{StaticResource AccentButtonStyle}"
+                                        HorizontalAlignment="Stretch" Visibility="Collapsed" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <Grid Grid.Row="2" ColumnSpacing="18">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="Counts" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="ResourceSummary" AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                        <TextBlock x:Name="Status" Grid.Column="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="EditionSummary" Grid.Row="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                    </Grid>
                 </Grid>
-                <Grid Grid.Row="2" ColumnSpacing="18">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock x:Name="Counts" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="ResourceSummary" AutomationProperties.LiveSetting="Polite" />
+                <ScrollViewer x:Name="AboutPage" Visibility="Collapsed">
+                    <ScrollViewer.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Escape" Invoked="AboutEscape" />
+                    </ScrollViewer.KeyboardAccelerators>
+                    <StackPanel Padding="24" Spacing="20" MaxWidth="760" HorizontalAlignment="Left">
+                        <TextBlock x:Name="AboutHeading" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <!-- The icon file is no option here, because an image element would show its smallest size. -->
+                            <Image Source="ms-appx:///Assets/ComposerAtlas.png" Width="64" Height="64" AutomationProperties.AccessibilityView="Raw" />
+                            <StackPanel>
+                                <TextBlock Text="Composer Atlas" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                <!-- Selectable, so that it can be copied into a bug report. -->
+                                <TextBlock x:Name="AboutVersionText" IsTextSelectionEnabled="True" />
+                                <TextBlock Text="© 2026 Thomas Guenther" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock x:Name="AboutDescriptionText" TextWrapping="Wrap" />
+                        <StackPanel>
+                            <HyperlinkButton x:Name="ReleaseNotesLink" Padding="0,5,0,6" NavigateUri="https://github.com/dreammaster38/ComposerAtlas/releases" />
+                            <HyperlinkButton x:Name="ReportProblemLink" Padding="0,5,0,6" NavigateUri="https://github.com/dreammaster38/ComposerAtlas/issues" />
+                            <HyperlinkButton x:Name="SourceCodeLink" Padding="0,5,0,6" NavigateUri="https://github.com/dreammaster38/ComposerAtlas" />
+                        </StackPanel>
+                        <TextBlock x:Name="LicenseHeading" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                        <StackPanel>
+                            <HyperlinkButton x:Name="LicenseLink" Padding="0,5,0,6" Content="Mozilla Public License 2.0" Click="LicenseClicked" />
+                            <HyperlinkButton x:Name="ThirdPartyLink" Padding="0,5,0,6" Click="ThirdPartyClicked" />
+                        </StackPanel>
                     </StackPanel>
-                    <TextBlock x:Name="Status" Grid.Column="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock x:Name="EditionSummary" Grid.Row="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
-                               AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
-                </Grid>
+                </ScrollViewer>
             </Grid>
         </NavigationView>
     </Grid>

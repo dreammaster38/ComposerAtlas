@@ -15,7 +15,7 @@ public static class MissingInstruments
     public static InstrumentTrack[] Find(Template template) => ProductionProfiles.ForExport(template).Tracks.Where(IsMissing).ToArray();
 
     internal static bool IsMissing(InstrumentTrack track) => track.NativeSource is null
-        && (track.Patch.Library == RetrologueCatalog.Library || track.Patch.Library == NucleusCatalog.Library
+        && (track.Patch.Library == RetrologueCatalog.Library || KontaktCatalog.IsPatch(track.Patch) || SpitfireCatalog.IsPatch(track.Patch)
             || PluginAtlasInventory.IsDiscovered(track.Patch) || OpusCatalog.IsPlayPatch(track.Patch));
 
     /// <summary>Adds the loaded instruments by track ID. Other settings and tracks without a loaded instrument stay as they are.</summary>
@@ -32,8 +32,8 @@ public static class MissingInstruments
             return track with
             {
                 InstanceId = instance.Id, NativeSource = preset.Instrument,
-                // The channel of a Nucleus track belongs to the shared Kontakt setup. The loaded patch has its own.
-                MidiChannel = track.Patch.Library == NucleusCatalog.Library ? preset.MidiChannel : track.MidiChannel
+                // The channel of a Kontakt track belongs to the shared Kontakt setup. The loaded patch has its own.
+                MidiChannel = KontaktCatalog.IsPatch(track.Patch) ? preset.MidiChannel : track.MidiChannel
             };
         }).ToArray();
         var used = tracks.Select(track => track.InstanceId).ToHashSet(StringComparer.Ordinal);

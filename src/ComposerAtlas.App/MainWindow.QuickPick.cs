@@ -28,6 +28,7 @@ public sealed partial class MainWindow
         if (fileOperation || FocusManager.GetFocusedElement(Shell.XamlRoot) is TextBox or PasswordBox or RichEditBox)
             return;
         args.Handled = true;
+        ShowPage(about: false);
         await ShowQuickPickAsync();
     }
 

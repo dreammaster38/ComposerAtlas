@@ -517,10 +517,18 @@ void run(const wchar_t* modulePath, const wchar_t* classId, std::wstring_view mo
         trace("Processing a silent block");
         process();
         if (operation == L"--check-level") {
-            notes.press(60, 88);
             float peak = 0;
             int invalid = 0;
-            for (int block = 0; block < sampleRate / blockSize; ++block) {
+            // Some instruments load their samples in the background, have a low range or follow the transport.
+            // The note is therefore repeated in real time and in several octaves while the transport runs.
+            context.state |= ProcessContext::kPlaying | ProcessContext::kProjectTimeMusicValid;
+            const auto noteBlocks = static_cast<int>(sampleRate / blockSize);
+            for (int block = 0; block < 40 * noteBlocks && (block < noteBlocks || peak == 0 && !invalid); ++block) {
+                if (block % noteBlocks == 0)
+                    notes.press(60 - 12 * (block / noteBlocks % 3), 88);
+                if (block >= noteBlocks)
+                    Sleep(static_cast<DWORD>(1000 * blockSize / sampleRate));
+                context.projectTimeMusic = context.projectTimeSamples / context.sampleRate * context.tempo / 60;
                 process();
                 for (const auto* channel : samples)
                     for (int index = 0; index < blockSize; ++index) {

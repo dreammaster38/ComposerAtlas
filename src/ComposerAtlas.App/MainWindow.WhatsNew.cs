@@ -23,8 +23,7 @@ public sealed partial class MainWindow
     private async Task ShowWhatsNewAsync(bool firstStart)
     {
         var current = typeof(MainWindow).Assembly.GetName().Version!;
-        using var reader = new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream("CHANGELOG.md")!);
-        var notes = ReleaseNotes.Since(ReleaseNotes.Read(await reader.ReadToEndAsync()),
+        var notes = ReleaseNotes.Since(ReleaseNotes.Read(ReadDocument("CHANGELOG.md")),
             Version.TryParse(Preference.Load(VersionPreference), out var last) ? last : null, current);
         if (notes.Length == 0)
             return;

@@ -12,7 +12,7 @@ public enum CubaseExportIssueKind
 {
     InvalidInstance, SharedInstance, InvalidMidiChannel, UnsupportedPatch, MissingOpusLibrary, MissingPatch,
     InvalidPatchPath, InvalidExpressionMap, MissingOpusPlugin, MissingRetrologuePlugin, MissingKontaktPlugin,
-    MissingNucleusLibrary, NucleusSetupRequired, AtlasSetupRequired, OpusSetupRequired, UnverifiedVst3, MissingArticulations,
+    MissingKontaktLibrary, KontaktSetupRequired, AtlasSetupRequired, OpusSetupRequired, UnverifiedVst3, MissingArticulations,
     MissingEffect, UnverifiedEffect,
     // These only concern Cubase Artist and Elements.
     InstrumentNotLoaded, ExpressionMapOmitted, MidiChannelOmitted, ReverbReplaced,
@@ -24,7 +24,7 @@ public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind K
     public bool BlocksExport => Kind is not (CubaseExportIssueKind.MissingOpusPlugin
         or CubaseExportIssueKind.MissingRetrologuePlugin or CubaseExportIssueKind.MissingKontaktPlugin or CubaseExportIssueKind.UnverifiedVst3
         or CubaseExportIssueKind.MissingArticulations or CubaseExportIssueKind.MissingEffect or CubaseExportIssueKind.UnverifiedEffect
-        or CubaseExportIssueKind.NucleusSetupRequired or CubaseExportIssueKind.AtlasSetupRequired
+        or CubaseExportIssueKind.KontaktSetupRequired or CubaseExportIssueKind.AtlasSetupRequired
         or CubaseExportIssueKind.OpusSetupRequired
         or CubaseExportIssueKind.ExpressionMapOmitted or CubaseExportIssueKind.MidiChannelOmitted
         or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.TooManyTracks
@@ -51,7 +51,7 @@ public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<Cu
 public static class CubaseExportValidation
 {
     public static CubaseExportReview Review(Template template, IReadOnlyDictionary<LibraryReference, string>? opusLibraries, bool opusInstalled, bool retrologueInstalled,
-        string? nucleusLibraryRoot = null, bool kontaktInstalled = false, IReadOnlySet<string>? atlasClasses = null,
+        IReadOnlyDictionary<LibraryReference, string>? kontaktLibraries = null, bool kontaktInstalled = false, IReadOnlySet<string>? atlasClasses = null,
         IReadOnlySet<string>? effectClasses = null, CubaseExportTarget target = CubaseExportTarget.Pro)
     {
         var dawProject = target != CubaseExportTarget.Pro;
@@ -65,10 +65,11 @@ public static class CubaseExportValidation
             var start = issues.Count;
             var native = track.NativeSource;
             var retrologue = native is null && track.Patch.Library == RetrologueCatalog.Library;
-            var nucleus = NucleusCatalog.NeedsKontaktSetup(track);
+            var kontakt = KontaktCatalog.NeedsKontaktSetup(track);
             var atlas = PluginAtlasInventory.NeedsSetup(track);
-            var pluginId = native?.PluginId ?? (atlas ? PluginAtlasInventory.PluginId(track.Patch)
-                : nucleus ? NucleusCatalog.PluginId : retrologue ? RetrologueCatalog.PluginId : "eastwest.opus");
+            var spitfire = native is null ? SpitfireCatalog.FindPlugin(track.Patch) : null;
+            var pluginId = native?.PluginId ?? (spitfire is not null ? $"vst3:{spitfire.ClassId}" : atlas ? PluginAtlasInventory.PluginId(track.Patch)
+                : kontakt ? KontaktCatalog.PluginId : retrologue ? RetrologueCatalog.PluginId : "eastwest.opus");
             if (instances[track.InstanceId].Count() != 1 || instances[track.InstanceId].Single().PluginId != pluginId)
                 Add(CubaseExportIssueKind.InvalidInstance);
             else if (!retrologue && counts[track.InstanceId].Count() != 1)
@@ -82,7 +83,7 @@ public static class CubaseExportValidation
                     CheckInstallation(opusInstalled, CubaseExportIssueKind.MissingOpusPlugin);
                 else if (native.ClassId.Equals(RetrologueCatalog.ClassId, StringComparison.OrdinalIgnoreCase))
                     CheckInstallation(retrologueInstalled, CubaseExportIssueKind.MissingRetrologuePlugin);
-                else if (native.ClassId.Equals(NucleusCatalog.KontaktClassId, StringComparison.OrdinalIgnoreCase))
+                else if (native.ClassId.Equals(KontaktCatalog.KontaktClassId, StringComparison.OrdinalIgnoreCase))
                     CheckInstallation(kontaktInstalled, CubaseExportIssueKind.MissingKontaktPlugin);
                 else if (atlasClasses?.Contains(native.ClassId) != true)
                     Add(CubaseExportIssueKind.UnverifiedVst3, native.PluginName);
@@ -94,15 +95,22 @@ public static class CubaseExportValidation
                 if (atlasClasses?.Contains(track.Patch.Library.LibraryId) != true)
                     Add(CubaseExportIssueKind.UnverifiedVst3, track.Patch.RelativePath);
             }
-            else if (nucleus)
+            else if (spitfire is not null)
+            {
+                if (!dawProject)
+                    Add(CubaseExportIssueKind.AtlasSetupRequired, track.Patch.RelativePath);
+                if (atlasClasses?.Contains(spitfire.ClassId) != true)
+                    Add(CubaseExportIssueKind.UnverifiedVst3, spitfire.Name);
+            }
+            else if (kontakt)
             {
                 CheckInstallation(kontaktInstalled, CubaseExportIssueKind.MissingKontaktPlugin);
                 if (!dawProject)
-                    Add(CubaseExportIssueKind.NucleusSetupRequired);
-                if (nucleusLibraryRoot is null)
-                    Add(CubaseExportIssueKind.MissingNucleusLibrary);
+                    Add(CubaseExportIssueKind.KontaktSetupRequired);
+                if (kontaktLibraries?.ContainsKey(track.Patch.Library) != true)
+                    Add(CubaseExportIssueKind.MissingKontaktLibrary, track.Patch.Library.LibraryId);
                 else
-                    CheckPatch(() => NucleusCatalog.ResolvePatch(nucleusLibraryRoot, track.Patch.RelativePath));
+                    CheckPatch(() => KontaktCatalog.ResolvePatch(kontaktLibraries, track.Patch));
             }
             else if (retrologue)
             {
