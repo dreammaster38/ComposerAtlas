@@ -2,7 +2,7 @@
 
 **Stand** Umgesetzt, Abnahme offen. Die [Abnahmekriterien](#abnahme) nennen die fehlenden Prüfungen.
 
-Im Template-Editor gibt **Cubase-Export…** alle Spuren des geöffneten Templates in einem XML-Spurarchiv aus. Gib im Dialog einen Dateinamen mit der Endung `.xml` an. Exportiert werden Opus-Patches aus Hollywood Strings Diamond, Nucleus-Patches, Retrologue und weitere VST3-Instrumente. Der Adapter übernimmt Spurnamen, MIDI-Kanäle und den Klang. Bei Opus stammt dieser aus der installierten `.oib`-Datei. Spuren ohne eingestellte Gruppe gehen auf Stereo Out.
+Im Template-Editor gibt **Cubase-Export…** alle Spuren des geöffneten Templates in einem XML-Spurarchiv aus. Gib im Dialog einen Dateinamen mit der Endung `.xml` an. Exportiert werden Opus-Patches aus den installierten EastWest-Bibliotheken, Nucleus-Patches, Retrologue und weitere VST3-Instrumente. Der Adapter übernimmt Spurnamen, MIDI-Kanäle und den Klang. Bei Opus stammt dieser aus der installierten `.oib`-Datei. Ältere `.ewi`-Patches lädt Composer Atlas vorher in Opus. Spuren ohne eingestellte Gruppe gehen auf Stereo Out.
 
 Der Editor bietet neben dem Hex-Feld **Palette** an. Eine Wahl in der Palette oder ein getippter Farbwert stellt die Farbeinstellung von **Geerbt** auf **Individuell** und wird durch **Änderungen übernehmen** zur Spurfarbe und lässt sich rückgängig machen. Eine gesperrte Farbe kann erst nach dem Entsperren geändert werden. Beim Export ordnet Composer Atlas individuelle und gesperrte Farben der nächstliegenden Farbe aus der lokal gespeicherten Cubase-Palette zu. Ist diese Palette nicht verfügbar, verwendet der Editor die Cubase-Standardpalette. Ein Zielprojekt mit eigener Palette kann dieselbe Farbnummer anders anzeigen. Der genaue RGB-Wert, die Farbsperre und eigene Sends bleiben in der `.ctemplate`-Datei.
 
@@ -14,7 +14,7 @@ Der Editor bietet neben dem Hex-Feld **Palette** an. Eine Wahl in der Palette od
 
 Der [Importablauf von Steinberg](https://www.steinberg.help/r/cubase-pro/15.0/en/cubase_nuendo/topics/track_handling/track_handling_importing_tracks_from_track_archive_t.html) gilt für den manuellen Import.
 
-Spuren, die nur ein Plug-in, einen Nucleus-Patch oder Retrologue nennen, lädt Composer Atlas beim Export und bei **Export prüfen…** selbst. Eine zugeordnete Cubase-Spur hat Vorrang, danach folgt der gespeicherte Zustand aus dem Katalog, sonst wird das Instrument im Hintergrund ausgelesen. Alle Spuren stehen dann in einer XML-Datei und müssen in Cubase nicht von Hand angelegt werden. Name, Farbe und MIDI-Kanal bleiben erhalten. Nucleus-Spuren erhalten den Kanal des geladenen Patches. Das geöffnete Template ändert sich dabei nicht. **Abbrechen** beendet das Laden ohne Export.
+Spuren, die nur ein Plug-in, einen Nucleus-Patch, einen EastWest-Patch im Format `.ewi` oder Retrologue nennen, lädt Composer Atlas beim Export und bei **Export prüfen…** selbst. Eine zugeordnete Cubase-Spur hat Vorrang, danach folgt der gespeicherte Zustand aus dem Katalog, sonst wird das Instrument im Hintergrund ausgelesen. Alle Spuren stehen dann in einer XML-Datei und müssen in Cubase nicht von Hand angelegt werden. Name, Farbe und MIDI-Kanal bleiben erhalten. Nucleus-Spuren erhalten den Kanal des geladenen Patches. Das geöffnete Template ändert sich dabei nicht. **Abbrechen** beendet das Laden ohne Export.
 
 Lässt sich ein Instrument nicht laden, nennt die Exportprüfung die Spur. Nur für solche Spuren entsteht ein Setup-Paket mit `Tracks.xml` für die übrigen Spuren und den Schritten in `Cubase-Setup.txt`. Retrologue-Presets liegen dann unter `Presets/`. Templates ohne Opus-Spuren lassen sich ohne installierte Opus-Bibliothek exportieren.
 
@@ -139,7 +139,7 @@ Am 27.12.2026 importierte Cubase Pro 15 zwei in der App erzeugte Archive in leer
 
 Über **XML importieren…** lässt sich ein natives oder von Composer Atlas erzeugtes Spurarchiv auswählen. Der Editor hängt unterstützte Opus-Spuren mit Name, Patch, MIDI-Kanal und aufgelöster Palettenfarbe an das offene Template an. **Rückgängig** entfernt den gesamten Import in einem Schritt. Übersprungene Spuren werden gemeldet.
 
-Erkannt werden einzelne Patches aus Hollywood Strings Diamond und Hollywood Strings 2 pro Opus-Instanz. Der erneute Export ist für Hollywood Strings Diamond verfügbar. Insert-Effekte der Instrumentenspuren werden mit ihren Einstellungen übernommen. Nicht lesbare Effekte meldet die Statuszeile. MIDI-Parts, Automation, Routing, Gruppen- und Effektkanäle und individuelle Einstellungen innerhalb von Opus werden beim Rückimport ausgelassen.
+Erkannt werden einzelne Patches aus Hollywood Strings Diamond und Hollywood Strings 2 pro Opus-Instanz. Opus-Spuren mit Patches anderer Bibliotheken bleiben mit ihrem gespeicherten Zustand erhalten. Insert-Effekte der Instrumentenspuren werden mit ihren Einstellungen übernommen. Nicht lesbare Effekte meldet die Statuszeile. MIDI-Parts, Automation, Routing, Gruppen- und Effektkanäle und individuelle Einstellungen innerhalb von Opus werden beim Rückimport ausgelassen.
 
 ## Exportprüfung
 
@@ -177,6 +177,7 @@ Cubase Pro 15 zeigte beide Opus-Spuren aus dem [Farbtestarchiv](../../opus-edito
 | Expression Maps weiterer Hersteller | Offen |
 | Übrige 22 der 25 Hallprogramme laden in Cubase | Offen |
 | Übrige Plug-ins, Nucleus-Patches und Retrologue-Presets in Cubase | Offen |
+| Von der App exportierte Patches der weiteren EastWest-Bibliotheken in Cubase | Sieben Bibliotheken [belegt](../research/opus.md#weitere-eastwest-bibliotheken), darunter Stormdrum 3, Ra und Silk. Übrige offen |
 | Schnellauswahl und Export ohne Plugin-Atlas-Bericht | Offen |
 | Import in ein Projekt mit vorhandenen Gruppen und Hallkanälen | Offen |
-| Ursache des hängenden Hilfsprozesses ist geklärt | Offen |
+| Ursache des hängenden Hilfsprozesses ist geklärt | Für Opus geklärt und behoben, für Kontakt offen |

@@ -6,7 +6,6 @@
 //
 // See the "License" section in README.md for details.
 
-using System.ComponentModel;
 using System.Text.Json;
 using ComposerAtlas.Core;
 using ComposerAtlas.Core.Export;
@@ -18,26 +17,19 @@ namespace ComposerAtlas.App;
 
 public sealed partial class MainWindow
 {
-    private const int NucleusSourceIndex = 3;
-    private const int AllInstrumentsSourceIndex = 4;
-    private const int PluginAtlasSourceIndex = 5;
-    private readonly Dictionary<int, Task<ScannedInstrument>> catalogScans = [];
-    private int scanRequest;
     private DateTime atlasInventoryRead;
 
-    private StoredPatch[] BrowseAllInstruments(string query, bool refresh)
+    private StoredPatch[] BrowseAllInstruments(string query, bool favoritesOnly, bool refresh)
     {
-        StoredPatch[] opus;
-        try { opus = viewModel.Browse("", favoritesOnly: false, refresh); }
-        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { opus = []; }
+        var vendors = viewModel.PluginVendors();
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        return opus.Select(patch => patch with { CatalogDetail = $"Opus · {patch.Reference.RelativePath}" })
+        return viewModel.Browse("", favoritesOnly: false)
+            .Select(patch => patch with { CatalogDetail = $"Opus · {patch.LibraryName} · {patch.Reference.RelativePath}" })
             .Concat(viewModel.BrowseNucleus("", refresh).Select(NucleusDisplay))
             .Concat(RetrologueCatalog.Search("").Select(patch => patch with { CatalogDetail = $"Steinberg · {patch.Description}" }))
             .Concat(viewModel.BrowseNativePresets(""))
             .Concat(BrowseAtlasForAll())
-            .Where(patch => terms.All(term => patch.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || patch.Description.Contains(term, StringComparison.OrdinalIgnoreCase)))
+            .Where(patch => (!favoritesOnly || patch.Favorite) && InstrumentPicker.Matches(patch, terms, vendors))
             .ToArray();
     }
 
@@ -59,42 +51,13 @@ public sealed partial class MainWindow
 
     private void UpdateReferenceButton()
     {
-        BindNucleusButton.Visibility = CatalogSource.SelectedIndex is NucleusSourceIndex or PluginAtlasSourceIndex or AllInstrumentsSourceIndex
+        var presets = SavedPresetsSelected;
+        RemovePresetButton.Visibility = presets ? Visibility.Visible : Visibility.Collapsed;
+        BindNucleusButton.Visibility = source != NativePresetSourceIndex && !presets
             ? Visibility.Visible : Visibility.Collapsed;
         BindNucleusButton.IsEnabled = BindNucleusButton.Visibility == Visibility.Visible
             && Patches.SelectedItems.Count > 0
             && Patches.SelectedItems.OfType<StoredPatch>().All(patch => OpusCatalogStore.ExpectedClass(patch.Reference) is not null);
-    }
-
-    private async Task ScanCatalogSourceAsync(bool refresh)
-    {
-        var source = CatalogSource.SelectedIndex;
-        var request = ++scanRequest;
-        CatalogScanStatus.Visibility = source is 0 or NucleusSourceIndex ? Visibility.Visible : Visibility.Collapsed;
-        if (CatalogScanStatus.Visibility == Visibility.Collapsed)
-            return;
-
-        CatalogScanStatus.Text = Text("PluginAtlasScanning");
-        try
-        {
-            if (refresh || !catalogScans.TryGetValue(source, out var scan))
-            {
-                var (module, id) = source == NucleusSourceIndex
-                    ? (NucleusCatalog.KontaktModule, NucleusCatalog.KontaktClassId)
-                    : (Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles), "VST3", "Opus.vst3"),
-                        OpusCatalog.OpusClassId);
-                scan = catalogScans[source] = PluginAtlasScanner.ScanAsync(module, id);
-            }
-            var instrument = await scan;
-            if (scanRequest == request)
-                CatalogScanStatus.Text = Format("PluginAtlasDetected", instrument.Name, instrument.Version ?? "");
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException
-            or InvalidDataException or Win32Exception or JsonException)
-        {
-            if (scanRequest == request)
-                CatalogScanStatus.Text = Text("PluginAtlasLocal");
-        }
     }
 
     private async void BindNucleusClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>

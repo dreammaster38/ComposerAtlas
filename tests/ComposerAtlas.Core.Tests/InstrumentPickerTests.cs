@@ -20,7 +20,26 @@ internal static class InstrumentPickerTests
         CheckGrouping();
         CheckVendors();
         CheckCapturedState();
+        CheckSavedSearches();
         Console.WriteLine("PASS: instrument picker search, grouping, folder tracks and direct XML from captured VST3 states.");
+    }
+
+    private static void CheckSavedSearches()
+    {
+        var searches = new SavedSearches(null);
+        Check(searches.Terms.Length == 0 && searches.Add("  ") is null, "An empty search must not be kept.");
+        Check(searches.Add(" Stormdrum   3 ") == "Stormdrum 3" && searches.Add("audio imperia") == "audio imperia"
+            && searches.Add("STORMDRUM 3") == "Stormdrum 3" && searches.Terms.SequenceEqual(["audio imperia", "Stormdrum 3"]),
+            "Kept searches must be sorted and unique without regard to case and spaces.");
+        Check(searches.Contains("stormdrum  3 ") && !searches.Contains("stormdrum"), "A kept search must be found by its whole text only.");
+        Check(new SavedSearches(searches.ToString().Replace("\n", "\r\n")).Terms.SequenceEqual(searches.Terms), "Kept searches must survive a restart.");
+        Check(searches.Remove("Stormdrum 3") && !searches.Remove("Stormdrum 3") && searches.Terms.SequenceEqual(["audio imperia"]),
+            "Removing a search must keep the others.");
+
+        var strings = new StoredPatch("Legato", new(new("eastwest", "strings"), "Violins/Legato.oib"), false, false, true, LibraryName: "Strings");
+        var vendors = new Dictionary<string, string>();
+        Check(InstrumentPicker.Matches(strings, ["EASTWEST", "violins"], vendors) && InstrumentPicker.Matches(strings, [], vendors)
+            && !InstrumentPicker.Matches(strings, ["eastwest", "steinberg"], vendors), "All terms must match name, vendor or description.");
     }
 
     private static void CheckGrouping()
@@ -37,6 +56,17 @@ internal static class InstrumentPickerTests
         ];
         Check(InstrumentPicker.Filter(entries, "violins LEG").Single().Patch.Name == "Legato"
             && InstrumentPicker.Filter(entries, "nucleus").Length == 2, "All terms must match name, vendor, library or folder.");
+        var presets = entries.Append(Entry("Init", PickerKind.Opus, "EastWest", "Strings", "Init.oib"))
+            .Append(Entry("Mine", PickerKind.SavedPreset, "EastWest", "Opus", "id")).ToArray();
+        Check(InstrumentPicker.Tree(presets, "") is [_, _, { Entries: [{ Patch.Name: "Mine" }] }]
+            && InstrumentPicker.Tree(presets, "Zz saved") is [_, _, { Entries.Count: 0, Children: [{ Name: "Zz saved", Count: 1 }, { Name: "Strings" }] }],
+            "Saved presets must form their own group before the libraries.");
+        var tree = InstrumentPicker.Tree(presets.SkipLast(1), "Saved");
+        Check(tree.Select(node => node.Name).SequenceEqual(["Acme", "Audio Imperia", "EastWest"]) && tree[0].Children.Count == 0
+            && tree[0].Entries.Select(entry => entry.Patch.Name).SequenceEqual(["Alpha", "Zebra"]), "Plug-ins must follow directly below their vendor.");
+        Check(tree[1].Children.Single() is { Name: "Nucleus", Count: 2 } nucleus && nucleus.Children.Single() is { Name: "Brass", Key: "/Audio Imperia/Nucleus/Brass" }
+            && tree[2] is { Count: 3, Entries.Count: 0 } && tree[2].Children.Single() is { Name: "Strings", Children.Count: 2 } strings
+            && strings.Entries.Single().Patch.Name == "Init", "Patches must be listed by vendor, library and folder.");
         Check(entries[2].Patch.ToString() == "Legato, 1st Violins/Long/Legato.oib"
             && new InstrumentTrack("1", "Solo", "a", 1, entries[2].Patch.Reference, new("#000000", SettingMode.Inherited)).ToString()
                 == "Solo, 1st Violins/Long/Legato.oib"
@@ -200,7 +230,7 @@ internal static class InstrumentPickerTests
             var reference = new PatchReference(new("plugin-atlas", ClassId), "Synth & Co");
             editor.AddSavedVst3Preset(new("Lead", reference, 1, source));
             editor.AddSavedVst3Preset(new("Bass", reference, 1, source));
-            Check(!CubaseSetupPackage.IsNeeded(editor.Current) && !CubaseSetupPackage.RequiresOpusLibrary(editor.Current),
+            Check(!CubaseSetupPackage.IsNeeded(editor.Current),
                 "Captured instruments must export as plain XML without the Opus library.");
             CubaseArchiveExporter.Export(editor.Current, null, output);
 

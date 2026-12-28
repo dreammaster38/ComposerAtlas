@@ -15,15 +15,9 @@ public static class CubaseArchiveExporter
 {
     private const string ReferenceResource = "ComposerAtlas.Cubase.OpusReference.xml";
 
-    public static void Export(Template template, string? libraryRoot, string destination, CubaseTrackPalette? palette = null)
+    public static void Export(Template template, IReadOnlyDictionary<LibraryReference, string>? opusLibraries, string destination, CubaseTrackPalette? palette = null)
     {
         template = Prepare(template);
-        var requiresLibrary = template.Tracks.Any(track => track.NativeSource is null);
-        var instrumentRoot = requiresLibrary
-            ? Path.GetFullPath(Path.Combine(libraryRoot ?? throw new InvalidDataException("The Opus library is missing."),
-                OpusCatalog.InstrumentFolder)) : "";
-        if (requiresLibrary && !Directory.Exists(instrumentRoot))
-            throw new DirectoryNotFoundException($"Opus instrument folder not found: {instrumentRoot}");
 
         using var referenceStream = typeof(CubaseArchiveExporter).Assembly.GetManifestResourceStream(ReferenceResource)
             ?? throw new InvalidDataException("The Cubase Opus reference archive is missing.");
@@ -47,7 +41,7 @@ public static class CubaseArchiveExporter
             {
                 foreach (var label in entry.Descendants("string").Where(element => (string?)element.Attribute("value") == "Opus 01"))
                     label.SetAttributeValue("value", track.Name);
-                Component(entry).Value = state.InsertPatch(ResolvePatch(instrumentRoot, track.Patch.RelativePath));
+                Component(entry).Value = state.InsertPatch(OpusCatalog.ResolvePatch(opusLibraries, track.Patch));
             }
             palette.Write(entry, track.Color);
 
@@ -90,7 +84,7 @@ public static class CubaseArchiveExporter
         var instances = template.Instances.ToLookup(instance => instance.Id, StringComparer.Ordinal);
         if (template.Tracks.Any(track => instances[track.InstanceId].Count() != 1 || (track.NativeSource is { } source
                 ? instances[track.InstanceId].Single().PluginId != source.PluginId
-                : instances[track.InstanceId].Single().PluginId != "eastwest.opus" || track.Patch.Library != OpusCatalog.Library)))
+                : instances[track.InstanceId].Single().PluginId != "eastwest.opus" || !OpusCatalog.IsPatch(track.Patch))))
             throw new InvalidDataException("Each track must have a matching Opus patch or a native Cubase VST3 reference.");
         if (template.Tracks.Select(track => track.InstanceId).Distinct(StringComparer.Ordinal).Count() != template.Tracks.Count)
             throw new InvalidDataException("The current Cubase export requires a separate plug-in instance per track.");
@@ -107,27 +101,12 @@ public static class CubaseArchiveExporter
             .Elements("obj").Single());
     }
 
-    public static byte[] CreateOpusPreviewState(string libraryRoot, string relativePath)
+    public static byte[] CreateOpusPreviewState(IReadOnlyDictionary<LibraryReference, string>? opusLibraries, PatchReference reference)
     {
         var track = ReferenceTrack();
-        var patch = ResolvePatch(Path.Combine(libraryRoot, OpusCatalog.InstrumentFolder), relativePath);
+        var patch = OpusCatalog.ResolvePatch(opusLibraries, reference);
         var state = new OpusInstrumentState(Component(track).Value).InsertPatch(patch);
         return Convert.FromHexString(string.Concat(state.Where(character => !char.IsWhiteSpace(character))));
-    }
-
-    internal static string ResolvePatch(string root, string relativePath)
-    {
-        if (Path.IsPathRooted(relativePath) || !Path.GetExtension(relativePath).Equals(".oib", StringComparison.OrdinalIgnoreCase)
-            || relativePath.Split('/', '\\').Any(segment => segment is "" or "." or ".."))
-            throw new InvalidDataException($"Invalid relative Opus patch path: {relativePath}");
-
-        var path = Path.GetFullPath(Path.Combine(root, relativePath));
-        var relative = Path.GetRelativePath(root, path);
-        if (Path.IsPathRooted(relative) || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            throw new InvalidDataException($"Opus patch is outside its instrument folder: {relativePath}");
-        if (!File.Exists(path))
-            throw new FileNotFoundException($"Opus patch is missing: {relativePath}", path);
-        return path;
     }
 
     private static XElement Component(XElement track)

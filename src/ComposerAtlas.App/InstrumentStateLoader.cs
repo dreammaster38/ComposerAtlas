@@ -33,6 +33,10 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
     private PluginAtlasInstrument Kontakt => plugins.GetValueOrDefault(NucleusCatalog.KontaktClassId)
         ?? new(NucleusCatalog.KontaktClassId, "Kontakt 8", "Native Instruments", "", NucleusCatalog.KontaktModule);
 
+    private PluginAtlasInstrument Opus => plugins.GetValueOrDefault(OpusCatalog.OpusClassId)
+        ?? new(OpusCatalog.OpusClassId, "Opus", "East West", "", OpusCatalog.FindInstallation()?.ModulePath
+            ?? throw new FileNotFoundException("The VST3 host or instrument module was not found."));
+
     public static bool IsExpected(Exception error) => error is IOException or UnauthorizedAccessException or InvalidOperationException
         or InvalidDataException or Win32Exception or OverflowException;
 
@@ -70,7 +74,10 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         if (await WithStore(store => store.ReadCatalogBinding(new(name, patch, false, false, null))) is { } assigned)
             return assigned;
         if (patch.Library == NucleusCatalog.Library)
-            return new(name, patch, 1, await LoadedPatchAsync(Kontakt, patch));
+            return new(name, patch, 1, await LoadedPatchAsync(Kontakt, patch, NucleusCatalog.ResolvePatch(nucleusLibrary, patch.RelativePath)));
+        if (OpusCatalog.IsPlayPatch(patch))
+            return new(name, patch, 1, await LoadedPatchAsync(Opus, patch,
+                OpusCatalog.ResolvePatch(await WithStore(store => store.InstrumentRoots()), patch)));
         return plugins.TryGetValue(patch.Library.LibraryId, out var plugin) ? new(name, patch, 1, await DefaultStateAsync(plugin)) : null;
     }
 
@@ -112,14 +119,16 @@ internal sealed class InstrumentStateLoader(string databasePath, IReadOnlyList<P
         return source;
     }
 
-    private async Task<NativeInstrumentSource> LoadedPatchAsync(PluginAtlasInstrument plugin, PatchReference patch)
+    private async Task<NativeInstrumentSource> LoadedPatchAsync(PluginAtlasInstrument plugin, PatchReference patch, string path)
     {
-        var file = new FileInfo(NucleusCatalog.ResolvePatch(nucleusLibrary, patch.RelativePath));
+        var file = new FileInfo(path);
         var stamp = string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"{plugin.Version}|{file.Length}|{file.LastWriteTimeUtc.Ticks}");
         if (await WithStore(store => store.ReadPatchState(patch, stamp)) is { } stored)
             return stored;
         var captured = await Vst3StateCapture.CapturePatchAsync(plugin.ModulePath, plugin.ClassId, file.FullName, cancellation);
+        if (OpusCatalog.IsPatch(patch))
+            captured = captured.WithOpusPatch(patch);
         var source = captured.CreateInstrument(plugin.Name, plugin.ClassId);
         await WithStore(store => { store.SavePatchState(patch, stamp, source); return true; });
         return source;

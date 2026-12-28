@@ -31,12 +31,6 @@
   <data name="Windows audio playback could not be primed." xml:space="preserve"><value>Die Windows-Audiowiedergabe konnte nicht vorbereitet werden.</value></data>
   <data name="Windows audio playback failed." xml:space="preserve"><value>Die Windows-Audiowiedergabe ist fehlgeschlagen.</value></data>
   <data name="Windows audio playback could not start." xml:space="preserve"><value>Die Windows-Audiowiedergabe konnte nicht gestartet werden.</value></data>
-  <data name="Plugin Atlas scanner or VST3 module was not found." xml:space="preserve"><value>Der Plugin-Atlas-Scanner oder das VST3-Modul wurde nicht gefunden.</value></data>
-  <data name="Plugin Atlas did not start." xml:space="preserve"><value>Plugin Atlas ist nicht gestartet.</value></data>
-  <data name="Plugin Atlas scan timed out." xml:space="preserve"><value>Der Plugin-Atlas-Scan hat zu lange gedauert.</value></data>
-  <data name="Plugin Atlas could not scan the VST3 module." xml:space="preserve"><value>Plugin Atlas konnte das VST3-Modul nicht scannen.</value></data>
-  <data name="Unexpected Plugin Atlas report." xml:space="preserve"><value>Unerwarteter Plugin-Atlas-Bericht.</value></data>
-  <data name="Plugin Atlas did not find the expected instrument class." xml:space="preserve"><value>Plugin Atlas hat die erwartete Instrumentklasse nicht gefunden.</value></data>
   <data name="VST3 preview process could not start." xml:space="preserve"><value>Der Prozess für die VST3-Vorschau konnte nicht gestartet werden.</value></data>
   <data name="VST3 preview timed out." xml:space="preserve"><value>Die VST3-Vorschau hat nicht rechtzeitig geantwortet.</value></data>
   <data name="The VST3 host or instrument module was not found." xml:space="preserve"><value>Der VST3-Host oder das Instrumentmodul wurde nicht gefunden.</value></data>
@@ -95,11 +89,10 @@
   <data name="Plugin Atlas scanner error: {0}" xml:space="preserve"><value>Fehler des Plugin-Atlas-Scanners: {0}</value></data>
   <data name="The Plugin Atlas report does not identify an installed Opus VST3 module." xml:space="preserve"><value>Der Plugin-Atlas-Bericht enthält kein installiertes Opus-VST3-Modul.</value></data>
   <data name="EastWest library configuration not found. Use --library-root." xml:space="preserve"><value>Die EastWest-Bibliothekskonfiguration wurde nicht gefunden. Verwende --library-root.</value></data>
-  <data name="No {0} Opus installation is listed in {1}. Use --library-root." xml:space="preserve"><value>In {1} ist keine Opus-Installation von {0} eingetragen. Verwende --library-root.</value></data>
-  <data name="Multiple {0} installations found. Select one with --library-root." xml:space="preserve"><value>Es wurden mehrere Installationen von {0} gefunden. Wähle eine mit --library-root aus.</value></data>
+  <data name="No EastWest library with patches was found. Use --library-root." xml:space="preserve"><value>Es wurde keine EastWest-Bibliothek mit Patches gefunden. Verwende --library-root.</value></data>
   <data name="The selected path is already indexed as an installed patch." xml:space="preserve"><value>Der gewählte Pfad ist bereits als installierter Patch im Katalog.</value></data>
   <data name="Patch not found: {0}" xml:space="preserve"><value>Patch nicht gefunden: {0}</value></data>
-  <data name="Expected a relative .oib path within the Opus instrument folder." xml:space="preserve"><value>Es wurde ein relativer .oib-Pfad innerhalb des Opus-Instrumentenordners erwartet.</value></data>
+  <data name="Expected a relative .oib or .ewi path within the Opus instrument folder." xml:space="preserve"><value>Es wurde ein relativer .oib- oder .ewi-Pfad innerhalb des Opus-Instrumentenordners erwartet.</value></data>
   <data name="Unsupported Plugin Atlas instrument inventory." xml:space="preserve"><value>Das Plugin-Atlas-Instrumentenverzeichnis wird nicht unterstützt.</value></data>
   <data name="Invalid Retrologue preset path." xml:space="preserve"><value>Ungültiger Retrologue-Presetpfad.</value></data>
   <data name="Retrologue preset not found: {0}" xml:space="preserve"><value>Retrologue-Preset nicht gefunden: {0}</value></data>

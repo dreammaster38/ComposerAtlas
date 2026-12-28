@@ -24,10 +24,10 @@ public static class CubaseDawProjectExporter
     public const string ReverbName = "RoomWorks SE";
     private const string ReverbClassId = "56535452655642726F6F6D776F726B73";
 
-    public static void Export(Template template, string? libraryRoot, string destination)
+    public static void Export(Template template, IReadOnlyDictionary<LibraryReference, string>? opusLibraries, string destination)
     {
         template = CubaseArchiveExporter.Prepare(template);
-        var writer = new Writer(template, libraryRoot);
+        var writer = new Writer(template, opusLibraries);
         var project = writer.Project();
         var path = Path.GetFullPath(destination);
         var pending = Path.Combine(Path.GetDirectoryName(path)!, $".cubase-{Guid.NewGuid():N}.tmp");
@@ -59,7 +59,7 @@ public static class CubaseDawProjectExporter
         root.Save(writer);
     }
 
-    private sealed class Writer(Template template, string? libraryRoot)
+    private sealed class Writer(Template template, IReadOnlyDictionary<LibraryReference, string>? opusLibraries)
     {
         private const string MasterId = "master";
         private readonly Dictionary<string, string> groups = new(StringComparer.Ordinal);
@@ -111,8 +111,7 @@ public static class CubaseDawProjectExporter
         {
             var instrument = track.NativeSource is { } source
                 ? Plugin(source.PluginName, source.ClassId, "instrument", NativeCubaseInstrument.Plugin(source), true)
-                : Plugin("Opus", OpusCatalog.OpusClassId, "instrument", CubaseArchiveExporter.CreateOpusPreviewState(
-                    libraryRoot ?? throw new InvalidDataException("The Opus library is missing."), track.Patch.RelativePath), []);
+                : Plugin("Opus", OpusCatalog.OpusClassId, "instrument", CubaseArchiveExporter.CreateOpusPreviewState(opusLibraries, track.Patch), []);
             var hall = track.Send is { Level.Value: > 0 } send && halls.TryGetValue(send.TargetId, out var target)
                 ? new XElement("Sends", new XElement("Send", Id(), new XAttribute("destination", target.Id), new XAttribute("type", "post"),
                     new XElement("Enable", Id(), new XAttribute("value", "true")), Level("Volume", (double)send.Level.Value))) : null;

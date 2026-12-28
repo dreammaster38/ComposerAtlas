@@ -24,19 +24,25 @@ internal sealed partial class EditorViewModel
     public static string DirectExportFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Composer Atlas", "Cubase-Import");
 
-    public Task<PickerEntry[]> LoadPickerAsync() => Task.Run(() =>
+    public async Task<PickerEntry[]> LoadPickerAsync()
+    {
+        await EnsureOpusLibrariesAsync();
+        return await Task.Run(ReadPicker);
+    }
+
+    private PickerEntry[] ReadPicker()
     {
         var plugins = Available(() => PluginAtlasInventory.Read());
         var vendors = InstrumentPicker.PluginVendors(plugins);
         var hasRetrologue = vendors.ContainsKey(RetrologueCatalog.ClassId);
         return Available(() => BrowsePluginAtlas(""))
-            .Concat(Available(() => Browse("", false, false)))
+            .Concat(Available(() => Browse("", false)))
             .Concat(Available(() => RetrologueCatalog.Search(""))
                 .Where(patch => !hasRetrologue || patch.Reference.RelativePath != RetrologueCatalog.DefaultPreset))
             .Concat(Available(() => BrowseNativePresets("")))
             .Concat(Available(() => BrowseNucleus("", false)))
             .Select(patch => PickerEntry.FromPatch(patch, vendors)).ToArray();
-    });
+    }
 
     /// <summary>The effects that Plugin Atlas found.</summary>
     public static PluginAtlasInstrument[] Effects() => Available(() => PluginAtlasInventory.ReadEffects());
@@ -63,7 +69,7 @@ internal sealed partial class EditorViewModel
         foreach (var (entry, preset) in entries.Zip(prepared))
         {
             string id;
-            if (entry.Kind == PickerKind.Opus)
+            if (entry.Kind == PickerKind.Opus && preset is null && !(direct && OpusCatalog.IsPlayPatch(entry.Patch.Reference)))
                 id = addition.AddInstrumentTrack(new(entry.Patch.Name, entry.Patch.Reference));
             else if (preset is not null)
                 id = addition.AddSavedVst3Preset(preset);
@@ -89,7 +95,8 @@ internal sealed partial class EditorViewModel
         async Task<SavedVst3Preset?> PrepareAsync(PickerEntry entry)
         {
             var patch = entry.Patch;
-            if (entry.Kind == PickerKind.Opus)
+            // The export of the template loads PLAY patches later.
+            if (entry.Kind == PickerKind.Opus && !(direct && OpusCatalog.IsPlayPatch(patch.Reference)))
                 return null;
             if (entry.Kind == PickerKind.SavedPreset)
                 return await loader.ReadNativePresetAsync(patch.Reference);
@@ -106,8 +113,15 @@ internal sealed partial class EditorViewModel
     /// Loads the instruments and insert effects that exported channels only name, so that Cubase creates them on import.
     /// The open template stays unchanged. A track whose instrument cannot be loaded keeps its open setup.
     /// </summary>
-    public Task<Template> LoadMissingPluginsAsync(Template snapshot, IProgress<(int Done, string Name)> progress,
-        CancellationToken cancellation) => Task.Run(async () =>
+    public async Task<Template> LoadMissingPluginsAsync(Template snapshot, IProgress<(int Done, string Name)> progress,
+        CancellationToken cancellation)
+    {
+        if (snapshot.Tracks.Any(track => OpusCatalog.IsPlayPatch(track.Patch)))
+            await EnsureOpusLibrariesAsync();
+        return await Task.Run(() => LoadMissingAsync(snapshot, progress, cancellation), cancellation);
+    }
+
+    private async Task<Template> LoadMissingAsync(Template snapshot, IProgress<(int Done, string Name)> progress, CancellationToken cancellation)
     {
         var missing = MissingInstruments.Find(snapshot);
         using var loader = new InstrumentStateLoader(databasePath, Available(() => PluginAtlasInventory.Read()),
@@ -119,7 +133,7 @@ internal sealed partial class EditorViewModel
             .ToDictionary(item => item.First.Id, item => item.Second!, StringComparer.Ordinal));
         return MissingEffects.Apply(complete, effects.Zip(states).Where(item => item.Second is not null)
             .ToDictionary(item => item.First.ClassId, item => item.Second!, StringComparer.OrdinalIgnoreCase));
-    }, cancellation);
+    }
 
     public async Task<DirectExport> ExportSelectionAsync(PickerSelection selection, bool german)
     {
@@ -139,7 +153,7 @@ internal sealed partial class EditorViewModel
         var path = Path.Combine(folder, $"{selection.Template.Name}.{extension}");
         for (var number = 2; File.Exists(path); number++)
             path = Path.Combine(folder, $"{selection.Template.Name} ({number}).{extension}");
-        await ExportCubaseAsync(review.ReadyTemplate, review.OpusLibraryRoot, path, target, package: false, german);
+        await ExportCubaseAsync(review.ReadyTemplate, path, target, package: false, german);
         return new(path, ready.Count, skipped);
     }
 
@@ -162,11 +176,13 @@ internal sealed partial class EditorViewModel
                 ?? track.NativeSource?.PluginName ?? track.Patch.Library.LibraryId);
     }
 
+    private static bool IsUnavailable(Exception error) => error is IOException or UnauthorizedAccessException or JsonException
+        or InvalidDataException or Microsoft.Data.Sqlite.SqliteException;
+
     // One unavailable library must not hide the others.
     private static T[] Available<T>(Func<T[]> read)
     {
         try { return read(); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException
-            or InvalidDataException or Microsoft.Data.Sqlite.SqliteException) { return []; }
+        catch (Exception error) when (IsUnavailable(error)) { return []; }
     }
 }

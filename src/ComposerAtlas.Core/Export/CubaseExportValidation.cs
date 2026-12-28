@@ -12,7 +12,7 @@ public enum CubaseExportIssueKind
 {
     InvalidInstance, SharedInstance, InvalidMidiChannel, UnsupportedPatch, MissingOpusLibrary, MissingPatch,
     InvalidPatchPath, InvalidExpressionMap, MissingOpusPlugin, MissingRetrologuePlugin, MissingKontaktPlugin,
-    MissingNucleusLibrary, NucleusSetupRequired, AtlasSetupRequired, UnverifiedVst3, MissingArticulations,
+    MissingNucleusLibrary, NucleusSetupRequired, AtlasSetupRequired, OpusSetupRequired, UnverifiedVst3, MissingArticulations,
     MissingEffect, UnverifiedEffect,
     // These only concern Cubase Artist and Elements.
     InstrumentNotLoaded, ExpressionMapOmitted, MidiChannelOmitted, ReverbReplaced,
@@ -25,6 +25,7 @@ public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind K
         or CubaseExportIssueKind.MissingRetrologuePlugin or CubaseExportIssueKind.MissingKontaktPlugin or CubaseExportIssueKind.UnverifiedVst3
         or CubaseExportIssueKind.MissingArticulations or CubaseExportIssueKind.MissingEffect or CubaseExportIssueKind.UnverifiedEffect
         or CubaseExportIssueKind.NucleusSetupRequired or CubaseExportIssueKind.AtlasSetupRequired
+        or CubaseExportIssueKind.OpusSetupRequired
         or CubaseExportIssueKind.ExpressionMapOmitted or CubaseExportIssueKind.MidiChannelOmitted
         or CubaseExportIssueKind.ReverbReplaced or CubaseExportIssueKind.TooManyTracks
         or CubaseExportIssueKind.TooManyGroups or CubaseExportIssueKind.TooManyHalls or CubaseExportIssueKind.TooManyInserts);
@@ -41,7 +42,7 @@ public sealed record CubaseExportIssue(string TrackName, CubaseExportIssueKind K
 }
 
 public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<CubaseExportIssue> Issues,
-    int RequestedTracks, string? OpusLibraryRoot)
+    int RequestedTracks)
 {
     public bool HasBlockedTracks => ReadyTemplate.Tracks.Count != RequestedTracks;
     public bool ExceedsLimits => Issues.Any(issue => issue.ExceedsLimit);
@@ -49,7 +50,7 @@ public sealed record CubaseExportReview(Template ReadyTemplate, IReadOnlyList<Cu
 
 public static class CubaseExportValidation
 {
-    public static CubaseExportReview Review(Template template, string? opusLibraryRoot, bool opusInstalled, bool retrologueInstalled,
+    public static CubaseExportReview Review(Template template, IReadOnlyDictionary<LibraryReference, string>? opusLibraries, bool opusInstalled, bool retrologueInstalled,
         string? nucleusLibraryRoot = null, bool kontaktInstalled = false, IReadOnlySet<string>? atlasClasses = null,
         IReadOnlySet<string>? effectClasses = null, CubaseExportTarget target = CubaseExportTarget.Pro)
     {
@@ -59,7 +60,6 @@ public static class CubaseExportValidation
         var counts = exportable.Tracks.ToLookup(track => track.InstanceId, StringComparer.Ordinal);
         var ready = new List<InstrumentTrack>();
         var issues = new List<CubaseExportIssue>();
-        var root = opusLibraryRoot is null ? null : Path.Combine(opusLibraryRoot, OpusCatalog.InstrumentFolder);
         foreach (var track in exportable.Tracks)
         {
             var start = issues.Count;
@@ -109,17 +109,19 @@ public static class CubaseExportValidation
                 CheckInstallation(retrologueInstalled, CubaseExportIssueKind.MissingRetrologuePlugin);
                 CheckPatch(() => RetrologueCatalog.ResolvePreset(track.Patch.RelativePath));
             }
-            else if (track.Patch.Library != OpusCatalog.Library)
+            else if (!OpusCatalog.IsPatch(track.Patch))
             {
                 Add(CubaseExportIssueKind.UnsupportedPatch, track.Patch.RelativePath);
             }
             else
             {
                 CheckInstallation(opusInstalled, CubaseExportIssueKind.MissingOpusPlugin);
-                if (root is null || !Directory.Exists(root))
-                    Add(CubaseExportIssueKind.MissingOpusLibrary);
+                if (!dawProject && MissingInstruments.IsMissing(track))
+                    Add(CubaseExportIssueKind.OpusSetupRequired, track.Patch.RelativePath);
+                if (opusLibraries?.TryGetValue(track.Patch.Library, out var root) != true || !Directory.Exists(root))
+                    Add(CubaseExportIssueKind.MissingOpusLibrary, track.Patch.Library.LibraryId);
                 else
-                    CheckPatch(() => CubaseArchiveExporter.ResolvePatch(root, track.Patch.RelativePath));
+                    CheckPatch(() => OpusCatalog.ResolvePatch(opusLibraries, track.Patch));
             }
             // The setup package for instruments without a state builds on track archives.
             if (dawProject && MissingInstruments.IsMissing(track))
@@ -174,6 +176,6 @@ public static class CubaseExportValidation
                 issues.Add(new(hall.Name, CubaseExportIssueKind.ReverbReplaced, hall.Program));
         }
         issues.AddRange(CubaseChannelUsage.OfExported(result).Exceeded(CubaseLimits.For(target), template.Name));
-        return new(result, issues.AsReadOnly(), exportable.Tracks.Count, opusLibraryRoot);
+        return new(result, issues.AsReadOnly(), exportable.Tracks.Count);
     }
 }

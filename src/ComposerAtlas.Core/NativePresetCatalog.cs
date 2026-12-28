@@ -121,10 +121,35 @@ public sealed partial class OpusCatalogStore
             new(reader.GetString(1), reference.Library.LibraryId, reader.GetString(3)));
     }
 
+    /// <summary>How many catalog instruments get their state from this preset.</summary>
+    public int CountBindings(PatchReference reference)
+    {
+        using var command = CreateCommand("SELECT COUNT(*) FROM catalog_vst3_bindings WHERE preset_id = $id;");
+        command.Parameters.AddWithValue("$id", reference.RelativePath);
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
+    /// <summary>Deletes the presets and their bindings. Templates keep their own copy of the state.</summary>
+    public void DeleteNativePresets(IEnumerable<PatchReference> references)
+    {
+        using var transaction = connection.BeginTransaction();
+        foreach (var reference in references)
+        {
+            using var command = CreateCommand("""
+                DELETE FROM catalog_vst3_bindings WHERE preset_id = $id;
+                DELETE FROM native_vst3_presets WHERE id = $id;
+                """, transaction);
+            command.Parameters.AddWithValue("$id", reference.RelativePath);
+            command.ExecuteNonQuery();
+        }
+        transaction.Commit();
+    }
+
     private static PatchReference NativePresetReference(string classId, string id) => new(new("vst3", classId), id);
 
     public static string BindingKey(PatchReference reference) => PluginAtlasInventory.IsDiscovered(reference)
-        ? $"vst3:{reference.Library.LibraryId}" : $"nucleus:{reference.RelativePath}";
+        ? $"vst3:{reference.Library.LibraryId}" : OpusCatalog.IsPatch(reference)
+        ? $"eastwest:{reference.Library.LibraryId}:{reference.RelativePath}" : $"nucleus:{reference.RelativePath}";
 
     public static string? ExpectedClass(PatchReference reference) => PluginAtlasInventory.IsDiscovered(reference)
         ? reference.Library.LibraryId : reference.Library == NucleusCatalog.Library ? NucleusCatalog.KontaktClassId : null;

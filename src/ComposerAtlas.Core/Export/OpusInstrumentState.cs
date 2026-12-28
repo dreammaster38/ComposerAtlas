@@ -45,6 +45,35 @@ internal sealed class OpusInstrumentState
         return locator;
     }
 
+    /// <summary>Opus leaves out the path of a patch that was loaded by drag and drop. Without it the patch cannot be identified later.</summary>
+    public static byte[] CompleteLocator(byte[] state, string relativePath)
+    {
+        CheckHeader(state);
+        var editorOffset = state.AsSpan(HeaderSize).IndexOf("{\"bounds\":"u8);
+        var length = editorOffset < 0 ? state.Length - HeaderSize : editorOffset;
+        var performance = ReadPerformance(state, length);
+        if (performance["zones"]![0]?["instrument"] is not JsonObject instrument
+            || instrument["locator"]?.GetValue<string>() is not { Length: > 0 } locator)
+            throw new InvalidDataException("Opus does not contain a supported library patch.");
+        if (!locator.EndsWith("//", StringComparison.Ordinal))
+            return state;
+        instrument["locator"] = locator[..^1] + relativePath;
+        return Pack(state.AsSpan(0, HeaderSize), performance, state.AsSpan(HeaderSize + length));
+    }
+
+    private static byte[] Pack(ReadOnlySpan<byte> header, JsonObject performance, ReadOnlySpan<byte> trailer)
+    {
+        using var buffer = new MemoryStream();
+        buffer.Write(header);
+        using (var gzip = new GZipStream(buffer, CompressionLevel.Optimal, leaveOpen: true))
+        {
+            using var writer = new System.Text.Json.Utf8JsonWriter(gzip);
+            performance.WriteTo(writer);
+        }
+        buffer.Write(trailer);
+        return buffer.ToArray();
+    }
+
     private static JsonObject ReadPerformance(byte[] state, int gzipLength)
     {
         var performance = Inflate(state, gzipLength);
@@ -72,15 +101,7 @@ internal sealed class OpusInstrumentState
 
         var replacement = (JsonObject)performance.DeepClone();
         replacement["zones"]![0]!["instrument"] = instrument;
-        using var buffer = new MemoryStream();
-        buffer.Write(header);
-        using (var gzip = new GZipStream(buffer, CompressionLevel.Optimal, leaveOpen: true))
-        {
-            using var writer = new System.Text.Json.Utf8JsonWriter(gzip);
-            replacement.WriteTo(writer);
-        }
-        buffer.Write(trailer);
-        var hex = Convert.ToHexString(buffer.GetBuffer().AsSpan(0, checked((int)buffer.Length)));
+        var hex = Convert.ToHexString(Pack(header, replacement, trailer));
         var lines = new StringBuilder(hex.Length + hex.Length / 64 + 2).Append('\n');
         for (var index = 0; index < hex.Length; index += 64)
             lines.Append(hex.AsSpan(index, Math.Min(64, hex.Length - index))).Append('\n');

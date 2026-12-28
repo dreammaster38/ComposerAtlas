@@ -180,7 +180,7 @@ internal static class InsertTests
         var template = MissingEffects.Apply(editor.Current, new Dictionary<string, InsertEffect> { [EqClass] = eq });
         Check(template.Halls![0].Inserts!.Effects.Single() == eq && MissingEffects.Find(template).Single() == open, "Loaded states must reach every channel.");
         Check(editor.Current.Halls![0].Inserts!.Effects.Single().State is null, "The open template must stay unchanged.");
-        var review = CubaseExportValidation.Review(template, directory, true, true, effectClasses: new HashSet<string> { EqClass });
+        var review = CubaseExportValidation.Review(template, OpusCatalogTests.Libraries(directory), true, true, effectClasses: new HashSet<string> { EqClass });
         Check(review.ReadyTemplate.Tracks.Count == 3 && review.Issues.Select(issue => (issue.TrackName, issue.Kind, issue.Detail)).SequenceEqual(
             [("Violins", CubaseExportIssueKind.MissingEffect, "Open"), ("Violins", CubaseExportIssueKind.UnverifiedEffect, "Room"),
                 ("CA Strings", CubaseExportIssueKind.UnverifiedEffect, "Room")]), "The review must name the channel and the effect without blocking tracks.");
@@ -192,7 +192,7 @@ internal static class InsertTests
             && reopened.Halls!.SequenceEqual(template.Halls), "Effects and their states must survive reopening.");
 
         var output = Path.Combine(directory, "inserts.xml");
-        CubaseArchiveExporter.Export(reopened, directory, output);
+        CubaseArchiveExporter.Export(reopened, OpusCatalogTests.Libraries(directory), output);
         var archive = XDocument.Load(output);
         var tracks = archive.Root!.Elements("list").Single(node => (string?)node.Attribute("name") == "track").Elements("obj").ToArray();
         var folders = tracks.Select(track => track.Descendants("member").Where(node => (string?)node.Attribute("name") == "InsertFolder")
@@ -222,7 +222,7 @@ internal static class InsertTests
         archive.Save(output);
         Check(CubaseArchiveImporter.Import(output) is { UnreadInserts: ["Violins"], Template.Tracks.Count: 3 }, "Effects that cannot be read must be reported.");
         var broken = template with { Tracks = [template.Tracks[0] with { Inserts = Own(eq with { ClassId = RoomClass }) }] };
-        Throws(() => CubaseArchiveExporter.Export(broken, directory, output));
+        Throws(() => CubaseArchiveExporter.Export(broken, OpusCatalogTests.Libraries(directory), output));
     }
 
     private static async Task CheckNative(string directory, string archive, InsertEffect eq, InsertEffect room)

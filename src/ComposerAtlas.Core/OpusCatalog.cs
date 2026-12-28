@@ -14,47 +14,57 @@ public sealed record CatalogPatch(string Name, PatchReference Reference);
 
 public sealed record OpusInstallation(string ModulePath, string Source, string? Version = null);
 
+/// <summary>An installed EastWest library. The root is the folder that patch references are relative to.</summary>
+public sealed record OpusLibrary(LibraryReference Reference, string Name, string InstrumentRoot);
+
+/// <summary>The EastWest libraries on this computer and their patches.</summary>
 public sealed class OpusCatalog
 {
     public const string LibraryFolder = "EW Hollywood Strings Diamond";
     public const string InstrumentFolder = "Hollywood Strings Opus Instruments";
     public const string OpusClassId = "ABCDEF019182FAEB2D45572D45774F70";
-    public static LibraryReference Library { get; } = new("eastwest", "hollywood-strings");
+    private const string Manufacturer = "eastwest";
+    private const string OpusExtension = ".oib";
+    private const string PlayExtension = ".ewi";
+    public static LibraryReference Library { get; } = new(Manufacturer, "hollywood-strings");
 
     private readonly CatalogPatch[] patches;
 
-    private OpusCatalog(string libraryRoot, CatalogPatch[] patches)
+    private OpusCatalog(OpusLibrary[] libraries, CatalogPatch[] patches)
     {
-        LibraryRoot = libraryRoot;
+        Libraries = libraries;
         this.patches = patches;
     }
 
-    public string LibraryRoot { get; }
+    public IReadOnlyList<OpusLibrary> Libraries { get; }
     public int Count => patches.Length;
 
+    public static bool IsPatch(PatchReference patch) => patch.Library.ManufacturerId == Manufacturer;
+
+    /// <summary>Opus converts the older PLAY patches while loading. Their file cannot be written into a track directly.</summary>
+    public static bool IsPlayPatch(PatchReference patch) => IsPatch(patch) && HasExtension(patch.RelativePath, PlayExtension);
+
+    internal static bool IsPatchFile(string path) => HasExtension(path, OpusExtension) || HasExtension(path, PlayExtension);
+
+    /// <summary>Reads one library folder or, without a folder, all libraries in the EastWest configuration.</summary>
     public static OpusCatalog Open(string? libraryRoot = null, string? libraryConfiguration = null)
     {
-        var root = Path.GetFullPath(libraryRoot ?? FindLibrary(libraryConfiguration));
-        var instrumentRoot = Path.Combine(root, InstrumentFolder);
-        if (!Directory.Exists(instrumentRoot))
-            throw new DirectoryNotFoundException($"Opus instrument folder not found: {instrumentRoot}");
-
-        var options = new EnumerationOptions
+        var libraries = new List<OpusLibrary>();
+        var patches = new List<CatalogPatch>();
+        foreach (var folder in libraryRoot is null ? LibraryFolders(libraryConfiguration) : [Path.GetFullPath(libraryRoot)])
         {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = false,
-            AttributesToSkip = FileAttributes.ReparsePoint
-        };
-        var entries = Directory.EnumerateFiles(instrumentRoot, "*", options)
-            .Where(file => Path.GetExtension(file).Equals(".oib", StringComparison.OrdinalIgnoreCase))
-            .Select(file => new CatalogPatch(
-                Path.GetFileNameWithoutExtension(file),
-                new PatchReference(Library, Path.GetRelativePath(instrumentRoot, file).Replace('\\', '/'))))
-            .OrderBy(patch => patch.Reference.RelativePath, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(patch => patch.Reference.RelativePath, StringComparer.Ordinal)
-            .ToArray();
-
-        return new OpusCatalog(root, entries);
+            var reference = Identify(folder);
+            if (libraries.Any(library => library.Reference == reference) || FindPatches(folder) is not { } found)
+                continue;
+            libraries.Add(new(reference, DisplayName(folder), found.Root));
+            patches.AddRange(found.Files.Select(file => new CatalogPatch(Path.GetFileNameWithoutExtension(file),
+                new PatchReference(reference, Path.GetRelativePath(found.Root, file).Replace('\\', '/')))));
+        }
+        if (libraries.Count == 0)
+            throw new DirectoryNotFoundException("No EastWest library with patches was found. Use --library-root.");
+        return new(libraries.ToArray(), patches.OrderBy(patch => patch.Reference.Library.LibraryId, StringComparer.Ordinal)
+            .ThenBy(patch => patch.Reference.RelativePath, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(patch => patch.Reference.RelativePath, StringComparer.Ordinal).ToArray());
     }
 
     public IEnumerable<CatalogPatch> Search(string query)
@@ -62,6 +72,27 @@ public sealed class OpusCatalog
         var terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return patches.Where(patch => terms.All(term =>
             patch.Reference.RelativePath.Contains(term, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    /// <summary>Finds the file of a patch in the installed libraries.</summary>
+    public static string ResolvePatch(IReadOnlyDictionary<LibraryReference, string>? instrumentRoots, PatchReference patch)
+    {
+        if (instrumentRoots is null || !instrumentRoots.TryGetValue(patch.Library, out var root))
+            throw new InvalidDataException("The Opus library is missing.");
+        if (!Directory.Exists(root))
+            throw new DirectoryNotFoundException($"Opus instrument folder not found: {root}");
+        var relativePath = patch.RelativePath;
+        if (Path.IsPathRooted(relativePath) || !IsPatchFile(relativePath)
+            || relativePath.Split('/', '\\').Any(segment => segment is "" or "." or ".."))
+            throw new InvalidDataException($"Invalid relative Opus patch path: {relativePath}");
+
+        var path = Path.GetFullPath(Path.Combine(root, relativePath));
+        var relative = Path.GetRelativePath(root, path);
+        if (Path.IsPathRooted(relative) || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new InvalidDataException($"Opus patch is outside its instrument folder: {relativePath}");
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"Opus patch is missing: {relativePath}", path);
+        return path;
     }
 
     public static OpusInstallation? FindInstallation(string? pluginAtlasReport = null)
@@ -92,7 +123,7 @@ public sealed class OpusCatalog
         return Path.Exists(bundle) ? new OpusInstallation(bundle, "VST3 directory") : null;
     }
 
-    private static string FindLibrary(string? configuration)
+    private static string[] LibraryFolders(string? configuration)
     {
         configuration ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "East West", "LibraryFolders.json");
@@ -101,21 +132,53 @@ public sealed class OpusCatalog
 
         using var stream = File.OpenRead(configuration);
         var settings = JsonSerializer.Deserialize<EastWestConfiguration>(stream, JsonSerializerOptions.Web);
-        var candidates = (settings?.LibraryFolders ?? [])
-            .Where(folder => !string.IsNullOrWhiteSpace(folder?.Path))
-            .Select(folder => Path.GetFullPath(Path.Combine(folder!.Path!, LibraryFolder)))
-            .Where(root => Directory.Exists(Path.Combine(root, InstrumentFolder)))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Take(2)
+        // A disconnected drive must not hide the libraries on the others.
+        return (settings?.LibraryFolders ?? [])
+            .Where(folder => !string.IsNullOrWhiteSpace(folder?.Path) && Directory.Exists(folder.Path))
+            .SelectMany(folder => Directory.GetDirectories(Path.GetFullPath(folder!.Path!)).Order(StringComparer.OrdinalIgnoreCase))
             .ToArray();
-
-        return candidates.Length switch
-        {
-            1 => candidates[0],
-            0 => throw new DirectoryNotFoundException($"No {LibraryFolder} Opus installation is listed in {configuration}. Use --library-root."),
-            _ => throw new InvalidDataException($"Multiple {LibraryFolder} installations found. Select one with --library-root.")
-        };
     }
+
+    /// <summary>Native Opus patches replace the PLAY patches that older libraries still contain.</summary>
+    private static (string Root, string[] Files)? FindPatches(string libraryFolder)
+    {
+        var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        try
+        {
+            (string Root, string[] Files)? play = null;
+            foreach (var root in Directory.EnumerateDirectories(libraryFolder, "*Instruments")
+                .OrderByDescending(folder => folder.EndsWith("Opus Instruments", StringComparison.OrdinalIgnoreCase))
+                .ThenBy(folder => folder, StringComparer.OrdinalIgnoreCase))
+            {
+                var files = Directory.EnumerateFiles(root, "*", options).Where(IsPatchFile)
+                    .ToLookup(file => HasExtension(file, OpusExtension));
+                if (files[true].Any())
+                    return (root, files[true].ToArray());
+                if (play is null && files[false].Any())
+                    play = (root, files[false].ToArray());
+            }
+            return play;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    private static string DisplayName(string folder)
+    {
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(folder));
+        return name.StartsWith("EW ", StringComparison.OrdinalIgnoreCase) ? name[3..] : name;
+    }
+
+    // The folder names are set by the EastWest installer, so the reference is the same on every computer.
+    private static LibraryReference Identify(string folder)
+    {
+        var name = DisplayName(folder);
+        return name.Equals(LibraryFolder[3..], StringComparison.OrdinalIgnoreCase) ? Library : new(Manufacturer,
+            string.Join('-', new string(name.Select(letter => char.IsLetterOrDigit(letter) ? char.ToLowerInvariant(letter) : ' ').ToArray())
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)));
+    }
+
+    private static bool HasExtension(string path, string extension) =>
+        Path.GetExtension(path).Equals(extension, StringComparison.OrdinalIgnoreCase);
 
     private sealed record EastWestConfiguration(LibraryFolderEntry?[]? LibraryFolders);
     private sealed record LibraryFolderEntry(string? Path);

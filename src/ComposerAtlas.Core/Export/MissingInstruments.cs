@@ -16,7 +16,7 @@ public static class MissingInstruments
 
     internal static bool IsMissing(InstrumentTrack track) => track.NativeSource is null
         && (track.Patch.Library == RetrologueCatalog.Library || track.Patch.Library == NucleusCatalog.Library
-            || PluginAtlasInventory.IsDiscovered(track.Patch));
+            || PluginAtlasInventory.IsDiscovered(track.Patch) || OpusCatalog.IsPlayPatch(track.Patch));
 
     /// <summary>Adds the loaded instruments by track ID. Other settings and tracks without a loaded instrument stay as they are.</summary>
     public static Template Apply(Template template, IReadOnlyDictionary<string, SavedVst3Preset> loaded)

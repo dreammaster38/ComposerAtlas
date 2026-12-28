@@ -224,6 +224,13 @@
   <data name="NativePresetSource" xml:space="preserve"><value>Eigene VST3-Presets</value></data>
   <data name="SaveNativePreset" xml:space="preserve"><value>VST3-Preset im Katalog speichern…</value></data>
   <data name="NativePresetSaved" xml:space="preserve"><value>„{0}“ im Katalog gespeichert.</value></data>
+  <data name="QuotedName" xml:space="preserve"><value>„{0}“</value></data>
+  <data name="RemoveNativePreset" xml:space="preserve"><value>Preset entfernen…</value></data>
+  <data name="RemoveNativePresetTitle" xml:space="preserve"><value>Eigenes Preset entfernen</value></data>
+  <data name="RemovePresetAction" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="NativePresetRemoveConfirm" xml:space="preserve"><value>{0} wird aus dem Katalog gelöscht. Das lässt sich nicht rückgängig machen. Templates, die es schon verwenden, ändern sich nicht.</value></data>
+  <data name="NativePresetRemoveBindings" xml:space="preserve"><value>Zugeordnete Instrumente im Katalog, die diesen Cubase-Zustand verlieren: {0}.</value></data>
+  <data name="NativePresetRemoved" xml:space="preserve"><value>{0} aus dem Katalog entfernt.</value></data>
   <data name="CheckExport" xml:space="preserve"><value>Export prüfen…</value></data>
   <data name="ExportReviewClose" xml:space="preserve"><value>Schließen</value></data>
   <data name="ExportReviewCount" xml:space="preserve"><value>{0} von {1} Spuren für den Export bereit.</value></data>
@@ -237,7 +244,7 @@
   <data name="ExportReviewSharedInstance" xml:space="preserve"><value>Der Export benötigt eine eigene Plug-in-Instanz je Spur.</value></data>
   <data name="ExportReviewInvalidMidiChannel" xml:space="preserve"><value>Der MIDI-Kanal muss zwischen 1 und 16 liegen.</value></data>
   <data name="ExportReviewUnsupportedPatch" xml:space="preserve"><value>Dieser Patch braucht ein natives Cubase-Spurarchiv als Quelle. {0}</value></data>
-  <data name="ExportReviewMissingOpusLibrary" xml:space="preserve"><value>Der Instrumentenordner von Hollywood Strings Diamond wurde nicht gefunden.</value></data>
+  <data name="ExportReviewMissingOpusLibrary" xml:space="preserve"><value>Der Instrumentenordner der EastWest-Bibliothek wurde nicht gefunden. {0}</value></data>
   <data name="ExportReviewMissingPatch" xml:space="preserve"><value>Die Patch-Datei fehlt. {0}</value></data>
   <data name="ExportReviewInvalidPatchPath" xml:space="preserve"><value>Der Patch-Pfad ist ungültig. {0}</value></data>
   <data name="ExportReviewInvalidExpressionMap" xml:space="preserve"><value>Die zugewiesene Expression Map kann nicht gelesen werden. {0}</value></data>
@@ -255,9 +262,6 @@
   <data name="AtlasCubaseSetup" xml:space="preserve"><value>Wird beim Export geladen</value></data>
   <data name="ExportReviewAtlasSetupRequired" xml:space="preserve"><value>Das Instrument ließ sich nicht automatisch laden. Das ZIP-Paket enthält die Schritte zum Anlegen dieser Spur in Cubase.</value></data>
   <data name="AddSelectedPatches" xml:space="preserve"><value>{0} Spuren hinzufügen</value></data>
-  <data name="PluginAtlasScanning" xml:space="preserve"><value>Plugin Atlas prüft das Instrument…</value></data>
-  <data name="PluginAtlasDetected" xml:space="preserve"><value>Plugin Atlas · {0} {1}</value></data>
-  <data name="PluginAtlasLocal" xml:space="preserve"><value>Lokaler Katalog · Plug-in durch Plugin Atlas unbestätigt.</value></data>
   <data name="ExportReviewMissingKontaktPlugin" xml:space="preserve"><value>Kontakt 8 wurde im VST3-Ordner nicht gefunden.</value></data>
   <data name="ExportReviewMissingNucleusLibrary" xml:space="preserve"><value>Der Nucleus-Instrumentenordner wurde nicht gefunden.</value></data>
   <data name="AllInstruments" xml:space="preserve"><value>Alle Instrumente</value></data>
@@ -365,4 +369,14 @@
   <data name="LimitUnchanged" xml:space="preserve"><value>Das Template bleibt unverändert. Um Platz zu schaffen, entferne Spuren oder stelle sie unter „Ressourcen“ zurück.</value></data>
   <data name="LimitSelection" xml:space="preserve"><value>Verkleinere die Auswahl oder ändere das Routing.</value></data>
   <data name="LimitExport" xml:space="preserve"><value>Das Template überschreitet die Grenzen der Edition und lässt sich so nicht exportieren. Entferne Elemente oder stelle Spuren unter „Ressourcen“ zurück.</value></data>
+  <data name="LibraryFilter" xml:space="preserve"><value>Bibliothek</value></data>
+  <data name="AllLibraries" xml:space="preserve"><value>Alle Bibliotheken</value></data>
+  <data name="OpusScanning" xml:space="preserve"><value>EastWest-Bibliotheken werden gesucht…</value></data>
+  <data name="ExportReviewOpusSetupRequired" xml:space="preserve"><value>Opus konnte diesen Patch nicht automatisch laden. Das ZIP-Paket enthält die Schritte zum Anlegen dieser Spur in Cubase. {0}</value></data>
+  <data name="SaveSearchNamed" xml:space="preserve"><value>„{0}“ in der Liste behalten</value></data>
+  <data name="CustomSearch" xml:space="preserve"><value>Eigene Suche</value></data>
+  <data name="RemoveSearchNamed" xml:space="preserve"><value>„{0}“ entfernen (Umschalt+Entf)</value></data>
+  <data name="SourceHint" xml:space="preserve"><value>Suche eingeben</value></data>
+  <data name="SearchSaved" xml:space="preserve"><value>„{0}“ steht jetzt in der Liste der Patch-Bibliothek.</value></data>
+  <data name="SearchRemoved" xml:space="preserve"><value>„{0}“ wurde aus der Liste entfernt.</value></data>
 </root>

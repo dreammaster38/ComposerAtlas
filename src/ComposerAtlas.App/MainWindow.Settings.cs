@@ -114,7 +114,6 @@ public sealed partial class MainWindow
         if (SelectedTrack is { } track)
             RenderTrackSummary(track);
         Browse();
-        _ = ScanCatalogSourceAsync(refresh: false);
     }
 
     /// <summary>Replaces the texts of a list and keeps the selected position.</summary>

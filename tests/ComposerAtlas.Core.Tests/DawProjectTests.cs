@@ -65,7 +65,7 @@ internal static class DawProjectTests
     {
         var output = Path.Combine(directory, "artist.dawproject");
         File.WriteAllText(output, "previous");
-        CubaseDawProjectExporter.Export(template, directory, output);
+        CubaseDawProjectExporter.Export(template, OpusCatalogTests.Libraries(directory), output);
         using var zip = ZipFile.OpenRead(output);
         var project = Load(zip, "project.xml", Path.Combine(schemas, "Project.xsd"));
         Check((string?)Load(zip, "metadata.xml", Path.Combine(schemas, "MetaData.xsd")).Element("Title") == "Artist <Test>", "The title must be stored.");
@@ -103,13 +103,13 @@ internal static class DawProjectTests
         Check(Directory.GetFiles(directory, "*.tmp").Length == 0, "No temporary file may stay.");
 
         var archive = Path.Combine(directory, "pro.xml");
-        CubaseArchiveExporter.Export(template, directory, archive);
+        CubaseArchiveExporter.Export(template, OpusCatalogTests.Libraries(directory), archive);
         var pro = File.ReadAllText(archive);
         Check(pro.Contains("REVerence") && !pro.Contains("RoomWorks"), "Cubase Pro must keep REVerence.");
 
-        Throws(() => CubaseDawProjectExporter.Export(template with { Tracks = [template.Tracks[0] with { MidiChannel = 17 }] }, directory, output));
+        Throws(() => CubaseDawProjectExporter.Export(template with { Tracks = [template.Tracks[0] with { MidiChannel = 17 }] }, OpusCatalogTests.Libraries(directory), output));
         Throws(() => CubaseDawProjectExporter.Export(template, null, output));
-        Throws(() => CubaseDawProjectExporter.Export(template with { Tracks = [] }, directory, output));
+        Throws(() => CubaseDawProjectExporter.Export(template with { Tracks = [] }, OpusCatalogTests.Libraries(directory), output));
     }
 
     private static void CheckReview(Template template, string directory)
@@ -183,7 +183,7 @@ internal static class DawProjectTests
         bool Limits(Template value, CubaseExportTarget target = CubaseExportTarget.Elements) =>
             Review(value, target).Issues.Any(issue => issue.Kind >= CubaseExportIssueKind.TooManyTracks);
 
-        CubaseExportReview Review(Template value, CubaseExportTarget target) => CubaseExportValidation.Review(value, directory, true, true, target: target);
+        CubaseExportReview Review(Template value, CubaseExportTarget target) => CubaseExportValidation.Review(value, OpusCatalogTests.Libraries(directory), true, true, target: target);
         static bool Has(CubaseExportReview review, string name, CubaseExportIssueKind kind, string detail, int? limit = null) =>
             review.Issues.Contains(new(name, kind, detail, limit));
     }

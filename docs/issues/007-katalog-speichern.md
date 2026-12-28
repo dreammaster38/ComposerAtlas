@@ -4,6 +4,8 @@
 
 Composer Atlas speichert den Katalog standardmäßig in `%LOCALAPPDATA%\ComposerAtlas\catalog.sqlite3`. Mit `--database <Pfad>` kann eine andere Datenbank geöffnet werden. Der erste Aufruf erfasst die installierten Opus-Patches. `--refresh` aktualisiert die Einträge. Eigene Einträge und Favoriten bleiben beim Aktualisieren erhalten. Fehlt bei der Aktualisierung die Datei eines erfassten Patches, bleibt der Eintrag mit dem Hinweis `[missing]` erhalten.
 
+Die Tabellen `eastwest_libraries` und `eastwest_patches` enthalten alle Bibliotheken. Beim ersten Öffnen einer Datenbank bis Version 1.1.1 übernimmt Composer Atlas Favoriten und eigene Einträge aus `opus_patches` und sucht die Bibliotheken neu. Die alten Tabellen bleiben unverändert.
+
 ## Favoriten und eigene Einträge
 
 Die folgenden Befehle laufen aus dem Projektordner. Verwende für einen Favoriten den relativen Pfad aus den Suchergebnissen.
@@ -14,7 +16,7 @@ dotnet run --project src/ComposerAtlas.Cli -- catalog --add 'Eigener Übergang' 
 dotnet run --project src/ComposerAtlas.Cli -- catalog --favorites
 ```
 
-`--unfavorite <Pfad>` entfernt die Markierung. `--add` mit dem Pfad eines eigenen Eintrags ändert dessen Anzeigenamen. Der Pfad ist relativ zum Ordner `Hollywood Strings Opus Instruments`. Eigene Einträge sind Verweise und können auch für später bereitgestellte Dateien erfasst werden. Der Befehl erzeugt keine Patch-Datei. In der JSON-Ausgabe hat ein eigener, ungeprüfter Eintrag den Verfügbarkeitswert `null`.
+`--unfavorite <Pfad>` entfernt die Markierung. `--add` mit dem Pfad eines eigenen Eintrags ändert dessen Anzeigenamen. Der Pfad ist relativ zum Instrumentenordner der Bibliothek. Ohne `--library` gehört ein eigener Eintrag zu Hollywood Strings Diamond. Gibt es einen Favoritenpfad in mehreren Bibliotheken, verlangt der Befehl `--library <Name>`. Eigene Einträge sind Verweise und können auch für später bereitgestellte Dateien erfasst werden. Der Befehl erzeugt keine Patch-Datei. In der JSON-Ausgabe hat ein eigener, ungeprüfter Eintrag den Verfügbarkeitswert `null`.
 
 ## Geprüfter Umfang
 
@@ -26,6 +28,8 @@ dotnet run --project src/ComposerAtlas.Cli -- catalog --favorites
 
 Nach **XML importieren…** eine Spur mit übernommenem VST3-Zustand auswählen. In den Spureigenschaften **VST3-Preset im Katalog speichern…** wählen, einen Namen angeben und speichern. Unter **Eigene VST3-Presets** lassen sich die Einträge anhand des Preset- oder Plug-in-Namens suchen. Die Datenbank speichert den Zustand und den MIDI-Kanal des Instruments. Die Quell-XML wird beim späteren Hinzufügen nicht mehr benötigt.
 
+**Preset entfernen…** oder Entf löscht die ausgewählten eigenen Presets nach einer Rückfrage aus dem Katalog. Zuordnungen von Cubase-Spurarchiven, die sie verwenden, werden dabei gelöst. Vorhandene Templates behalten ihren Zustand.
+
 Mit **Neu** ein leeres Template öffnen. Jedes Hinzufügen eines gespeicherten Presets erzeugt eine eigene Instanz. Weitere Spuren können anschließend aus dem Opus-Katalog ergänzt werden. Der gespeicherte Zustand wird beim Einfügen in das Template übernommen. Für die spätere Wiedergabe in Cubase müssen das Plug-in und etwaige benötigte Bibliotheken installiert sein.
 
 Wiederholtes Speichern derselben Aufnahme unter demselben Namen und MIDI-Kanal verwendet den bestehenden Eintrag. Geänderte Aufnahmen bleiben als separate Einträge erhalten. Ein automatisierter Test prüft die Suche nach erneutem Öffnen der Datenbank, die unveränderte Opus-Suche, unabhängige Instanzen und den gemeinsamen XML-Export ohne Quellarchiv.
@@ -34,7 +38,7 @@ Wiederholtes Speichern derselben Aufnahme unter demselben Namen und MIDI-Kanal v
 
 Plugin Atlas veröffentlicht nach einer Ordneranalyse die gefundenen VST3-Instrumente und VST3-Effekte im versionierten, lokalen Inventar `%LOCALAPPDATA%/PluginAtlas/instrument-inventory.json`. Composer Atlas liest dieses Inventar unter **Plugin Atlas · VST3** und aktualisiert die Ansicht nach einem Wechsel zurück zu Composer Atlas oder mit **Aktualisieren**. Sampler werden als VST3-Instrumente geführt. Welche Bibliotheks-Patches darin verfügbar sind, liefert jeweils der Bibliotheksadapter.
 
-Im Bibliotheksmenü **Audio Imperia · Nucleus** auswählen. Composer Atlas liest die installierten `.nki`-Instrumente der registrierten Nucleus-Bibliothek. Der integrierte Plugin-Atlas-Scanner identifiziert Kontakt 8 und Opus aus der Oberfläche. **Alle Instrumente** durchsucht das Plugin-Atlas-Inventar, Nucleus, die Opus-Bibliothek, Retrologue und eigene VST3-Presets gemeinsam. Mehrere Einträge mit Strg oder Umschalt markieren und über **Spuren hinzufügen** übernehmen oder zusammen in die Spurliste ziehen. Eine Aktion **Rückgängig** entfernt die gesamte Hinzufügung.
+In der Patch-Bibliothek nach `Nucleus` suchen. Composer Atlas liest die installierten `.nki`-Instrumente der registrierten Nucleus-Bibliothek. **Alle Instrumente** durchsucht das Plugin-Atlas-Inventar, Nucleus, die EastWest-Bibliotheken, Retrologue und eigene VST3-Presets gemeinsam. Mehrere Einträge mit Strg oder Umschalt markieren und über **Spuren hinzufügen** übernehmen oder zusammen in die Spurliste ziehen. Eine Aktion **Rückgängig** entfernt die gesamte Hinzufügung.
 
 Einträge mit **Bereit für XML-Export** verwenden einen zuvor zugeordneten Cubase-Spurzustand. Zur einmaligen Zuordnung die gewünschten VST3-Instrumente oder Nucleus-Patches auswählen und **Cubase-Spurarchiv zuordnen…** wählen. Gibt es mehrere Spuren für dieselbe VST3-Klasse, müssen die Spurnamen im Archiv den Katalognamen entsprechen. Die Zuordnung wird vor dem Speichern angezeigt und gilt für künftig eingefügte Spuren. Einträge mit **Wird beim Export geladen** brauchen keine Zuordnung. Der [Cubase-Export](009-cubase-export.md) lädt Plug-ins im Standardzustand und Nucleus-Patches fertig in Kontakt.
 
