@@ -77,7 +77,7 @@ public sealed partial class MainWindow : Window
         UndoButton.Content = Text("Undo");
         RedoButton.Content = Text("Redo");
         SettingsMenuItem.Content = Text("Settings");
-        AboutItem.Content = Text("About");
+        SetAboutLabels();
         SetUpdateLabels();
         ToolTipService.SetToolTip(OpenItem, $"{Text("Open")} (Ctrl+O)");
         ToolTipService.SetToolTip(SaveButton, $"{Text("Save")} (Ctrl+S)");
@@ -117,6 +117,10 @@ public sealed partial class MainWindow : Window
             foreach (var group in MainMenu.MenuItems.OfType<NavigationViewItem>())
                 group.IsExpanded = false;
 
+        // Groups only open their submenu, and the settings are a dialog. Everything else belongs to one of the two pages.
+        if (args.InvokedItemContainer is NavigationViewItem { MenuItems.Count: 0 } item && item != SettingsMenuItem)
+            ShowPage(about: item == AboutItem);
+
         var routed = new RoutedEventArgs();
         switch (args.InvokedItemContainer?.Name)
         {
@@ -141,7 +145,6 @@ public sealed partial class MainWindow : Window
             case nameof(ResourceDeferItem): ResourceDeferClicked(sender, routed); break;
             case nameof(ResourceActivateItem): ResourceActivateClicked(sender, routed); break;
             case nameof(SettingsMenuItem): SettingsClicked(sender, routed); break;
-            case nameof(AboutItem): AboutClicked(sender, routed); break;
         }
     }
 
@@ -499,6 +502,7 @@ public sealed partial class MainWindow : Window
 
     private bool MoveHistory(bool undo)
     {
+        ShowPage(about: false);
         var id = SelectedTrack?.Id;
         var changed = undo ? viewModel.Editor.Undo() : viewModel.Editor.Redo();
         if (changed)
@@ -567,6 +571,7 @@ public sealed partial class MainWindow : Window
     private async void OpenShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+        ShowPage(about: false);
         await OpenDocumentAsync();
     }
 

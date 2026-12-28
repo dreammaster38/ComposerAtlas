@@ -314,7 +314,11 @@
   <data name="ErrorCatalog" xml:space="preserve"><value>Der lokale Katalog konnte nicht gelesen oder geschrieben werden.</value></data>
   <data name="About" xml:space="preserve"><value>Über Composer Atlas</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="AboutDescription" xml:space="preserve"><value>Wiederverwendbare Cubase-Templates mit Instrumenten und Patches verschiedener Hersteller erstellen.</value></data>
+  <data name="Editor" xml:space="preserve"><value>Template-Editor</value></data>
+  <data name="AboutDevelopmentVersion" xml:space="preserve"><value>Version {0} · Entwicklungsstand {1}</value></data>
+  <data name="AboutReleaseNotes" xml:space="preserve"><value>Versionshinweise auf GitHub</value></data>
+  <data name="AboutReportProblem" xml:space="preserve"><value>Problem melden</value></data>
+  <data name="AboutDescription" xml:space="preserve"><value>Composer Atlas erstellt wiederverwendbare Cubase-Templates mit Instrumenten und Patches verschiedener Hersteller und exportiert sie für Cubase Pro, Artist und Elements.</value></data>
   <data name="License" xml:space="preserve"><value>Lizenz</value></data>
   <data name="ThirdPartyLicenses" xml:space="preserve"><value>Lizenzen von Drittanbietern</value></data>
   <data name="SourceCode" xml:space="preserve"><value>Quellcode auf GitHub</value></data>

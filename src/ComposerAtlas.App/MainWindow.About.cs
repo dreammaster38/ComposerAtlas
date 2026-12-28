@@ -7,92 +7,71 @@
 // See the "License" section in README.md for details.
 
 using System.Reflection;
+using ComposerAtlas.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Xaml.Input;
 
 namespace ComposerAtlas.App;
 
 public sealed partial class MainWindow
 {
-    private async void AboutClicked(object sender, RoutedEventArgs args) => await WithFileOperation(async () =>
+    private void SetAboutLabels()
     {
-        var assembly = typeof(MainWindow).Assembly;
-        // The build adds the commit after a plus sign.
-        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
-        // The icon file is no option here, because an image element would show its smallest size.
-        var icon = new Image
-        {
-            Source = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "ComposerAtlas.png"))), Width = 48, Height = 48
-        };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(icon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
-        var linkPadding = new Thickness(0, 5, 0, 6);
-        var license = new HyperlinkButton { Content = "Mozilla Public License 2.0", Padding = linkPadding };
-        var thirdParty = new HyperlinkButton { Content = Text("ThirdPartyLicenses"), Padding = linkPadding };
-        var sourceCode = new HyperlinkButton
-        {
-            Content = Text("SourceCode"), NavigateUri = new Uri("https://github.com/dreammaster38/ComposerAtlas"), Padding = linkPadding
-        };
-        var dialog = ProductionDialog(Text("About"), new ScrollViewer
-        {
-            Content = new StackPanel
-            {
-                Spacing = 16, MinWidth = 320,
-                Children =
-                {
-                    new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal, Spacing = 12,
-                        Children =
-                        {
-                            icon,
-                            new StackPanel
-                            {
-                                Children =
-                                {
-                                    new TextBlock { Text = "Composer Atlas", Style = (Style)Application.Current.Resources["SubtitleTextBlockStyle"] },
-                                    // Selectable, so that it can be copied into a bug report.
-                                    new TextBlock { Text = Format("AboutVersion", version), IsTextSelectionEnabled = true }
-                                }
-                            }
-                        }
-                    },
-                    new TextBlock { Text = Text("AboutDescription"), TextWrapping = TextWrapping.Wrap },
-                    new StackPanel
-                    {
-                        Children =
-                        {
-                            new TextBlock { Text = Text("License"), Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"] },
-                            new TextBlock { Text = "© 2026 Thomas Guenther", Margin = new Thickness(0, 0, 0, 4) }, license, thirdParty, sourceCode
-                        }
-                    }
-                }
-            }
-        }, "");
-        dialog.CloseButtonText = Text("ExportReviewClose");
-        // Only one dialog can be open at a time, so this one makes room for the license and comes back afterwards.
-        (string Title, string FileName)? document = null;
-        license.Click += (_, _) => { document = ((string)license.Content, "LICENSE.txt"); dialog.Hide(); };
-        thirdParty.Click += (_, _) => { document = ((string)thirdParty.Content, "THIRD-PARTY-NOTICES.txt"); dialog.Hide(); };
-        while (true)
-        {
-            document = null;
-            await dialog.ShowAsync();
-            if (document is not { } selected)
-                break;
-            await ShowLicenseAsync(selected.Title, selected.FileName);
-        }
-    });
+        EditorItem.Content = Text("Editor");
+        AboutItem.Content = AboutHeading.Text = Text("About");
+        AboutVersionText.Text = DescribeVersion();
+        AboutDescriptionText.Text = Text("AboutDescription");
+        ReleaseNotesLink.Content = Text("AboutReleaseNotes");
+        ReportProblemLink.Content = Text("AboutReportProblem");
+        SourceCodeLink.Content = Text("SourceCode");
+        LicenseHeading.Text = Text("License");
+        ThirdPartyLink.Content = Text("ThirdPartyLicenses");
+    }
 
-    private async Task ShowLicenseAsync(string title, string fileName)
+    private static string DescribeVersion()
     {
-        using var reader = new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream(fileName)!);
+        // The build adds the commit after a plus sign.
+        var parts = typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+');
+        if (!parts[0].EndsWith("-dev", StringComparison.Ordinal))
+            return Format("AboutVersion", parts[0]);
+        // Builds from the source folder have no number of their own, so they name the release they are based on.
+        var commit = parts.Length > 1 ? parts[1][..Math.Min(7, parts[1].Length)] : "";
+        return Format("AboutDevelopmentVersion", ReleaseNotes.Read(ReadDocument("CHANGELOG.md"))[0].Version, commit).TrimEnd();
+    }
+
+    private void ShowPage(bool about)
+    {
+        AboutPage.Visibility = about ? Visibility.Visible : Visibility.Collapsed;
+        EditorPage.Visibility = about ? Visibility.Collapsed : Visibility.Visible;
+        MainMenu.SelectedItem = about ? AboutItem : EditorItem;
+    }
+
+    private void AboutEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ShowPage(about: false);
+        EditorItem.Focus(FocusState.Keyboard);
+    }
+
+    private async void LicenseClicked(object sender, RoutedEventArgs args) => await ShowLicenseAsync((string)LicenseLink.Content, "LICENSE.txt");
+    private async void ThirdPartyClicked(object sender, RoutedEventArgs args) => await ShowLicenseAsync((string)ThirdPartyLink.Content, "THIRD-PARTY-NOTICES.txt");
+
+    private Task ShowLicenseAsync(string title, string fileName) => WithFileOperation(async () =>
+    {
         var dialog = ProductionDialog(title, new ScrollViewer
         {
-            Content = new TextBlock { Text = await reader.ReadToEndAsync(), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
+            Content = new TextBlock { Text = ReadDocument(fileName), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }
         }, "");
         dialog.CloseButtonText = Text("ExportReviewClose");
         dialog.Resources["ContentDialogMaxWidth"] = 720d;
         await dialog.ShowAsync();
+    });
+
+    /// <summary>Reads a text file that is embedded in the app.</summary>
+    private static string ReadDocument(string name)
+    {
+        using var reader = new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream(name)!);
+        return reader.ReadToEnd();
     }
 }
