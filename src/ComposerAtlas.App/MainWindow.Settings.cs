@@ -25,6 +25,9 @@ public sealed partial class MainWindow
 
     private void SetSettingsLabels()
     {
+        ShowLibrarySearchText();
+        LibrarySearchCancel.Content = Text("Cancel");
+        AutomationProperties.SetName(LibrarySearchCancel, Text("SearchPathCancel"));
         SettingsMenuItem.Content = SettingsHeading.Text = Text("Settings");
         LanguageBox.Header = Text("SettingsLanguage");
         ThemeBox.Header = Text("SettingsTheme");
@@ -173,9 +176,40 @@ public sealed partial class MainWindow
             if (number == searchPathChanges)
                 ShowSearchPathStatus(ErrorText.Describe(error));
         }
+        catch (OperationCanceledException)
+        {
+            if (number == searchPathChanges)
+                ShowSearchPathStatus(Text("SearchPathCanceled"));
+        }
         if (source != NativePresetSourceIndex)
             Browse();
+        // The user may have left the settings in the meantime.
+        if (number == searchPathChanges && SettingsPage.Visibility == Visibility.Collapsed)
+            Status.Text = SearchPathStatus.Text;
     }
+
+    private async void LibrarySearchChanged()
+    {
+        if (!viewModel.IsSearching)
+        {
+            var focused = LibrarySearchCancel.FocusState != FocusState.Unfocused;
+            LibrarySearchBar.Visibility = Visibility.Collapsed;
+            if (focused)
+                (MainMenu.SelectedItem as Control)?.Focus(FocusState.Programmatic);
+            return;
+        }
+        ShowLibrarySearchText();
+        if (LibrarySearchBar.Visibility == Visibility.Visible)
+            return;
+        // Most searches end before the bar would be readable.
+        await Task.Delay(500);
+        if (viewModel.IsSearching)
+            LibrarySearchBar.Visibility = Visibility.Visible;
+    }
+
+    private void ShowLibrarySearchText() => LibrarySearchText.Text = Text(viewModel.IsCancelingSearch ? "SearchPathCanceling" : "SearchPathScanning");
+
+    private void LibrarySearchCancelClicked(object sender, RoutedEventArgs args) => viewModel.CancelSearch();
 
     private void ShowSearchPathStatus(string text)
     {

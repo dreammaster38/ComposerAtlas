@@ -13,7 +13,7 @@ Dieses Dokument beschreibt den Zielumfang. Die [Roadmap](ROADMAP.md) ordnet ihn 
 
 ## Katalog und Instrumente
 
-- Herstellerspezifische Erweiterungen erkennen installierte Produkte, Bibliotheken und deren Inhalte automatisch. Anwender können Bibliotheken auch manuell definieren. Dafür fügen sie mehrere Suchordner hinzu, wahlweise mit Unterordnern, deren Format die Anwendung ohne Herstellerauswahl erkennt. Die Suche über die Windows-Registry ist abschaltbar.
+- Herstellerspezifische Erweiterungen erkennen installierte Produkte, Bibliotheken und deren Inhalte automatisch. Anwender können Bibliotheken auch manuell definieren. Dafür fügen sie mehrere Suchordner hinzu, wahlweise mit Unterordnern, deren Format die Anwendung ohne Herstellerauswahl erkennt. Die Suche über die Windows-Registry ist abschaltbar. Die Suche läuft im Hintergrund und lässt sich auf jeder Seite abbrechen.
 - Der Instrumentenkatalog ordnet musikalischen Instrumentengruppen austauschbare Bibliotheken zu. So können Streicher und Blechbläser aus unterschiedlichen Produkten stammen.
 - Standardmäßig erhält jedes Instrument eine eigene Instanz. Alternativ teilen sich Instrumente eine Instanz über verschiedene MIDI-Kanäle oder verteilen sich frei auf mehrere Instanzen.
 - Je nach Instrument sind separate Spuren pro Artikulation, Keyswitches und Cubase Expression Maps wählbar. Expression Maps sind die bevorzugte Variante.

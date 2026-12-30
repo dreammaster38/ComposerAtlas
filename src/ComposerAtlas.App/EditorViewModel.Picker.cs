@@ -27,8 +27,13 @@ internal sealed partial class EditorViewModel
     public async Task<PickerEntry[]> LoadPickerAsync()
     {
         await EnsureOpusLibrariesAsync();
-        if (kontakt is null || spitfire is null)
-            await ScanLibrariesAsync();
+        try
+        {
+            if (kontakt is null || spitfire is null)
+                await ScanLibrariesAsync();
+        }
+        // The other instruments stay usable.
+        catch (OperationCanceledException) { }
         return await Task.Run(ReadPicker);
     }
 

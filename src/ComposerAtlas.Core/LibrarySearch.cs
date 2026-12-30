@@ -6,6 +6,8 @@
 //
 // See the "License" section in README.md for details.
 
+using System.IO.Enumeration;
+
 namespace ComposerAtlas.Core;
 
 /// <summary>What one added folder contains. The catalogs of the vendors read these places.</summary>
@@ -23,7 +25,7 @@ public static class LibrarySearch
     private static readonly Dictionary<SearchFolder, FoundLibraries> Known = [];
 
     /// <summary>The contents of the added folders. Each folder is searched only once until Forget is called.</summary>
-    public static FoundLibraries[] Current()
+    public static FoundLibraries[] Current(CancellationToken cancellation = default)
     {
         lock (Access)
         {
@@ -31,7 +33,7 @@ public static class LibrarySearch
             foreach (var removed in Known.Keys.Except(folders).ToArray())
                 Known.Remove(removed);
             foreach (var folder in folders.Where(folder => !Known.ContainsKey(folder)))
-                Known.Add(folder, Scan(folder.Path, folder.Subfolders));
+                Known.Add(folder, Scan(folder.Path, folder.Subfolders, cancellation));
             return folders.Select(folder => Known[folder]).ToArray();
         }
     }
@@ -43,7 +45,7 @@ public static class LibrarySearch
             Known.Clear();
     }
 
-    public static FoundLibraries Scan(string folder, bool subfolders = true)
+    public static FoundLibraries Scan(string folder, bool subfolders = true, CancellationToken cancellation = default)
     {
         var eastWest = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var kontakt = new List<KontaktFolder>();
@@ -53,6 +55,7 @@ public static class LibrarySearch
         var pending = new Stack<string>([folder]);
         while (pending.TryPop(out var current))
         {
+            cancellation.ThrowIfCancellationRequested();
             FileSystemInfo[] entries;
             try { entries = new DirectoryInfo(current).GetFileSystemInfos(); }
             // A folder that cannot be read must not hide the others.
@@ -114,6 +117,20 @@ public static class LibrarySearch
             return found;
         }
     }
+
+    /// <summary>Lists the matching files in a folder and its subfolders. It can be canceled at every file, even if none matches.</summary>
+    internal static IEnumerable<string> FindFiles(string root, Func<string, bool> matches, CancellationToken cancellation) =>
+        new FileSystemEnumerable<string>(root, (ref FileSystemEntry entry) => entry.ToFullPath(), new EnumerationOptions
+        {
+            RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint
+        })
+        {
+            ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+            {
+                cancellation.ThrowIfCancellationRequested();
+                return !entry.IsDirectory && matches(entry.FileName.ToString());
+            }
+        };
 
     private static string LibraryName(string root)
     {

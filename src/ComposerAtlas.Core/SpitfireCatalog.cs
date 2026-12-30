@@ -39,20 +39,21 @@ public static partial class SpitfireCatalog
     public static SpitfirePlugin? FindPlugin(PatchReference patch) => Plugins.FirstOrDefault(plugin => plugin.Library == patch.Library);
 
     /// <summary>Reads the presets of all installed libraries. Unreadable files are left out.</summary>
-    public static StoredPatch[] Read(IReadOnlyDictionary<LibraryReference, string>? presetRoots = null)
+    public static StoredPatch[] Read(IReadOnlyDictionary<LibraryReference, string>? presetRoots = null,
+        CancellationToken cancellation = default)
     {
-        presetRoots ??= PresetRoots();
-        var options = new EnumerationOptions
-        {
-            RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint
-        };
+        presetRoots ??= PresetRoots(cancellation);
         return Plugins.Where(plugin => presetRoots.ContainsKey(plugin.Library)).SelectMany(plugin =>
         {
             var root = presetRoots[plugin.Library];
             string[] files;
-            try { files = Directory.EnumerateFiles(root, "*" + Extension, options).Order(StringComparer.OrdinalIgnoreCase).ToArray(); }
+            try { files = LibrarySearch.FindFiles(root, HasPresetExtension, cancellation).Order(StringComparer.OrdinalIgnoreCase).ToArray(); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return []; }
-            var presets = files.Select(file => (File: file, Title: ReadTitle(file, plugin))).Where(preset => preset.Title is not null).ToArray();
+            var presets = files.Select(file =>
+            {
+                cancellation.ThrowIfCancellationRequested();
+                return (File: file, Title: ReadTitle(file, plugin));
+            }).Where(preset => preset.Title is not null).ToArray();
             var repeated = presets.GroupBy(preset => preset.Title!.Value.Name, StringComparer.OrdinalIgnoreCase)
                 .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
             // The choir has the same names for women and men, so only those need their section.
@@ -63,8 +64,8 @@ public static partial class SpitfireCatalog
     }
 
     /// <summary>The registered preset folders. The added folders supply the libraries that are not registered.</summary>
-    public static Dictionary<LibraryReference, string> PresetRoots() =>
-        WithAdded(SearchPaths.Current.UseRegistry ? RegisteredRoots() : [], LibrarySearch.Current());
+    public static Dictionary<LibraryReference, string> PresetRoots(CancellationToken cancellation = default) =>
+        WithAdded(SearchPaths.Current.UseRegistry ? RegisteredRoots() : [], LibrarySearch.Current(cancellation));
 
     /// <summary>Adds the libraries in the added folders. The presets name their plug-in.</summary>
     public static Dictionary<LibraryReference, string> WithAdded(IReadOnlyDictionary<LibraryReference, string> registered, IEnumerable<FoundLibraries> added)
@@ -85,6 +86,7 @@ public static partial class SpitfireCatalog
         return roots;
     }
 
+    private static bool HasPresetExtension(string name) => Path.GetExtension(name).Equals(Extension, StringComparison.OrdinalIgnoreCase);
     private static SpitfirePlugin? FindPlugin(string preset) => Plugins.FirstOrDefault(plugin => ReadTitle(preset, plugin) is not null);
 
     /// <summary>The preset folders that the Spitfire installer registered.</summary>

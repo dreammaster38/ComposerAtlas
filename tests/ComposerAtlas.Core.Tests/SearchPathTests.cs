@@ -23,6 +23,7 @@ internal static class SearchPathTests
             CheckStorage(directory.CreateSubdirectory("storage").FullName);
             CheckEastWest(directory.CreateSubdirectory("eastwest").FullName);
             CheckOthers(directory.CreateSubdirectory("others").FullName);
+            CheckCancellation(directory.CreateSubdirectory("cancel").FullName);
         }
         finally
         {
@@ -88,6 +89,10 @@ internal static class SearchPathTests
         store.SetFavorite(silk, true);
         store.Forget(Path.Combine(root, "Par"));
         Check(store.Search("silk").Length == 2, "A folder whose name only starts the same must not be affected.");
+        store.Forget(root, library => OpusCatalog.IsSearched(library, [new(parent), new(Path.Combine(root, "Single"), false)], configuration));
+        Check(store.InstrumentRoots().Keys.Select(library => library.LibraryId).ToHashSet().SetEquals(["ra", "silk"]),
+            "Libraries from the EastWest configuration or another added folder must stay without a new search.");
+        store.Refresh(OpusCatalog.Open(libraryConfiguration: configuration, added: added));
         store.Forget(parent);
         store.Forget(single);
         Check(store.Search("").Select(patch => patch.Name).ToHashSet().SetEquals(["Oud", "Bawu"])
@@ -96,6 +101,27 @@ internal static class SearchPathTests
             "Removing a folder must remove its patches. Favorites stay as missing and keep the library name.");
         store.Refresh(OpusCatalog.Open(libraryConfiguration: configuration, added: added));
         Check(store.Search("silk").All(patch => patch.Available == true) && store.InstrumentRoots().Count == 3, "Adding the folder again must restore its patches.");
+    }
+
+    private static void CheckCancellation(string root)
+    {
+        AddFile(root, "EW Ra/Ra Opus Instruments/Oud.oib");
+        AddFile(root, "Kontakt/Instruments/A.nki");
+        AddFile(root, "Presets/B.nksf");
+        AddFile(root, "Presets/C.vstpreset");
+        using var source = new CancellationTokenSource();
+        var kontakt = new KontaktFolder("Kontakt", Path.Combine(root, "Kontakt", "Instruments"));
+        var spitfire = new Dictionary<LibraryReference, string> { [SpitfireCatalog.Plugins[0].Library] = Path.Combine(root, "Presets") };
+        Check(KontaktCatalog.Open([kontakt], source.Token).Patches.Count == 1 && OpusCatalog.Open(Path.Combine(root, "EW Ra"), cancellation: source.Token).Count == 1,
+            "A search that is not canceled must find everything.");
+        var found = LibrarySearch.Scan(root, cancellation: source.Token);
+        source.Cancel();
+        Throws<OperationCanceledException>(() => LibrarySearch.Scan(root, cancellation: source.Token));
+        Throws<OperationCanceledException>(() => KontaktCatalog.Open([kontakt], source.Token));
+        Throws<OperationCanceledException>(() => SpitfireCatalog.Read(spitfire, source.Token));
+        Throws<OperationCanceledException>(() => RetrologueCatalog.FindOwnPresets(found, source.Token));
+        Throws<OperationCanceledException>(() => OpusCatalog.Open(Path.Combine(root, "EW Ra"), cancellation: source.Token));
+        Console.WriteLine("PASS: canceling the search for libraries of every vendor.");
     }
 
     private static void CheckOthers(string root)
