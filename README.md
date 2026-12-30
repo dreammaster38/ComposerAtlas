@@ -171,6 +171,8 @@ The app is available in English and German, with a light or dark theme or the Wi
 
 Composer Atlas finds libraries through the EastWest configuration, the folders you added in Kontakt 8 and the entries of installers in the Windows registry. If a library is missing, add its folder under **Settings → Search for libraries**. You can add several folders, and each can hold libraries of different vendors. Clear **Search subfolders** for a folder if only the library or the files directly in it should be found. The app detects the supported formats by itself and leaves out folders whose name ends in `Samples`.
 
+The search runs in the background, so you can leave the settings and keep working. If it takes longer, a bar at the bottom of the window shows it. Select **Cancel** there to stop it. The libraries known so far stay in the list. **Refresh** in the patch library searches again.
+
 You can turn off the registry search there. A Kontakt library that is then only found in a folder gets its name from that folder. If this differs from the registered name, tracks in existing templates no longer find their patches until you turn the search on again.
 
 ### Keyboard shortcuts

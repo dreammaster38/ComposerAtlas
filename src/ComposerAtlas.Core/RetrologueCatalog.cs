@@ -53,11 +53,16 @@ public static class RetrologueCatalog
         .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Searches the added folders. Until then, only the presets in the standard folders are listed.</summary>
-    public static void ScanAddedFolders() => addedPresets = LibrarySearch.Current().SelectMany(FindOwnPresets).ToArray();
+    public static void ScanAddedFolders(CancellationToken cancellation = default) =>
+        addedPresets = LibrarySearch.Current(cancellation).SelectMany(found => FindOwnPresets(found, cancellation)).ToArray();
 
     /// <summary>The relative paths of the presets in an added folder. It can also contain presets of other plug-ins.</summary>
-    public static string[] FindOwnPresets(FoundLibraries found) =>
-        found.Vst3Presets.Where(IsOwnPreset).Select(file => Path.GetRelativePath(found.Folder, file).Replace('\\', '/')).ToArray();
+    public static string[] FindOwnPresets(FoundLibraries found, CancellationToken cancellation = default) =>
+        found.Vst3Presets.Where(file =>
+        {
+            cancellation.ThrowIfCancellationRequested();
+            return IsOwnPreset(file);
+        }).Select(file => Path.GetRelativePath(found.Folder, file).Replace('\\', '/')).ToArray();
 
     private static string[] FindPresets(string root)
     {

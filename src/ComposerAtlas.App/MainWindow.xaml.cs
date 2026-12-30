@@ -35,6 +35,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         SourceBox.AddHandler(UIElement.TappedEvent, new TappedEventHandler(SourceTapped), handledEventsToo: true);
+        viewModel.SearchChanged += LibrarySearchChanged;
         SetLabels();
         Shell.RequestedTheme = ThemePreference.Load();
         SelectPreferences();
@@ -186,6 +187,7 @@ public sealed partial class MainWindow : Window
                 Browse();
             await ScanOpusLibrariesAsync(refresh);
         }
+        catch (OperationCanceledException) { Status.Text = Text("SearchPathCanceled"); }
         finally { RefreshButton.IsEnabled = true; }
     }
 

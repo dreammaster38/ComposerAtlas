@@ -138,11 +138,13 @@ public sealed partial class OpusCatalogStore : IDisposable
 
     /// <summary>
     /// Removes the libraries below a folder that is no longer searched. Favorites and custom entries stay and are marked as missing.
+    /// Libraries whose instrument folder is still searched for another reason can be kept.
     /// </summary>
-    public void Forget(string folder)
+    public void Forget(string folder, Func<string, bool>? keep = null)
     {
         var parent = Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar;
-        var forgotten = Libraries().Where(library => (library.InstrumentRoot + Path.DirectorySeparatorChar).StartsWith(parent, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var forgotten = Libraries().Where(library => (library.InstrumentRoot + Path.DirectorySeparatorChar).StartsWith(parent, StringComparison.OrdinalIgnoreCase)
+            && keep?.Invoke(library.InstrumentRoot) != true).ToArray();
         using var transaction = connection.BeginTransaction();
         foreach (var library in forgotten)
         {

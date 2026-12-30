@@ -46,6 +46,8 @@ Unter **Einstellungen → Bibliotheken suchen** lassen sich mehrere Ordner hinzu
 
 Ordner, deren Name auf `Samples` endet, werden ausgelassen. In einer erkannten Bibliothek liest die Suche nur den Instrumentenordner. Das Ergebnis bleibt bis zum Neustart oder bis **Aktualisieren** erhalten. Wird ein Ordner entfernt, verschwinden seine EastWest-Patches aus dem Katalog. Favoriten bleiben als fehlend erhalten.
 
+Die Suche läuft im Hintergrund weiter, wenn die Einstellungen verlassen werden. Dauert sie länger als eine halbe Sekunde, zeigt sie eine Leiste am unteren Rand jeder Seite. **Abbrechen** beendet alle laufenden Suchen. Antwortet ein Laufwerk nicht, wartet der Abbruch auf dessen Antwort. Danach gilt weiter das Ergebnis der letzten vollständigen Suche. EastWest-Bibliotheken eines entfernten Ordners bleiben nur, wenn die EastWest-Konfiguration oder ein anderer Suchordner sie enthält. Den Rest gleicht **Aktualisieren** ab.
+
 **Bibliotheken auch über die Windows-Registry suchen** ist anfangs eingeschaltet. Ausgeschaltet liest Composer Atlas keine Einträge der Installer. `LibraryFolders.json` und die in Kontakt hinzugefügten Ordner gelten weiter. Eine nur im Suchordner gefundene Kontakt-Bibliothek heißt wie ihr Ordner. Weicht er vom registrierten Namen ab, finden Spuren vorhandener Templates ihre Patches erst wieder mit eingeschalteter Registry-Suche.
 
 ## Kontakt und Plugin Atlas

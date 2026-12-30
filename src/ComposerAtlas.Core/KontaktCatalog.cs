@@ -51,23 +51,18 @@ public sealed class KontaktCatalog
         "Native Instruments", "Kontakt 8", "user_config.db3");
 
     /// <summary>Finds the patches of the given folders or, without folders, of all libraries that Kontakt knows.</summary>
-    public static KontaktCatalog Open(IEnumerable<KontaktFolder>? folders = null)
+    public static KontaktCatalog Open(IEnumerable<KontaktFolder>? folders = null, CancellationToken cancellation = default)
     {
-        var options = new EnumerationOptions
-        {
-            RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint
-        };
         var libraries = new List<KontaktLibrary>();
         var patches = new List<StoredPatch>();
         // A folder added by the user can contain other libraries. Their patches stay with the more specific library.
         var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (library, found) in Identify(folders ?? InstalledFolders()))
+        foreach (var (library, found) in Identify(folders ?? InstalledFolders(cancellation)))
         {
             string[] files;
             try
             {
-                files = found ?? Directory.EnumerateFiles(library.InstrumentRoot, "*" + Extension, options)
-                    .Where(file => IsPatchFile(Path.GetFileName(file)))
+                files = found ?? LibrarySearch.FindFiles(library.InstrumentRoot, IsPatchFile, cancellation)
                     .Order(StringComparer.OrdinalIgnoreCase).ToArray();
             }
             // A disconnected drive must not hide the other libraries.
@@ -133,9 +128,9 @@ public sealed class KontaktCatalog
         return path;
     }
 
-    private static KontaktFolder[] InstalledFolders()
+    private static KontaktFolder[] InstalledFolders(CancellationToken cancellation = default)
     {
-        return WithAdded([.. SearchPaths.Current.UseRegistry ? RegisteredFolders() : [], .. ReadUserFolders(UserConfiguration)], LibrarySearch.Current());
+        return WithAdded([.. SearchPaths.Current.UseRegistry ? RegisteredFolders() : [], .. ReadUserFolders(UserConfiguration)], LibrarySearch.Current(cancellation));
     }
 
     /// <summary>

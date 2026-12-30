@@ -51,15 +51,15 @@ public sealed class OpusCatalog
     /// A given configuration is read without the folders added on this computer.
     /// </summary>
     public static OpusCatalog Open(string? libraryRoot = null, string? libraryConfiguration = null,
-        IReadOnlyList<FoundLibraries>? added = null)
+        IReadOnlyList<FoundLibraries>? added = null, CancellationToken cancellation = default)
     {
-        added ??= libraryRoot is null && libraryConfiguration is null ? LibrarySearch.Current() : [];
+        added ??= libraryRoot is null && libraryConfiguration is null ? LibrarySearch.Current(cancellation) : [];
         var libraries = new List<OpusLibrary>();
         var patches = new List<CatalogPatch>();
         foreach (var folder in libraryRoot is null ? LibraryFolders(libraryConfiguration, added) : [Path.GetFullPath(libraryRoot)])
         {
             var reference = Identify(folder);
-            if (libraries.Any(library => library.Reference == reference) || FindPatches(folder) is not { } found)
+            if (libraries.Any(library => library.Reference == reference) || FindPatches(folder, cancellation) is not { } found)
                 continue;
             libraries.Add(new(reference, DisplayName(folder), found.Root));
             patches.AddRange(found.Files.Select(file => new CatalogPatch(Path.GetFileNameWithoutExtension(file),
@@ -137,6 +137,22 @@ public sealed class OpusCatalog
             .ToArray();
     }
 
+    /// <summary>Tells whether the EastWest configuration or an added folder still leads to a library, without searching.</summary>
+    public static bool IsSearched(string instrumentRoot, IEnumerable<SearchFolder> folders, string? libraryConfiguration = null)
+    {
+        if (folders.Any(folder => folder.Subfolders && (instrumentRoot + Path.DirectorySeparatorChar).StartsWith(
+            Path.TrimEndingDirectorySeparator(folder.Path) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+            return true;
+        // A configured folder contains the libraries, and these contain their instrument folder.
+        var parent = Path.GetDirectoryName(Path.GetDirectoryName(instrumentRoot));
+        try
+        {
+            return ConfiguredFolders(libraryConfiguration ?? DefaultConfiguration)
+                .Any(folder => Path.TrimEndingDirectorySeparator(folder).Equals(parent, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return false; }
+    }
+
     private static string[] Children(string folder)
     {
         try { return Directory.GetDirectories(folder).Order(StringComparer.OrdinalIgnoreCase).ToArray(); }
@@ -159,9 +175,8 @@ public sealed class OpusCatalog
     }
 
     /// <summary>Native Opus patches replace the PLAY patches that older libraries still contain.</summary>
-    private static (string Root, string[] Files)? FindPatches(string libraryFolder)
+    private static (string Root, string[] Files)? FindPatches(string libraryFolder, CancellationToken cancellation)
     {
-        var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
         try
         {
             (string Root, string[] Files)? play = null;
@@ -169,7 +184,7 @@ public sealed class OpusCatalog
                 .OrderByDescending(folder => folder.EndsWith("Opus Instruments", StringComparison.OrdinalIgnoreCase))
                 .ThenBy(folder => folder, StringComparer.OrdinalIgnoreCase))
             {
-                var files = Directory.EnumerateFiles(root, "*", options).Where(IsPatchFile)
+                var files = LibrarySearch.FindFiles(root, IsPatchFile, cancellation)
                     .ToLookup(file => HasExtension(file, OpusExtension));
                 if (files[true].Any())
                     return (root, files[true].ToArray());

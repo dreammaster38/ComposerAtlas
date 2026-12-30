@@ -316,6 +316,9 @@
   <data name="SearchPathMissing" xml:space="preserve"><value>Folder currently unavailable</value></data>
   <data name="SearchPathKnown" xml:space="preserve"><value>This folder is already in the list.</value></data>
   <data name="SearchPathScanning" xml:space="preserve"><value>Searching for libraries…</value></data>
+  <data name="SearchPathCancel" xml:space="preserve"><value>Cancel the search for libraries</value></data>
+  <data name="SearchPathCanceling" xml:space="preserve"><value>Canceling the search…</value></data>
+  <data name="SearchPathCanceled" xml:space="preserve"><value>Search canceled. The libraries known so far stay in the list. To search again, select “Refresh” in the patch library.</value></data>
   <data name="SearchPathScanned" xml:space="preserve"><value>Search finished. Libraries found: {0}</value></data>
   <data name="UpdateReady" xml:space="preserve"><value>Version {0} is ready and will be installed the next time you open the app.</value></data>
   <data name="UpdateRestart" xml:space="preserve"><value>Restart now</value></data>

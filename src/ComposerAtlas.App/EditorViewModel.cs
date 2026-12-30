@@ -20,6 +20,8 @@ internal sealed partial class EditorViewModel
     private Task? opusScan;
     private readonly Lock opusAccess = new();
     private readonly Lock libraryAccess = new();
+    private CancellationTokenSource searchCancellation = new();
+    private readonly List<CancellationToken> searches = [];
 
     public EditorViewModel(string initialName)
     {
@@ -47,23 +49,57 @@ internal sealed partial class EditorViewModel
         return store.Libraries().Length == 0;
     }
 
+    /// <summary>A search for libraries starts or ends. Raised on the UI thread, like all calls that start or cancel a search.</summary>
+    public event Action? SearchChanged;
+    public bool IsSearching => searches.Count != 0;
+    /// <summary>All running searches were canceled, but a drive may still have to answer.</summary>
+    public bool IsCancelingSearch => IsSearching && searches.All(cancellation => cancellation.IsCancellationRequested);
+
+    /// <summary>Ends all running searches with an OperationCanceledException. The libraries found before stay.</summary>
+    public void CancelSearch()
+    {
+        var running = searchCancellation;
+        searchCancellation = new();
+        // A new search must not share one that is about to end.
+        opusScan = null;
+        running.Cancel();
+        SearchChanged?.Invoke();
+    }
+
+    private async Task SearchAsync(Action<CancellationToken> search)
+    {
+        var cancellation = searchCancellation.Token;
+        searches.Add(cancellation);
+        SearchChanged?.Invoke();
+        try { await Task.Run(() => search(cancellation)); }
+        finally
+        {
+            searches.Remove(cancellation);
+            SearchChanged?.Invoke();
+        }
+    }
+
     /// <summary>Searches the EastWest folders in the background. Callers share a scan that is already running. Called on the UI thread.</summary>
     public Task ScanOpusAsync()
     {
         if (opusScan is not { IsCompleted: false })
-            opusScan = Task.Run(() => ReadOpus(null));
+            opusScan = SearchAsync(cancellation => ReadOpus(null, cancellation));
         return opusScan;
     }
 
     // The search paths are read inside the lock, so the last scan always knows the latest ones.
-    private void ReadOpus(string? removedFolder)
+    private void ReadOpus(string? removedFolder, CancellationToken cancellation)
     {
         lock (opusAccess)
         {
             using var store = new OpusCatalogStore(databasePath);
             if (removedFolder is not null)
-                store.Forget(removedFolder);
-            store.Refresh(OpusCatalog.Open());
+            {
+                // Done before the search, so that canceling it neither keeps removed libraries nor loses the others.
+                var folders = SearchPaths.Current.Folders;
+                store.Forget(removedFolder, root => OpusCatalog.IsSearched(root, folders));
+            }
+            store.Refresh(OpusCatalog.Open(cancellation: cancellation));
         }
     }
 
@@ -76,8 +112,8 @@ internal sealed partial class EditorViewModel
         var libraries = ScanLibrariesAsync();
         if (foldersChanged)
         {
-            opusScan = Task.Run(() => ReadOpus(removedFolder));
-            try { await opusScan; }
+            var opus = opusScan = SearchAsync(cancellation => ReadOpus(removedFolder, cancellation));
+            try { await opus; }
             // The folders do not have to contain EastWest libraries.
             catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { }
         }
@@ -113,15 +149,18 @@ internal sealed partial class EditorViewModel
     }
 
     /// <summary>Finds the Kontakt libraries and the Spitfire and Retrologue presets. Until then BrowseLibraries returns no patches.</summary>
-    public Task ScanLibrariesAsync(bool refresh = false) => Task.Run(() =>
+    public Task ScanLibrariesAsync(bool refresh = false) => SearchAsync(cancellation =>
     {
         if (refresh)
             LibrarySearch.Forget();
         lock (libraryAccess)
         {
-            kontakt = KontaktCatalog.Open();
-            spitfire = SpitfireCatalog.Read();
-            RetrologueCatalog.ScanAddedFolders();
+            var kontaktFound = KontaktCatalog.Open(cancellation: cancellation);
+            var spitfireFound = SpitfireCatalog.Read(cancellation: cancellation);
+            RetrologueCatalog.ScanAddedFolders(cancellation);
+            // A canceled search keeps the previous results together.
+            kontakt = kontaktFound;
+            spitfire = spitfireFound;
         }
     });
 
@@ -183,7 +222,7 @@ internal sealed partial class EditorViewModel
         store.BindCatalogPresets(assignments);
     }
 
-    /// <summary>Waits for the first scan. Without EastWest the other instruments stay usable.</summary>
+    /// <summary>Waits for the first scan. Without EastWest, or after the user cancels, the other instruments stay usable.</summary>
     public async Task EnsureOpusLibrariesAsync()
     {
         try
@@ -191,7 +230,7 @@ internal sealed partial class EditorViewModel
             if (NeedsOpusScan())
                 await ScanOpusAsync();
         }
-        catch (Exception error) when (IsUnavailable(error)) { }
+        catch (Exception error) when (error is OperationCanceledException || IsUnavailable(error)) { }
     }
 
     public Dictionary<LibraryReference, string> OpusLibraries()

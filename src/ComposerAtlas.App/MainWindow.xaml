@@ -89,6 +89,10 @@
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Grid x:Name="EditorPage" Padding="20" RowSpacing="14">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -405,6 +409,19 @@
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
+                <!-- Shown on every page while libraries are searched. -->
+                <Border x:Name="LibrarySearchBar" Grid.Row="1" Style="{StaticResource CardBorder}" Padding="14,8" Margin="20,0,20,14" Visibility="Collapsed">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressRing Width="18" Height="18" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="LibrarySearchText" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <Button x:Name="LibrarySearchCancel" Grid.Column="2" Click="LibrarySearchCancelClicked" />
+                    </Grid>
+                </Border>
             </Grid>
         </NavigationView>
     </Grid>
