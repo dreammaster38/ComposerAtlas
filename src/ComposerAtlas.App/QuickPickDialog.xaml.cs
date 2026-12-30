@@ -39,21 +39,23 @@ public sealed partial class PickerCategory(string? vendor, string name) : INotif
     public override string ToString() => $"{Name} ({Count})";
 }
 
-public sealed partial class PickerRow(string title, string detail, string key, bool expanded, IReadOnlyList<PickerEntry> entries, bool isHeader)
+public sealed partial class PickerRow(string title, string detail, string key, int depth, bool expanded, IReadOnlyList<PickerEntry> entries, bool isHeader,
+    string hintKey = "QuickPickFolderHint")
     : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
     public string Title { get; } = title;
     public string Detail { get; } = detail;
     public string Key { get; } = key;
+    public int Depth { get; } = depth;
     public bool Expanded { get; } = expanded;
     public IReadOnlyList<PickerEntry> Entries { get; } = entries;
     public bool IsHeader { get; } = isHeader;
     public bool Enabled { get; } = entries.Any(entry => entry.Selectable);
     public bool? Checked { get; private set; } = false;
-    public Thickness Indent => new(IsHeader ? 0 : 20, 0, 0, 0);
+    public Thickness Indent => new(Depth * 20, 0, 0, 0);
     public FontWeight Weight => IsHeader ? FontWeights.SemiBold : FontWeights.Normal;
-    public string? Hint => IsHeader && Entries.Count(entry => entry.Selectable) > 1 ? MainWindow.Text("QuickPickFolderHint") : null;
+    public string? Hint => IsHeader && Entries.Count(entry => entry.Selectable) > 1 ? MainWindow.Text(hintKey) : null;
     public double TextOpacity => Enabled ? 1 : 0.55;
     public string Chevron => !IsHeader ? "" : Expanded ? "\uE70D" : "\uE76C";
     public Visibility DetailVisibility => Detail.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -167,16 +169,18 @@ public sealed partial class QuickPickDialog : ContentDialog
     {
         var grouping = SelectedGrouping;
         var visible = new List<PickerRow>();
-        foreach (var group in InstrumentPicker.Group(results, grouping))
-        {
-            var title = GroupTitle(group);
-            var key = $"{grouping}/{title}";
-            var expanded = expansion.TryGetValue(key, out var chosen) ? chosen
-                : results.Length <= ExpandLimit || group.Entries.Any(entry => entry.Kind == PickerKind.Plugin);
-            visible.Add(new(title, "", key, expanded, group.Entries, isHeader: true));
-            if (expanded)
-                visible.AddRange(group.Entries.Select(entry => new PickerRow(entry.Patch.Name, Detail(entry), "", false, new[] { entry }, isHeader: false)));
-        }
+        if (grouping == PickerGrouping.Library)
+            AddNodes(visible, InstrumentPicker.Tree(results, Text("NativePresetSource")), 0);
+        else
+            foreach (var group in InstrumentPicker.Group(results, grouping))
+            {
+                var title = GroupTitle(group);
+                var key = $"{grouping}/{title}";
+                var expanded = IsExpanded(key, group.Entries);
+                visible.Add(new(title, "", key, 0, expanded, group.Entries, isHeader: true));
+                if (expanded)
+                    AddEntries(visible, group.Entries, 1);
+            }
         rows = [.. visible];
         foreach (var row in rows)
             row.Refresh(selection);
@@ -185,6 +189,28 @@ public sealed partial class QuickPickDialog : ContentDialog
             : Text(entries.Length == 0 ? "AtlasScanFirst" : "QuickPickNoResults");
         UpdateSelection();
     }
+
+    /// <summary>Lists vendors, libraries and folders like the patch library. A heading without siblings is opened, because it offers no choice.</summary>
+    private void AddNodes(List<PickerRow> visible, IReadOnlyList<PickerNode> nodes, int depth)
+    {
+        foreach (var node in nodes)
+        {
+            var key = $"{PickerGrouping.Library}{node.Key}";
+            var expanded = IsExpanded(key, node.Entries, nodes.Count == 1);
+            visible.Add(new(node.Name, "", key, depth, expanded, node.AllEntries().ToArray(), isHeader: true,
+                node.Children.Count == 0 ? "QuickPickFolderHint" : "QuickPickFoldersHint"));
+            if (!expanded)
+                continue;
+            AddEntries(visible, node.Entries, depth + 1);
+            AddNodes(visible, node.Children, depth + 1);
+        }
+    }
+
+    private static void AddEntries(List<PickerRow> visible, IReadOnlyList<PickerEntry> entries, int depth) => visible.AddRange(
+        entries.Select(entry => new PickerRow(entry.Patch.Name, Detail(entry), "", depth, false, new[] { entry }, isHeader: false)));
+
+    private bool IsExpanded(string key, IReadOnlyList<PickerEntry> direct, bool single = false) => expansion.TryGetValue(key, out var chosen) ? chosen
+        : single || results.Length <= ExpandLimit || direct.Any(entry => entry.Kind == PickerKind.Plugin);
 
     private static string Detail(PickerEntry entry)
     {
@@ -222,7 +248,10 @@ public sealed partial class QuickPickDialog : ContentDialog
     private void ShowGroup(PickerRow header, double top, double rowHeight)
     {
         if (header.Expanded)
-            top = Math.Min(top, Results.ActualHeight - (header.Entries.Count + 1) * rowHeight);
+        {
+            var below = rows.SkipWhile(row => row != header).Skip(1).TakeWhile(row => row.Depth > header.Depth).Count();
+            top = Math.Min(top, Results.ActualHeight - (below + 1) * rowHeight);
+        }
         Results.UpdateLayout();
         Results.ScrollIntoView(header, ScrollIntoViewAlignment.Leading);
         Results.UpdateLayout();
@@ -256,7 +285,9 @@ public sealed partial class QuickPickDialog : ContentDialog
 
     private void Toggle(PickerRow row)
     {
-        if (!busy && row.IsHeader)
+        if (!busy && row.IsHeader && SelectedGrouping == PickerGrouping.Library)
+            selection.ToggleLibraries(row.Entries);
+        else if (!busy && row.IsHeader)
             selection.ToggleGroup(row.Title, row.Entries);
         else if (!busy)
             selection.Toggle(row.Entries[0]);

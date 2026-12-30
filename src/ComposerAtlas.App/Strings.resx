@@ -284,6 +284,7 @@
   <data name="QuickPickNoResults" xml:space="preserve"><value>No results.</value></data>
   <data name="QuickPickKontakt" xml:space="preserve"><value>Kontakt could not load the patch for {0} tracks. Load it in Kontakt.</value></data>
   <data name="QuickPickFolderHint" xml:space="preserve"><value>Tick the whole group to put its tracks in a folder</value></data>
+  <data name="QuickPickFoldersHint" xml:space="preserve"><value>Tick everything below. Each library folder becomes its own folder</value></data>
   <data name="QuickPickPatches" xml:space="preserve"><value>Patches</value></data>
   <data name="QuickPickPresets" xml:space="preserve"><value>Presets</value></data>
   <data name="QuickPickMissing" xml:space="preserve"><value>File missing</value></data>
