@@ -284,6 +284,7 @@
   <data name="QuickPickNoResults" xml:space="preserve"><value>Keine Treffer.</value></data>
   <data name="QuickPickKontakt" xml:space="preserve"><value>Bei {0} Spuren konnte Kontakt den Klang nicht laden. Lade ihn dort selbst.</value></data>
   <data name="QuickPickFolderHint" xml:space="preserve"><value>Ganze Gruppe markieren und ihre Spuren in einen Ordner legen</value></data>
+  <data name="QuickPickFoldersHint" xml:space="preserve"><value>Alles darunter markieren. Jeder Library-Ordner wird ein eigener Ordner</value></data>
   <data name="QuickPickPatches" xml:space="preserve"><value>Patches</value></data>
   <data name="QuickPickPresets" xml:space="preserve"><value>Presets</value></data>
   <data name="QuickPickMissing" xml:space="preserve"><value>Datei fehlt</value></data>

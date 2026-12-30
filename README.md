@@ -97,7 +97,7 @@ The instruments and sound libraries themselves are not included.
 ### Quick pick
 
 - Searches all available instruments by name, vendor or folder.
-- Groups them by vendor or type and lets you select several at once, or all search results.
+- Lists them by vendor, library and folder, or groups them by vendor or type, and lets you select several at once, or all search results.
 - Puts tracks in a Cubase folder when you tick a whole group.
 - Sets up groups and reverb by instrument family, groups only, or no routing.
 - Creates the file for Cubase Pro, Artist or Elements directly or adds the tracks to the open template.

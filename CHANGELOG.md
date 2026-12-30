@@ -9,6 +9,7 @@ Composer Atlas shows the entries of a new version once after an update.
 - The settings are now a page instead of a window. You can add several folders in which Composer Atlas looks for libraries and presets. It detects EastWest, Kontakt, Spitfire Audio and Retrologue by itself. For each folder, you can choose whether its subfolders are searched.
 - A new setting turns the search for libraries in the Windows registry on or off.
 - The search for libraries continues when you leave the settings. A bar at the bottom of every page shows it and lets you cancel it.
+- **Quick pick** lists instruments by vendor, library and folder, like the patch library. Ticking a vendor or library selects everything below it. Each library folder still gets its own folder in Cubase.
 
 ## 1.4.0
 
