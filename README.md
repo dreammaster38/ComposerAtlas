@@ -84,7 +84,7 @@ You can build and save templates in Composer Atlas without Cubase, but AI and LE
 | Source | What you can choose |
 | --- | --- |
 | EastWest libraries | Individual patches from every installed library that Opus can play, such as Hollywood Orchestra, Stormdrum or Ra |
-| Kontakt libraries | Individual patches (`.nki`) from registered libraries and from folders you added in Kontakt 8, loaded in Kontakt 8. Snapshots are not listed |
+| Kontakt libraries | Individual patches (`.nki`) from registered libraries and from folders you added in Kontakt 8 or in the settings, loaded in Kontakt 8. Snapshots are not listed |
 | Spitfire Audio plug-ins | The included NKS presets of BBC Symphony Orchestra, Appassionata Strings, Symphonic Motions, Originals Cinematic Pads and Originals Epic Choir |
 | Steinberg Retrologue | The synthesizer as an instrument track |
 | Other VST3 instruments | Every instrument found by Plugin Atlas, with its default sound |
@@ -165,7 +165,13 @@ Load an instrument without opening Cubase and play it with the on-screen keys or
 
 ### Language and appearance
 
-The app is available in English and German, with a light or dark theme or the Windows setting.
+The app is available in English and German, with a light or dark theme or the Windows setting. You can change both under **Settings** at the bottom of the menu.
+
+### Library folders
+
+Composer Atlas finds libraries through the EastWest configuration, the folders you added in Kontakt 8 and the entries of installers in the Windows registry. If a library is missing, add its folder under **Settings → Search for libraries**. You can add several folders, and each can hold libraries of different vendors. Clear **Search subfolders** for a folder if only the library or the files directly in it should be found. The app detects the supported formats by itself and leaves out folders whose name ends in `Samples`.
+
+You can turn off the registry search there. A Kontakt library that is then only found in a folder gets its name from that folder. If this differs from the registered name, tracks in existing templates no longer find their patches until you turn the search on again.
 
 ### Keyboard shortcuts
 

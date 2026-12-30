@@ -27,13 +27,13 @@ internal sealed partial class EditorViewModel
     public async Task<PickerEntry[]> LoadPickerAsync()
     {
         await EnsureOpusLibrariesAsync();
+        if (kontakt is null || spitfire is null)
+            await ScanLibrariesAsync();
         return await Task.Run(ReadPicker);
     }
 
     private PickerEntry[] ReadPicker()
     {
-        kontakt ??= KontaktCatalog.Open();
-        spitfire ??= SpitfireCatalog.Read();
         var plugins = Available(() => PluginAtlasInventory.Read());
         var vendors = InstrumentPicker.PluginVendors(plugins);
         var hasRetrologue = vendors.ContainsKey(RetrologueCatalog.ClassId);

@@ -46,12 +46,17 @@ public sealed class OpusCatalog
 
     internal static bool IsPatchFile(string path) => HasExtension(path, OpusExtension) || HasExtension(path, PlayExtension);
 
-    /// <summary>Reads one library folder or, without a folder, all libraries in the EastWest configuration.</summary>
-    public static OpusCatalog Open(string? libraryRoot = null, string? libraryConfiguration = null)
+    /// <summary>
+    /// Reads one library folder or, without a folder, all libraries in the EastWest configuration and in the added folders.
+    /// A given configuration is read without the folders added on this computer.
+    /// </summary>
+    public static OpusCatalog Open(string? libraryRoot = null, string? libraryConfiguration = null,
+        IReadOnlyList<FoundLibraries>? added = null)
     {
+        added ??= libraryRoot is null && libraryConfiguration is null ? LibrarySearch.Current() : [];
         var libraries = new List<OpusLibrary>();
         var patches = new List<CatalogPatch>();
-        foreach (var folder in libraryRoot is null ? LibraryFolders(libraryConfiguration) : [Path.GetFullPath(libraryRoot)])
+        foreach (var folder in libraryRoot is null ? LibraryFolders(libraryConfiguration, added) : [Path.GetFullPath(libraryRoot)])
         {
             var reference = Identify(folder);
             if (libraries.Any(library => library.Reference == reference) || FindPatches(folder) is not { } found)
@@ -61,7 +66,7 @@ public sealed class OpusCatalog
                 new PatchReference(reference, Path.GetRelativePath(found.Root, file).Replace('\\', '/')))));
         }
         if (libraries.Count == 0)
-            throw new DirectoryNotFoundException("No EastWest library with patches was found. Use --library-root.");
+            throw new DirectoryNotFoundException("No EastWest library with patches was found. Add its folder in the settings or use --library-root.");
         return new(libraries.ToArray(), patches.OrderBy(patch => patch.Reference.Library.LibraryId, StringComparer.Ordinal)
             .ThenBy(patch => patch.Reference.RelativePath, StringComparer.OrdinalIgnoreCase)
             .ThenBy(patch => patch.Reference.RelativePath, StringComparer.Ordinal).ToArray());
@@ -118,25 +123,39 @@ public sealed class OpusCatalog
             throw new InvalidDataException("The Plugin Atlas report does not identify an installed Opus VST3 module.");
         }
 
-        var commonFiles = Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles);
-        var bundle = Path.Combine(commonFiles, "VST3", "Opus.vst3");
+        var bundle = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles), "VST3", "Opus.vst3");
         return Path.Exists(bundle) ? new OpusInstallation(bundle, "VST3 directory") : null;
     }
 
-    private static string[] LibraryFolders(string? configuration)
+    private static string[] LibraryFolders(string? configuration, IReadOnlyList<FoundLibraries> added)
     {
-        configuration ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "East West", "LibraryFolders.json");
+        configuration ??= DefaultConfiguration;
+        var configured = File.Exists(configuration) || added.Count == 0 ? ConfiguredFolders(configuration) : [];
+        // A disconnected drive must not hide the libraries on the others.
+        return configured.Where(Directory.Exists).SelectMany(Children)
+            .Concat(added.SelectMany(found => found.EastWestLibraries))
+            .ToArray();
+    }
+
+    private static string[] Children(string folder)
+    {
+        try { return Directory.GetDirectories(folder).Order(StringComparer.OrdinalIgnoreCase).ToArray(); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    private static string DefaultConfiguration => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "East West", "LibraryFolders.json");
+
+    /// <summary>The folders that the EastWest software uses, including those on disconnected drives.</summary>
+    private static string[] ConfiguredFolders(string configuration)
+    {
         if (!File.Exists(configuration))
-            throw new FileNotFoundException($"EastWest library configuration not found. Use --library-root.", configuration);
+            throw new FileNotFoundException("EastWest library configuration not found. Add the library folder in the settings or use --library-root.", configuration);
 
         using var stream = File.OpenRead(configuration);
         var settings = JsonSerializer.Deserialize<EastWestConfiguration>(stream, JsonSerializerOptions.Web);
-        // A disconnected drive must not hide the libraries on the others.
-        return (settings?.LibraryFolders ?? [])
-            .Where(folder => !string.IsNullOrWhiteSpace(folder?.Path) && Directory.Exists(folder.Path))
-            .SelectMany(folder => Directory.GetDirectories(Path.GetFullPath(folder!.Path!)).Order(StringComparer.OrdinalIgnoreCase))
-            .ToArray();
+        return (settings?.LibraryFolders ?? []).Where(folder => !string.IsNullOrWhiteSpace(folder?.Path))
+            .Select(folder => Path.GetFullPath(folder!.Path!)).ToArray();
     }
 
     /// <summary>Native Opus patches replace the PLAY patches that older libraries still contain.</summary>

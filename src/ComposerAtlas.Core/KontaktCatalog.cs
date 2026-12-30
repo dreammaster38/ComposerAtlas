@@ -10,8 +10,8 @@ using Microsoft.Data.Sqlite;
 
 namespace ComposerAtlas.Core;
 
-/// <summary>A folder with Kontakt patches and the name that Kontakt shows for it.</summary>
-public sealed record KontaktFolder(string Name, string InstrumentRoot);
+/// <summary>A folder with Kontakt patches and the name that Kontakt shows for it. The patches are listed if they are already known.</summary>
+public sealed record KontaktFolder(string Name, string InstrumentRoot, string[]? Patches = null);
 
 /// <summary>An installed Kontakt library. The root is the folder that patch references are relative to.</summary>
 public sealed record KontaktLibrary(LibraryReference Reference, string Name, string InstrumentRoot);
@@ -38,6 +38,10 @@ public sealed class KontaktCatalog
     public IReadOnlyList<StoredPatch> Patches { get; }
 
     public static bool IsPatch(PatchReference patch) => patch.Library == Nucleus || patch.Library.ManufacturerId == Manufacturer;
+    // macOS archives contain a "._" file without an instrument for each patch.
+    internal static bool IsPatchFile(string name) => Path.GetExtension(name).Equals(Extension, StringComparison.OrdinalIgnoreCase)
+        && !name.StartsWith("._", StringComparison.Ordinal);
+
     public static bool NeedsKontaktSetup(InstrumentTrack track) => track.NativeSource is null && IsPatch(track.Patch);
     public static string KontaktModule => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),
         "VST3", "Kontakt 8.vst3");
@@ -57,14 +61,13 @@ public sealed class KontaktCatalog
         var patches = new List<StoredPatch>();
         // A folder added by the user can contain other libraries. Their patches stay with the more specific library.
         var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var library in Identify(folders ?? InstalledFolders()))
+        foreach (var (library, found) in Identify(folders ?? InstalledFolders()))
         {
             string[] files;
             try
             {
-                // macOS archives contain a "._" file without an instrument for each patch.
-                files = Directory.EnumerateFiles(library.InstrumentRoot, "*" + Extension, options)
-                    .Where(file => !Path.GetFileName(file).StartsWith("._", StringComparison.Ordinal))
+                files = found ?? Directory.EnumerateFiles(library.InstrumentRoot, "*" + Extension, options)
+                    .Where(file => IsPatchFile(Path.GetFileName(file)))
                     .Order(StringComparer.OrdinalIgnoreCase).ToArray();
             }
             // A disconnected drive must not hide the other libraries.
@@ -82,7 +85,7 @@ public sealed class KontaktCatalog
 
     /// <summary>The folders of all known libraries. This does not search for patches.</summary>
     public static Dictionary<LibraryReference, string> InstrumentRoots(IEnumerable<KontaktFolder>? folders = null) =>
-        Identify(folders ?? InstalledFolders()).ToDictionary(library => library.Reference, library => library.InstrumentRoot);
+        Identify(folders ?? InstalledFolders()).ToDictionary(item => item.Library.Reference, item => item.Library.InstrumentRoot);
 
     /// <summary>Reads the folders that the user added in Kontakt. The list is empty if Kontakt has no readable settings.</summary>
     public static KontaktFolder[] ReadUserFolders(string configuration)
@@ -130,7 +133,22 @@ public sealed class KontaktCatalog
         return path;
     }
 
-    private static IEnumerable<KontaktFolder> InstalledFolders() => RegisteredFolders().Concat(ReadUserFolders(UserConfiguration));
+    private static KontaktFolder[] InstalledFolders()
+    {
+        return WithAdded([.. SearchPaths.Current.UseRegistry ? RegisteredFolders() : [], .. ReadUserFolders(UserConfiguration)], LibrarySearch.Current());
+    }
+
+    /// <summary>
+    /// Appends the libraries in the folders added in Composer Atlas. The detected ones come first, so that their references stay the same.
+    /// </summary>
+    public static KontaktFolder[] WithAdded(IReadOnlyList<KontaktFolder> detected, IEnumerable<FoundLibraries> added) =>
+    [
+        .. detected,
+        .. added.SelectMany(found => found.KontaktLibraries).DistinctBy(folder => folder.InstrumentRoot, StringComparer.OrdinalIgnoreCase)
+            .ExceptBy(detected.Select(folder => folder.InstrumentRoot), folder => folder.InstrumentRoot, StringComparer.OrdinalIgnoreCase)
+            // Patches belong to the innermost folder.
+            .OrderByDescending(folder => folder.InstrumentRoot.Length).ThenBy(folder => folder.InstrumentRoot, StringComparer.OrdinalIgnoreCase)
+    ];
 
     /// <summary>Installers register their library here. Entries of effects and other plug-ins have no instrument folder.</summary>
     private static KontaktFolder[] RegisteredFolders()
@@ -154,7 +172,7 @@ public sealed class KontaktCatalog
     }
 
     // Kontakt's names are the same on every computer, unlike the installation folders.
-    private static IEnumerable<KontaktLibrary> Identify(IEnumerable<KontaktFolder> folders)
+    private static IEnumerable<(KontaktLibrary Library, string[]? Patches)> Identify(IEnumerable<KontaktFolder> folders)
     {
         var used = new HashSet<LibraryReference>();
         foreach (var folder in folders)
@@ -165,7 +183,7 @@ public sealed class KontaktCatalog
             var reference = id == Nucleus.LibraryId ? Nucleus : new LibraryReference(Manufacturer, id);
             for (var number = 2; !used.Add(reference); number++)
                 reference = new(Manufacturer, $"{id}-{number}");
-            yield return new(reference, folder.Name, folder.InstrumentRoot);
+            yield return (new(reference, folder.Name, folder.InstrumentRoot), folder.Patches);
         }
     }
 }

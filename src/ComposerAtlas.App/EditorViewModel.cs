@@ -18,6 +18,8 @@ internal sealed partial class EditorViewModel
     private volatile KontaktCatalog? kontakt;
     private volatile StoredPatch[]? spitfire;
     private Task? opusScan;
+    private readonly Lock opusAccess = new();
+    private readonly Lock libraryAccess = new();
 
     public EditorViewModel(string initialName)
     {
@@ -49,13 +51,41 @@ internal sealed partial class EditorViewModel
     public Task ScanOpusAsync()
     {
         if (opusScan is not { IsCompleted: false })
-            opusScan = Task.Run(() =>
-            {
-                var catalog = OpusCatalog.Open();
-                using var store = new OpusCatalogStore(databasePath);
-                store.Refresh(catalog);
-            });
+            opusScan = Task.Run(() => ReadOpus(null));
         return opusScan;
+    }
+
+    // The search paths are read inside the lock, so the last scan always knows the latest ones.
+    private void ReadOpus(string? removedFolder)
+    {
+        lock (opusAccess)
+        {
+            using var store = new OpusCatalogStore(databasePath);
+            if (removedFolder is not null)
+                store.Forget(removedFolder);
+            store.Refresh(OpusCatalog.Open());
+        }
+    }
+
+    /// <summary>
+    /// Searches the changed folders and returns the number of libraries. A scan that already runs may not know the change, so this always
+    /// starts a new one. EastWest libraries do not depend on the registry.
+    /// </summary>
+    public async Task<int> ApplySearchPathsAsync(bool foldersChanged, string? removedFolder)
+    {
+        var libraries = ScanLibrariesAsync();
+        if (foldersChanged)
+        {
+            opusScan = Task.Run(() => ReadOpus(removedFolder));
+            try { await opusScan; }
+            // The folders do not have to contain EastWest libraries.
+            catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { }
+        }
+        await libraries;
+        return await Task.Run(() => OpusLibraries().Values.Count(Directory.Exists) + (kontakt?.Libraries.Count ?? 0)
+            + (spitfire ?? []).DistinctBy(patch => patch.Reference.Library).Count()
+            // The first entry is the instrument without a preset.
+            + (RetrologueCatalog.Search("").Length > 1 ? 1 : 0));
     }
 
     public StoredPatch[] BrowseNativePresets(string query)
@@ -82,11 +112,17 @@ internal sealed partial class EditorViewModel
         store.DeleteNativePresets(presets);
     }
 
-    /// <summary>Finds the Kontakt libraries and Spitfire presets. Until then BrowseLibraries returns no patches.</summary>
-    public Task ScanLibrariesAsync() => Task.Run(() =>
+    /// <summary>Finds the Kontakt libraries and the Spitfire and Retrologue presets. Until then BrowseLibraries returns no patches.</summary>
+    public Task ScanLibrariesAsync(bool refresh = false) => Task.Run(() =>
     {
-        kontakt = KontaktCatalog.Open();
-        spitfire = SpitfireCatalog.Read();
+        if (refresh)
+            LibrarySearch.Forget();
+        lock (libraryAccess)
+        {
+            kontakt = KontaktCatalog.Open();
+            spitfire = SpitfireCatalog.Read();
+            RetrologueCatalog.ScanAddedFolders();
+        }
     });
 
     public string KontaktLibraryName(LibraryReference reference) =>

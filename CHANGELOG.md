@@ -2,6 +2,13 @@
 
 Composer Atlas shows the entries of a new version once after an update.
 
+## Unreleased
+
+### New
+
+- The settings are now a page instead of a window. You can add several folders in which Composer Atlas looks for libraries and presets. It detects EastWest, Kontakt, Spitfire Audio and Retrologue by itself. For each folder, you can choose whether its subfolders are searched.
+- A new setting turns the search for libraries in the Windows registry on or off.
+
 ## 1.4.0
 
 ### New

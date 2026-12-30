@@ -134,7 +134,31 @@ public sealed partial class OpusCatalogStore : IDisposable
 
     /// <summary>The instrument folders by library, for finding patch files.</summary>
     public Dictionary<LibraryReference, string> InstrumentRoots() =>
-        Libraries().ToDictionary(library => library.Reference, library => library.InstrumentRoot);
+        Libraries().Where(library => library.InstrumentRoot.Length != 0).ToDictionary(library => library.Reference, library => library.InstrumentRoot);
+
+    /// <summary>
+    /// Removes the libraries below a folder that is no longer searched. Favorites and custom entries stay and are marked as missing.
+    /// </summary>
+    public void Forget(string folder)
+    {
+        var parent = Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar;
+        var forgotten = Libraries().Where(library => (library.InstrumentRoot + Path.DirectorySeparatorChar).StartsWith(parent, StringComparison.OrdinalIgnoreCase)).ToArray();
+        using var transaction = connection.BeginTransaction();
+        foreach (var library in forgotten)
+        {
+            // The name of the library is still needed for the entries that stay.
+            using var command = CreateCommand("""
+                DELETE FROM eastwest_patches WHERE library_id = $library AND favorite = 0 AND custom = 0;
+                UPDATE eastwest_patches SET available = 0 WHERE library_id = $library AND custom = 0;
+                UPDATE eastwest_libraries SET instrument_root = '' WHERE library_id = $library;
+                DELETE FROM eastwest_libraries WHERE library_id = $library
+                    AND NOT EXISTS (SELECT 1 FROM eastwest_patches WHERE library_id = $library);
+                """, transaction);
+            command.Parameters.AddWithValue("$library", library.Reference.LibraryId);
+            command.ExecuteNonQuery();
+        }
+        transaction.Commit();
+    }
 
     public void Refresh(OpusCatalog catalog)
     {

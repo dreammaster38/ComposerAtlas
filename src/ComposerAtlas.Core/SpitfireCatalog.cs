@@ -62,8 +62,33 @@ public static partial class SpitfireCatalog
         }).ToArray();
     }
 
+    /// <summary>The registered preset folders. The added folders supply the libraries that are not registered.</summary>
+    public static Dictionary<LibraryReference, string> PresetRoots() =>
+        WithAdded(SearchPaths.Current.UseRegistry ? RegisteredRoots() : [], LibrarySearch.Current());
+
+    /// <summary>Adds the libraries in the added folders. The presets name their plug-in.</summary>
+    public static Dictionary<LibraryReference, string> WithAdded(IReadOnlyDictionary<LibraryReference, string> registered, IEnumerable<FoundLibraries> added)
+    {
+        var roots = new Dictionary<LibraryReference, string>(registered);
+        foreach (var root in added.SelectMany(found => found.NksFolders))
+        {
+            try
+            {
+                // Other vendors use the same format. A few files are enough to tell them apart.
+                if (Directory.EnumerateFiles(root, "*" + Extension).Order(StringComparer.OrdinalIgnoreCase).Take(3)
+                    .Select(FindPlugin).FirstOrDefault(plugin => plugin is not null) is { } library)
+                    roots.TryAdd(library.Library, root);
+            }
+            // A folder that cannot be read must not hide the others.
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
+        return roots;
+    }
+
+    private static SpitfirePlugin? FindPlugin(string preset) => Plugins.FirstOrDefault(plugin => ReadTitle(preset, plugin) is not null);
+
     /// <summary>The preset folders that the Spitfire installer registered.</summary>
-    public static Dictionary<LibraryReference, string> PresetRoots()
+    private static Dictionary<LibraryReference, string> RegisteredRoots()
     {
         var roots = new Dictionary<LibraryReference, string>();
         if (!OperatingSystem.IsWindows())
