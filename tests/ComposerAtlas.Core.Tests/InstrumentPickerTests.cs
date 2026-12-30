@@ -97,6 +97,21 @@ internal static class InstrumentPickerTests
         Check(selection.Count == 2, "A second click on a complete group must clear it.");
         selection.ToggleGroup("Plug-ins", [entries[0], entries[1], entries[2]]);
         Check(selection.Folder(entries[1]) == "Plug-ins", "A mixed group must keep its title.");
+
+        var vendor = InstrumentPicker.Tree([.. presets, Entry("Staccato", PickerKind.Opus, "EastWest", "Strings", "1st Violins/Long/Staccato.oib"),
+            Entry("Cello", PickerKind.Opus, "EastWest", "Strings", "Celli/Cello.oib"), Entry("Bass", PickerKind.Opus, "EastWest", "Strings", "Celli/Bass.oib")],
+            "Saved").Single(node => node.Name == "EastWest");
+        var all = vendor.AllEntries().ToArray();
+        Check(all.Length == vendor.Count && all.Length == 7, "A vendor must contain the entries of all its libraries.");
+        selection.Clear();
+        selection.Toggle(all.Single(entry => entry.Patch.Name == "Cello"));
+        selection.ToggleLibraries(all);
+        Check(selection.Count == 6 && !selection.Contains(entries[3])
+            && all.Where(entry => entry.Folder == "Celli").All(entry => selection.Folder(entry) == "Celli")
+            && all.Where(entry => entry.Folder == "1st Violins/Long").All(entry => selection.Folder(entry) == "1st Violins/Long"),
+            "Ticking a vendor must complete the selection and keep a folder per library folder.");
+        selection.ToggleLibraries(all);
+        Check(selection.Count == 0, "A second click on a complete vendor must clear it.");
     }
 
     private static void CheckVendors()

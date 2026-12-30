@@ -59,6 +59,9 @@ public sealed record PickerGroup(string Name, PickerType? Type, IReadOnlyList<Pi
 public sealed record PickerNode(string Name, string Key, IReadOnlyList<PickerEntry> Entries, IReadOnlyList<PickerNode> Children)
 {
     public int Count { get; } = Entries.Count + Children.Sum(child => child.Count);
+
+    /// <summary>The entries of this node and of everything below it.</summary>
+    public IEnumerable<PickerEntry> AllEntries() => Entries.Concat(Children.SelectMany(child => child.AllEntries()));
 }
 
 public static class InstrumentPicker
@@ -167,6 +170,17 @@ public sealed class PickerSelectionSet
                 items.Remove(entry.Patch.Reference);
         else
             AddGroup(title, available);
+    }
+
+    /// <summary>Ticks a vendor or a library. Each library folder inside keeps its own track folder.</summary>
+    public void ToggleLibraries(IReadOnlyList<PickerEntry> entries)
+    {
+        if (entries.Where(entry => entry.Selectable).All(Contains))
+            foreach (var entry in entries)
+                items.Remove(entry.Patch.Reference);
+        else
+            foreach (var group in InstrumentPicker.Group(entries, PickerGrouping.Library))
+                AddGroup(group.Name, group.Entries);
     }
 
     public void AddGroup(string title, IReadOnlyList<PickerEntry> entries)
