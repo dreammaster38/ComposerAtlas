@@ -40,17 +40,21 @@ public sealed partial class MainWindow
         return Format("AboutDevelopmentVersion", ReleaseNotes.Read(ReadDocument("CHANGELOG.md"))[0].Version, commit).TrimEnd();
     }
 
-    private void ShowPage(bool about)
+    /// <summary>Shows the page of a menu item. Items without a page of their own belong to the editor.</summary>
+    private void ShowPage(NavigationViewItem item)
     {
-        AboutPage.Visibility = about ? Visibility.Visible : Visibility.Collapsed;
-        EditorPage.Visibility = about ? Visibility.Collapsed : Visibility.Visible;
-        MainMenu.SelectedItem = about ? AboutItem : EditorItem;
+        if (item != SettingsMenuItem && item != AboutItem)
+            item = EditorItem;
+        EditorPage.Visibility = item == EditorItem ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPage.Visibility = item == SettingsMenuItem ? Visibility.Visible : Visibility.Collapsed;
+        AboutPage.Visibility = item == AboutItem ? Visibility.Visible : Visibility.Collapsed;
+        MainMenu.SelectedItem = item;
     }
 
-    private void AboutEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    private void PageEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
-        ShowPage(about: false);
+        ShowPage(EditorItem);
         EditorItem.Focus(FocusState.Keyboard);
     }
 

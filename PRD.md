@@ -13,7 +13,7 @@ Dieses Dokument beschreibt den Zielumfang. Die [Roadmap](ROADMAP.md) ordnet ihn 
 
 ## Katalog und Instrumente
 
-- Herstellerspezifische Erweiterungen erkennen installierte Produkte, Bibliotheken und deren Inhalte automatisch. Anwender können Bibliotheken auch manuell definieren.
+- Herstellerspezifische Erweiterungen erkennen installierte Produkte, Bibliotheken und deren Inhalte automatisch. Anwender können Bibliotheken auch manuell definieren. Dafür fügen sie mehrere Suchordner hinzu, wahlweise mit Unterordnern, deren Format die Anwendung ohne Herstellerauswahl erkennt. Die Suche über die Windows-Registry ist abschaltbar.
 - Der Instrumentenkatalog ordnet musikalischen Instrumentengruppen austauschbare Bibliotheken zu. So können Streicher und Blechbläser aus unterschiedlichen Produkten stammen.
 - Standardmäßig erhält jedes Instrument eine eigene Instanz. Alternativ teilen sich Instrumente eine Instanz über verschiedene MIDI-Kanäle oder verteilen sich frei auf mehrere Instanzen.
 - Je nach Instrument sind separate Spuren pro Artikulation, Keyswitches und Cubase Expression Maps wählbar. Expression Maps sind die bevorzugte Variante.
@@ -33,7 +33,7 @@ Dieses Dokument beschreibt den Zielumfang. Die [Roadmap](ROADMAP.md) ordnet ihn 
 
 ## Bedienung
 
-Composer Atlas unterstützt ab der ersten Oberfläche Deutsch und Englisch. Produkt-, Instrumenten- und Bibliotheksnamen bleiben im Original. Die kompakte Oberfläche orientiert sich an Plugin Atlas. Standard ist ein dunkles Design. Ein helles Design und die Einstellung „Wie System“ sind wählbar. Sprache und Design stehen in einem gemeinsamen Einstellungsmenü. Eine About-Seite zeigt Version, Copyright, Lizenzen sowie Links zu Versionshinweisen, Problemmeldungen und Quellcode. Ein Sprachwechsel wirkt ohne Neustart und erhält den Arbeitsstand. Bereiche sind anpassbar, die Darstellung ist skalierbar und unterstützt mehrere Monitore. Die Bedienung per Tastatur umfasst konfigurierbare Tastenkürzel.
+Composer Atlas unterstützt ab der ersten Oberfläche Deutsch und Englisch. Produkt-, Instrumenten- und Bibliotheksnamen bleiben im Original. Die kompakte Oberfläche orientiert sich an Plugin Atlas. Standard ist ein dunkles Design. Ein helles Design und die Einstellung „Wie System“ sind wählbar. Sprache, Design und die Suche nach Bibliotheken stehen auf einer gemeinsamen Einstellungsseite. Eine About-Seite zeigt Version, Copyright, Lizenzen sowie Links zu Versionshinweisen, Problemmeldungen und Quellcode. Ein Sprachwechsel wirkt ohne Neustart und erhält den Arbeitsstand. Bereiche sind anpassbar, die Darstellung ist skalierbar und unterstützt mehrere Monitore. Die Bedienung per Tastatur umfasst konfigurierbare Tastenkürzel.
 
 Ein einklappbares Menü am linken Rand bündelt die Befehle, zusammengehörige in Untermenüs. Speichern, Importieren und Exportieren bleiben als Schaltflächen sichtbar. Daneben zeigt der Editor links die durchsuchbare Bibliothek, mittig den Spurbaum und rechts die Eigenschaften der Auswahl. Er unterstützt Drag-and-drop, Mehrfachauswahl, Kontextmenüs, Rückgängig und Wiederholen. Die Statusleiste zeigt Spurzahl, Instanzen und geschätzten RAM-Bedarf und bietet die Generierung an.
 

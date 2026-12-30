@@ -34,11 +34,25 @@ Mit **Neu** ein leeres Template öffnen. Jedes Hinzufügen eines gespeicherten P
 
 Wiederholtes Speichern derselben Aufnahme unter demselben Namen und MIDI-Kanal verwendet den bestehenden Eintrag. Geänderte Aufnahmen bleiben als separate Einträge erhalten. Ein automatisierter Test prüft die Suche nach erneutem Öffnen der Datenbank, die unveränderte Opus-Suche, unabhängige Instanzen und den gemeinsamen XML-Export ohne Quellarchiv.
 
+## Suchordner
+
+Unter **Einstellungen → Bibliotheken suchen** lassen sich mehrere Ordner hinzufügen. Jeder wird nach EastWest-, Kontakt- und Spitfire-Bibliotheken sowie Retrologue-Presets durchsucht. Eine Herstellerauswahl gibt es nicht:
+
+- **EastWest:** Eine Bibliothek ist der Ordner über `… Instruments` mit `.oib`- oder `.ewi`-Dateien.
+- **Kontakt:** Eine Bibliothek ist der Ordner über `Instruments`. Lose `.nki`-Dateien gehören zum ersten Unterordner oder zum Suchordner selbst.
+- **Spitfire Audio und Retrologue:** Die Kennung des Plug-ins in der `.nksf`- oder `.vstpreset`-Datei entscheidet.
+
+**Unterordner durchsuchen** gilt je Ordner und ist anfangs eingeschaltet. Ausgeschaltet findet die Suche nur Dateien direkt im Ordner oder die Bibliothek, die der Ordner selbst ist. Deren Instrumentenordner gehört dazu.
+
+Ordner, deren Name auf `Samples` endet, werden ausgelassen. In einer erkannten Bibliothek liest die Suche nur den Instrumentenordner. Das Ergebnis bleibt bis zum Neustart oder bis **Aktualisieren** erhalten. Wird ein Ordner entfernt, verschwinden seine EastWest-Patches aus dem Katalog. Favoriten bleiben als fehlend erhalten.
+
+**Bibliotheken auch über die Windows-Registry suchen** ist anfangs eingeschaltet. Ausgeschaltet liest Composer Atlas keine Einträge der Installer. `LibraryFolders.json` und die in Kontakt hinzugefügten Ordner gelten weiter. Eine nur im Suchordner gefundene Kontakt-Bibliothek heißt wie ihr Ordner. Weicht er vom registrierten Namen ab, finden Spuren vorhandener Templates ihre Patches erst wieder mit eingeschalteter Registry-Suche.
+
 ## Kontakt und Plugin Atlas
 
 Plugin Atlas veröffentlicht nach einer Ordneranalyse die gefundenen VST3-Instrumente und VST3-Effekte im versionierten, lokalen Inventar `%LOCALAPPDATA%/PluginAtlas/instrument-inventory.json`. Composer Atlas liest dieses Inventar unter **Plugin Atlas · VST3** und aktualisiert die Ansicht nach einem Wechsel zurück zu Composer Atlas oder mit **Aktualisieren**. Sampler werden als VST3-Instrumente geführt. Welche Bibliotheks-Patches darin verfügbar sind, liefert jeweils der Bibliotheksadapter.
 
-Composer Atlas liest die `.nki`-Instrumente aller Kontakt-Bibliotheken. Registrierte Bibliotheken stehen in der Windows-Registry unter `HKLM\SOFTWARE\Native Instruments`. In Kontakt 8 hinzugefügte Ordner stehen in `%LOCALAPPDATA%\Native Instruments\Kontakt 8\user_config.db3`, die nur gelesen wird. Ordner, die Kontakt nicht kennt, erscheinen erst, wenn sie dort hinzugefügt wurden. Snapshots (`.nksn`) und Multis (`.nkm`) werden nicht aufgelistet. Nucleus behält seine bisherige Kennung in Templates und gespeicherten Zuständen. **Alle Instrumente** durchsucht das Plugin-Atlas-Inventar, die Kontakt-Bibliotheken, die Spitfire-Presets, die EastWest-Bibliotheken, Retrologue und eigene VST3-Presets gemeinsam. Mehrere Einträge mit Strg oder Umschalt markieren und über **Spuren hinzufügen** übernehmen oder zusammen in die Spurliste ziehen. Eine Aktion **Rückgängig** entfernt die gesamte Hinzufügung.
+Composer Atlas liest die `.nki`-Instrumente aller Kontakt-Bibliotheken. Registrierte Bibliotheken stehen in der Windows-Registry unter `HKLM\SOFTWARE\Native Instruments`. In Kontakt 8 hinzugefügte Ordner stehen in `%LOCALAPPDATA%\Native Instruments\Kontakt 8\user_config.db3`, die nur gelesen wird. Ordner, die Kontakt nicht kennt, lassen sich als [Suchordner](#suchordner) hinzufügen. Snapshots (`.nksn`) und Multis (`.nkm`) werden nicht aufgelistet. Nucleus behält seine bisherige Kennung in Templates und gespeicherten Zuständen. **Alle Instrumente** durchsucht das Plugin-Atlas-Inventar, die Kontakt-Bibliotheken, die Spitfire-Presets, die EastWest-Bibliotheken, Retrologue und eigene VST3-Presets gemeinsam. Mehrere Einträge mit Strg oder Umschalt markieren und über **Spuren hinzufügen** übernehmen oder zusammen in die Spurliste ziehen. Eine Aktion **Rückgängig** entfernt die gesamte Hinzufügung.
 
 Von Spitfire Audio liest Composer Atlas die NKS-Presets (`.nksf`) von BBC Symphony Orchestra, Appassionata Strings, Symphonic Motions, Originals Cinematic Pads und Originals Epic Choir. Die Ordner stehen ebenfalls unter `HKLM\SOFTWARE\Native Instruments`. Die eigenen Formate der Player (`.zpreset`, `.zmulti`) sind verschlüsselt. Impressionism liefert nur diese und bleibt deshalb ein Eintrag aus Plugin Atlas.
 

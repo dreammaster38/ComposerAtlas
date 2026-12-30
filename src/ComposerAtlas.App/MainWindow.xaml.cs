@@ -37,6 +37,7 @@ public sealed partial class MainWindow : Window
         SourceBox.AddHandler(UIElement.TappedEvent, new TappedEventHandler(SourceTapped), handledEventsToo: true);
         SetLabels();
         Shell.RequestedTheme = ThemePreference.Load();
+        SelectPreferences();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "ComposerAtlas.ico"));
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         // AppWindow uses physical pixels.
@@ -76,7 +77,7 @@ public sealed partial class MainWindow : Window
         SetResourceLabels();
         UndoButton.Content = Text("Undo");
         RedoButton.Content = Text("Redo");
-        SettingsMenuItem.Content = Text("Settings");
+        SetSettingsLabels();
         SetAboutLabels();
         SetUpdateLabels();
         ToolTipService.SetToolTip(OpenItem, $"{Text("Open")} (Ctrl+O)");
@@ -117,9 +118,9 @@ public sealed partial class MainWindow : Window
             foreach (var group in MainMenu.MenuItems.OfType<NavigationViewItem>())
                 group.IsExpanded = false;
 
-        // Groups only open their submenu, and the settings are a dialog. Everything else belongs to one of the two pages.
-        if (args.InvokedItemContainer is NavigationViewItem { MenuItems.Count: 0 } item && item != SettingsMenuItem)
-            ShowPage(about: item == AboutItem);
+        // Groups only open their submenu. Everything else belongs to one of the pages.
+        if (args.InvokedItemContainer is NavigationViewItem { MenuItems.Count: 0 } item)
+            ShowPage(item);
 
         var routed = new RoutedEventArgs();
         switch (args.InvokedItemContainer?.Name)
@@ -144,7 +145,7 @@ public sealed partial class MainWindow : Window
             case nameof(ResourcePreviewItem): ResourcePreviewClicked(sender, routed); break;
             case nameof(ResourceDeferItem): ResourceDeferClicked(sender, routed); break;
             case nameof(ResourceActivateItem): ResourceActivateClicked(sender, routed); break;
-            case nameof(SettingsMenuItem): SettingsClicked(sender, routed); break;
+            case nameof(SettingsMenuItem): RenderSearchPaths(); break;
         }
     }
 
@@ -180,7 +181,7 @@ public sealed partial class MainWindow : Window
         RefreshButton.IsEnabled = false;
         try
         {
-            await viewModel.ScanLibrariesAsync();
+            await viewModel.ScanLibrariesAsync(refresh);
             if (ShowsAllInstruments)
                 Browse();
             await ScanOpusLibrariesAsync(refresh);
@@ -502,7 +503,7 @@ public sealed partial class MainWindow : Window
 
     private bool MoveHistory(bool undo)
     {
-        ShowPage(about: false);
+        ShowPage(EditorItem);
         var id = SelectedTrack?.Id;
         var changed = undo ? viewModel.Editor.Undo() : viewModel.Editor.Redo();
         if (changed)
@@ -571,7 +572,7 @@ public sealed partial class MainWindow : Window
     private async void OpenShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
-        ShowPage(about: false);
+        ShowPage(EditorItem);
         await OpenDocumentAsync();
     }
 

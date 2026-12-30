@@ -81,7 +81,7 @@
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem x:Name="SettingsMenuItem" SelectsOnInvoked="False">
+                <NavigationViewItem x:Name="SettingsMenuItem">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE713;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="AboutItem">
@@ -348,9 +348,37 @@
                                    AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                     </Grid>
                 </Grid>
+                <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed">
+                    <ScrollViewer.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Escape" Invoked="PageEscape" />
+                    </ScrollViewer.KeyboardAccelerators>
+                    <StackPanel Padding="24" Spacing="20" MaxWidth="760" HorizontalAlignment="Left">
+                        <TextBlock x:Name="SettingsHeading" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+                        <ComboBox x:Name="LanguageBox" MinWidth="320" SelectionChanged="LanguageChanged" />
+                        <ComboBox x:Name="ThemeBox" MinWidth="320" SelectionChanged="ThemeChanged" />
+                        <StackPanel Spacing="6">
+                            <TextBlock x:Name="SearchPathsHeading" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                            <TextBlock x:Name="SearchPathsDescription" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Padding="14">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="NoSearchFolders" TextWrapping="Wrap" />
+                                <!-- One row for each folder, filled in code. -->
+                                <StackPanel x:Name="SearchFolders" Spacing="8" />
+                                <Button x:Name="AddFolderButton" Click="AddFolderClicked" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel>
+                            <CheckBox x:Name="RegistryBox" Click="RegistryClicked" />
+                            <TextBlock x:Name="RegistryDescription" Margin="28,0,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" />
+                        </StackPanel>
+                        <TextBlock x:Name="SearchPathStatus" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </ScrollViewer>
+
                 <ScrollViewer x:Name="AboutPage" Visibility="Collapsed">
                     <ScrollViewer.KeyboardAccelerators>
-                        <KeyboardAccelerator Key="Escape" Invoked="AboutEscape" />
+                        <KeyboardAccelerator Key="Escape" Invoked="PageEscape" />
                     </ScrollViewer.KeyboardAccelerators>
                     <StackPanel Padding="24" Spacing="20" MaxWidth="760" HorizontalAlignment="Left">
                         <TextBlock x:Name="AboutHeading" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />

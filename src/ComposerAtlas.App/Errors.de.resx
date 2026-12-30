@@ -92,8 +92,8 @@
   <data name="Expected a Plugin Atlas scanner report with protocolVersion 1." xml:space="preserve"><value>Es wurde ein Plugin-Atlas-Scannerbericht mit protocolVersion 1 erwartet.</value></data>
   <data name="Plugin Atlas scanner error: {0}" xml:space="preserve"><value>Fehler des Plugin-Atlas-Scanners: {0}</value></data>
   <data name="The Plugin Atlas report does not identify an installed Opus VST3 module." xml:space="preserve"><value>Der Plugin-Atlas-Bericht enthält kein installiertes Opus-VST3-Modul.</value></data>
-  <data name="EastWest library configuration not found. Use --library-root." xml:space="preserve"><value>Die EastWest-Bibliothekskonfiguration wurde nicht gefunden. Verwende --library-root.</value></data>
-  <data name="No EastWest library with patches was found. Use --library-root." xml:space="preserve"><value>Es wurde keine EastWest-Bibliothek mit Patches gefunden. Verwende --library-root.</value></data>
+  <data name="EastWest library configuration not found. Add the library folder in the settings or use --library-root." xml:space="preserve"><value>Die EastWest-Bibliothekskonfiguration wurde nicht gefunden. Füge den Bibliotheksordner in den Einstellungen hinzu oder verwende --library-root.</value></data>
+  <data name="No EastWest library with patches was found. Add its folder in the settings or use --library-root." xml:space="preserve"><value>Es wurde keine EastWest-Bibliothek mit Patches gefunden. Füge ihren Ordner in den Einstellungen hinzu oder verwende --library-root.</value></data>
   <data name="The selected path is already indexed as an installed patch." xml:space="preserve"><value>Der gewählte Pfad ist bereits als installierter Patch im Katalog.</value></data>
   <data name="Patch not found: {0}" xml:space="preserve"><value>Patch nicht gefunden: {0}</value></data>
   <data name="Expected a relative .oib or .ewi path within the Opus instrument folder." xml:space="preserve"><value>Es wurde ein relativer .oib- oder .ewi-Pfad innerhalb des Opus-Instrumentenordners erwartet.</value></data>

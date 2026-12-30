@@ -303,6 +303,20 @@
   <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="SettingsLanguage" xml:space="preserve"><value>Sprache</value></data>
   <data name="SettingsTheme" xml:space="preserve"><value>Design</value></data>
+  <data name="SearchPaths" xml:space="preserve"><value>Bibliotheken suchen</value></data>
+  <data name="SearchPathsDescription" xml:space="preserve"><value>Füge Ordner hinzu, in denen Composer Atlas nach unterstützten Bibliotheken und Presets suchen soll. Das Format erkennt die App selbst. Deine Dateien bleiben unverändert.</value></data>
+  <data name="SearchPathNone" xml:space="preserve"><value>Noch keine Ordner hinzugefügt.</value></data>
+  <data name="SearchPathAdd" xml:space="preserve"><value>Ordner hinzufügen…</value></data>
+  <data name="SearchPathRegistry" xml:space="preserve"><value>Bibliotheken auch über die Windows-Registry suchen</value></data>
+  <data name="SearchPathRegistryDescription" xml:space="preserve"><value>Findet Bibliotheken, die ihr Installer dort eingetragen hat.</value></data>
+  <data name="SearchPathRemove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="SearchPathRemoveNamed" xml:space="preserve"><value>Ordner {0} entfernen</value></data>
+  <data name="SearchPathSubfolders" xml:space="preserve"><value>Unterordner durchsuchen</value></data>
+  <data name="SearchPathSubfoldersNamed" xml:space="preserve"><value>Unterordner von {0} durchsuchen</value></data>
+  <data name="SearchPathMissing" xml:space="preserve"><value>Ordner zurzeit nicht verfügbar</value></data>
+  <data name="SearchPathKnown" xml:space="preserve"><value>Dieser Ordner steht bereits in der Liste.</value></data>
+  <data name="SearchPathScanning" xml:space="preserve"><value>Bibliotheken werden gesucht…</value></data>
+  <data name="SearchPathScanned" xml:space="preserve"><value>Suche abgeschlossen. Gefundene Bibliotheken: {0}</value></data>
   <data name="UpdateReady" xml:space="preserve"><value>Version {0} steht bereit und wird beim nächsten App-Start installiert.</value></data>
   <data name="UpdateRestart" xml:space="preserve"><value>Jetzt neu starten</value></data>
   <data name="UnlockInclusion" xml:space="preserve"><value>Exporteinstellung entsperren</value></data>

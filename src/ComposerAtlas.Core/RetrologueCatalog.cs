@@ -17,6 +17,9 @@ public static class RetrologueCatalog
     public static string ModulePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),
         "VST3", "Steinberg", "Retrologue.vst3");
 
+    // Added folders can be large, so they are not searched again with each query.
+    private static volatile string[] addedPresets = [];
+
     public static string PresetFolder(Environment.SpecialFolder folder) =>
         Path.Combine(Environment.GetFolderPath(folder), "VST3 Presets", "Steinberg Media Technologies", "Retrologue");
 
@@ -46,16 +49,45 @@ public static class RetrologueCatalog
         throw new FileNotFoundException($"Retrologue preset not found: {relativePath}");
     }
 
-    private static IEnumerable<string> PresetPaths() => Roots().Where(Directory.Exists).SelectMany(root =>
-        Directory.EnumerateFiles(root, "*.vstpreset", new EnumerationOptions
-        {
-            RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint
-        }).Select(file => Path.GetRelativePath(root, file).Replace('\\', '/')))
+    private static IEnumerable<string> PresetPaths() => StandardFolders().SelectMany(FindPresets).Concat(addedPresets)
         .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
 
-    private static IEnumerable<string> Roots()
+    /// <summary>Searches the added folders. Until then, only the presets in the standard folders are listed.</summary>
+    public static void ScanAddedFolders() => addedPresets = LibrarySearch.Current().SelectMany(FindOwnPresets).ToArray();
+
+    /// <summary>The relative paths of the presets in an added folder. It can also contain presets of other plug-ins.</summary>
+    public static string[] FindOwnPresets(FoundLibraries found) =>
+        found.Vst3Presets.Where(IsOwnPreset).Select(file => Path.GetRelativePath(found.Folder, file).Replace('\\', '/')).ToArray();
+
+    private static string[] FindPresets(string root)
     {
-        yield return PresetFolder(Environment.SpecialFolder.MyDocuments);
-        yield return PresetFolder(Environment.SpecialFolder.CommonApplicationData);
+        if (!Directory.Exists(root))
+            return [];
+        try
+        {
+            return Directory.EnumerateFiles(root, "*.vstpreset", new EnumerationOptions
+            {
+                RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint
+            }).Select(file => Path.GetRelativePath(root, file).Replace('\\', '/')).ToArray();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return []; }
     }
+
+    // A preset starts with "VST3", a version number and the class ID of its plug-in.
+    private static bool IsOwnPreset(string file)
+    {
+        try
+        {
+            using var stream = File.OpenRead(file);
+            var header = new byte[40];
+            return stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) == header.Length && header.AsSpan(0, 4).SequenceEqual("VST3"u8)
+                && System.Text.Encoding.ASCII.GetString(header, 8, 32).Equals(ClassId, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    private static IEnumerable<string> Roots() => StandardFolders().Concat(SearchPaths.Current.Folders.Select(folder => folder.Path));
+
+    private static string[] StandardFolders() =>
+        [PresetFolder(Environment.SpecialFolder.MyDocuments), PresetFolder(Environment.SpecialFolder.CommonApplicationData)];
 }

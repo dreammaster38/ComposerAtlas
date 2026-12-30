@@ -13,6 +13,9 @@ Eine Spur in Cubase, auf der ein virtuelles Instrument wie EastWest Opus gespiel
 **Bibliothek**  
 Eine Sammlung von Klängen, die sich in einem Instrumenten-Plug-in laden lassen.
 
+**Suchordner**  
+Ein vom Anwender hinzugefügter Ordner, in dem Composer Atlas nach **Bibliotheken** aller unterstützten Hersteller sucht.
+
 **Artikulation**  
 Eine Spielweise eines Instruments, etwa Legato oder Pizzicato.
 

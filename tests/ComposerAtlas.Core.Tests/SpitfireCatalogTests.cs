@@ -81,7 +81,7 @@ internal static class SpitfireCatalogTests
     private static byte[] State(string family, string name) =>
         Encoding.UTF8.GetBytes($"VC2!\u0001\0\0\0<?xml version=\"1.0\"?> <SPITFIRE><META family=\"{family}\" name=\"{name}\" version=\"1\"/></SPITFIRE>\0");
 
-    private static byte[] Preset(string magic, byte[] state)
+    internal static byte[] Preset(string magic, byte[] state)
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);

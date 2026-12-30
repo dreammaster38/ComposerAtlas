@@ -18,6 +18,7 @@ internal static class TemplateFileTests
         await CheckTemplateFile();
         OpusCatalogTests.Run();
         KontaktCatalogTests.Run();
+        SearchPathTests.Run();
         SpitfireCatalogTests.Run();
         TemplateEditorTests.Run();
         TranslationTests.Run();
